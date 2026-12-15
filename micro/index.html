@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microeconomics Bench · Business Bench</title>
+<meta name="description" content="Microeconomics Bench: structural economic inference tasks with hidden truth. Under review.">
+<style>
+:root{
+  --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
+  --rule:#e4dfd3; --grid:#ece8de; --dot:#d9d3c4; --track:#f1eee6;
+  --good:#e7efe3; --bad:#f6e9e6; --good-ink:#3f6b3a; --bad-ink:#9a4a3c;
+  --s-openai:#257de0; --s-anthropic:#f47230; --s-oracle:#b3ad9e;
+  --t-answer:#00b894; --t-reason:#6a4ce2;
+  --pass:#3f8f4a; --wide:#e2b04a; --miss:#d9534f;
+  --ref:#6f6a5e;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.top{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#faf8f3ee;backdrop-filter:blur(6px);z-index:20}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+.logo{font-family:var(--serif);font-size:21px;text-decoration:none}
+.top nav a{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-decoration:none;margin-left:20px}
+.crumb{font:13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:44px 0 18px}
+.badge{display:inline-flex;align-items:center;gap:8px;font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);background:var(--card);padding:5px 10px;border-radius:3px}
+.badge i{width:9px;height:9px;background:#c9802b;display:inline-block}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:18px 0 10px;letter-spacing:-.01em}
+.upd{font:13px var(--mono);letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
+.lead{font-family:var(--serif);font-size:23px;line-height:1.45;max-width:920px;margin:32px 0 14px}
+.summary{color:var(--ink2);max-width:920px;font-size:17px}
+.summary b{color:var(--ink);font-weight:600}
+.panel{border:1px solid var(--rule);background:var(--card);border-radius:4px;overflow:hidden;position:relative}
+.big{margin:40px 0 0}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap}
+.ph .t{font-family:var(--serif);font-size:20px}
+.ph .t span{font-family:var(--sans);font-size:15px;color:var(--ink2);margin-left:14px}
+.ph .r{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--rule);background:#fcfbf7}
+.ctl label{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.ctl select{font:12px var(--mono);background:var(--card);border:1px solid var(--rule);padding:6px 8px;border-radius:3px;color:var(--ink)}
+.tog{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--card);border:1px solid var(--rule);padding:6px 10px;border-radius:3px;cursor:pointer;color:var(--ink2)}
+.tog[aria-pressed="true"]{background:#efece4;color:var(--ink)}
+.spacer{flex:1}
+.labs{padding:10px 20px;border-bottom:1px solid var(--rule);font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:flex;gap:18px;flex-wrap:wrap}
+.labs i,.lg i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--ink2)}
+svg .pl{font-family:var(--sans);font-size:13px;fill:var(--ink)}
+svg .vl{font-family:var(--sans);font-size:12px;fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);box-shadow:0 4px 18px #0000001a;padding:9px 11px;font-size:12.5px;opacity:0;transition:opacity .08s;white-space:nowrap;border-radius:3px;z-index:10}
+.tip .n{font-weight:600}
+.tip .k{color:var(--ink2)}
+section.block{margin:60px 0 0}
+h2{font-family:var(--serif);font-weight:500;font-size:32px;margin:0 0 6px}
+.sub{color:var(--ink2);max-width:880px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid .full{grid-column:1/-1}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card-h{padding:16px 20px 4px}
+.card-h .t{font-family:var(--serif);font-size:20px;line-height:1.25}
+.card-h .s{font-size:13px;color:var(--ink2);margin-top:3px}
+.lg{display:flex;gap:16px;flex-wrap:wrap;padding:8px 20px 0;font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.lg .rl{display:inline-block;width:16px;border-top:2px dashed var(--ref);margin-right:6px;vertical-align:3px}
+.cb{padding:6px 14px 10px}
+.foot{padding:0 20px 14px;font-size:12px;color:var(--ink3)}
+.tv{border-top:1px solid var(--rule)}
+.tv summary{cursor:pointer;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding:10px 20px}
+.tv table{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+th,td{padding:9px 14px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:500;background:#fcfbf7}
+.rk{font-family:var(--serif);font-size:18px}
+.bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
+.note{font-size:13px;color:var(--ink3)}
+footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;color:var(--ink2);font-size:13px}
+@media(max-width:700px){.lead{font-size:19px}.ph .t span{display:block;margin:2px 0 0}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a class="logo" href="../">Business Bench</a>
+  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a><a href="#method">Method</a></nav>
+</div></div>
+
+<main class="wrap">
+  <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / Microeconomics Bench</div>
+  <span class="badge"><i style="background:#9a4a3c"></i>Under review · scores may change</span>
+  <h1>Microeconomics Bench</h1>
+  <div class="upd">Updated 12/15/2026</div>
+  <p class="lead">Structural economic inference with a hidden data-generating process — auctions, dynamic discounting, insurance selection, tax incidence. The model sees only the data, must give a point estimate and an 80% interval for a policy counterfactual, and is scored against the hidden truth.</p>
+  <div class="panel" style="margin:26px 0 0;padding:16px 20px;border-left:4px solid #9a4a3c"><b>Under review.</b> An independent audit on December 15, 2026 found that several tasks labelled “point-identified” do not pin the answer down unless the solver adopts assumptions the task text never stated (a functional form, risk neutrality, a known number of bidders, a constant multiplier). The pass rule below also fails intervals wider than 3× the oracle’s, so on those tasks a model can be marked down for an interval that is in fact justified. Revised tasks are being built; until they are run, read these scores as descriptive, not as a ranking of ability.</div>
+  <p class="summary" id="summary"></p>
+
+  <div class="panel big" id="index">
+    <div class="ph"><div class="t">Microeconomics Bench<span>Structural inference · under review</span></div><div class="r" id="phr"></div></div>
+    <div class="ctl">
+      <label for="ysel">↕ Score</label><select id="ysel"></select>
+      <label for="xsel" style="margin-left:12px">↔ X-axis</label>
+      <select id="xsel">
+        <option value="cost">Cost per task (USD)</option>
+        <option value="tok">Output tokens per task</option>
+        <option value="sec">Time per task (s)</option>
+        <option value="pe">Point error</option>
+      </select>
+      <span class="spacer"></span>
+      <button class="tog" id="tFront" aria-pressed="true">Frontier</button>
+      <button class="tog" id="tLog" aria-pressed="false">Log scale</button>
+    </div>
+    <div class="labs" id="labs"></div>
+    <div style="position:relative" id="scWrap"><svg id="sc" role="img" aria-label="Index versus the selected x-axis"></svg><div class="tip" id="tip"></div></div>
+  </div>
+
+  <section class="block" id="analysis">
+    <h2>Analysis</h2>
+    <p class="sub">Everything below is computed from the same 40 tasks per model. Hover any mark for exact values; open “Data table” under a chart for the numbers.</p>
+    <div class="grid">
+      <div class="panel" id="p-rank"></div>
+      <div class="panel" id="p-cost"></div>
+      <div class="panel" id="p-tok"></div>
+      <div class="panel" id="p-time"></div>
+      <div class="panel full" id="p-fam"></div>
+      <div class="panel" id="p-arm"></div>
+      <div class="panel" id="p-width"></div>
+      <div class="panel" id="p-cal"></div>
+      <div class="panel" id="p-pe"></div>
+    </div>
+  </section>
+
+  <section class="block" id="tasks">
+    <h2>Results by task</h2>
+    <p class="sub">Every task, every model. A task passes when the 80% interval contains the hidden truth and is at most 3× as wide as the oracle’s.</p>
+    <div class="panel" id="p-heat"></div>
+  </section>
+
+  <section class="block">
+    <h2>Ranking</h2>
+    <div id="rank"></div>
+  </section>
+
+
+  <section class="block" id="method">
+    <h2>Method</h2>
+    <p class="sub">Models ran as agents through their official command-line tools on one machine (Claude Code for claude-opus-5-5, default settings; Codex CLI for gpt-6.3-astra, medium reasoning), offline, one task per fresh directory, with the model version logged on every run. Each task was answered once and scored by a program against the hidden truth. The oracle is a Bayesian analyst who knows the model class and sees the same data; it scores below 100% because 80% intervals miss 20% of the time by design.</p>
+    <p class="sub">Cost is what each run would cost at the provider’s published standard API prices: Claude Code reports it per run; Codex token counts are priced at $8 input / $0.40 cached input / $40 output per million tokens. Time is wall-clock time of the agent session. For two Claude runs (g2x0, m3n9) the log kept only the part after an automatic context compaction, so their token counts and times are incomplete; they are left out of the token and time charts but kept everywhere else.</p>
+    <p class="sub">These are development results: one run per task, two models. They will be replaced by repeated runs and more models.</p>
+  </section>
+</main>
+<footer><div class="wrap">© 2026 Business Bench · Microeconomics Bench · December 15, 2026</div></footer>
+
+<script>
+const ROWS=[{"m":"claude-opus-5-5","f":"G2","t":"g2a7","a":"point","pe":0.00456,"w":0.19947,"i":1,"wr":4.18,"c":0.4196,"s":74.3,"ti":29275,"tc":256845,"to":6704,"tr":1897,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2a7","a":"point","pe":0.01907,"w":0.24662,"i":1,"wr":5.168,"c":0.2915,"s":57.5,"ti":15137,"tc":207533,"to":2185,"tr":307,"trunc":0},{"m":"oracle","f":"G2","t":"g2a7","a":"point","pe":0.01958,"w":0.04772,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2k3","a":"bounds","pe":0.09868,"w":0.5386,"i":0,"wr":0.604,"c":0.4871,"s":248.4,"ti":31486,"tc":425987,"to":7505,"tr":2303,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2k3","a":"bounds","pe":0.1042,"w":0.29393,"i":1,"wr":1.272,"c":0.2126,"s":44.5,"ti":11619,"tc":152154,"to":1470,"tr":152,"trunc":0},{"m":"oracle","f":"G2","t":"g2k3","a":"bounds","pe":0.09404,"w":0.23112,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2m9","a":"point","pe":0.00953,"w":0.12047,"i":1,"wr":3.109,"c":0.2906,"s":36.2,"ti":24906,"tc":138715,"to":3183,"tr":681,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2m9","a":"point","pe":0.11661,"w":0.31767,"i":1,"wr":8.198,"c":0.331,"s":94.8,"ti":14679,"tc":283807,"to":2501,"tr":421,"trunc":0},{"m":"oracle","f":"G2","t":"g2m9","a":"point","pe":0.00226,"w":0.03875,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2p4","a":"point","pe":0.00761,"w":0.10299,"i":1,"wr":2.571,"c":0.3852,"s":64.8,"ti":28025,"tc":292294,"to":5131,"tr":1240,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2p4","a":"point","pe":0.02563,"w":0.22143,"i":1,"wr":5.528,"c":0.3437,"s":84.0,"ti":16879,"tc":264838,"to":2569,"tr":393,"trunc":0},{"m":"oracle","f":"G2","t":"g2p4","a":"point","pe":0.02197,"w":0.05089,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2r8","a":"bounds","pe":0.01169,"w":0.15466,"i":1,"wr":1.094,"c":0.707,"s":971.3,"ti":41364,"tc":617987,"to":12630,"tr":4363,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2r8","a":"bounds","pe":0.05564,"w":0.27432,"i":1,"wr":1.94,"c":0.3039,"s":93.4,"ti":14041,"tc":199536,"to":2794,"tr":459,"trunc":0},{"m":"oracle","f":"G2","t":"g2r8","a":"bounds","pe":0.04002,"w":0.14142,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2s5","a":"bounds","pe":0.00325,"w":0.16618,"i":1,"wr":1.296,"c":0.4958,"s":203.9,"ti":37217,"tc":276797,"to":7139,"tr":2037,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2s5","a":"bounds","pe":0.10711,"w":0.32717,"i":1,"wr":2.552,"c":0.2811,"s":101.2,"ti":13297,"tc":198335,"to":2385,"tr":382,"trunc":0},{"m":"oracle","f":"G2","t":"g2s5","a":"bounds","pe":0.03076,"w":0.12821,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2t2","a":"point","pe":0.04723,"w":0.10871,"i":1,"wr":3.016,"c":0.3495,"s":53.5,"ti":27024,"tc":215602,"to":4511,"tr":944,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2t2","a":"point","pe":0.01436,"w":0.19153,"i":1,"wr":5.313,"c":0.2406,"s":52.2,"ti":14572,"tc":141935,"to":1682,"tr":182,"trunc":0},{"m":"oracle","f":"G2","t":"g2t2","a":"point","pe":0.02928,"w":0.15496,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2v6","a":"bounds","pe":0.06259,"w":0.16837,"i":1,"wr":2.005,"c":0.4619,"s":1257.7,"ti":31342,"tc":382992,"to":6731,"tr":1781,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2v6","a":"bounds","pe":0.02655,"w":0.36645,"i":1,"wr":4.363,"c":0.2486,"s":75.0,"ti":12717,"tc":155276,"to":2120,"tr":254,"trunc":0},{"m":"oracle","f":"G2","t":"g2v6","a":"bounds","pe":0.02714,"w":0.08398,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2w1","a":"point","pe":0.04936,"w":0.13025,"i":1,"wr":2.78,"c":0.3631,"s":54.5,"ti":27419,"tc":215867,"to":5034,"tr":1019,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2w1","a":"point","pe":0.05434,"w":0.2425,"i":1,"wr":5.176,"c":0.3625,"s":87.9,"ti":17132,"tc":311368,"to":2522,"tr":336,"trunc":0},{"m":"oracle","f":"G2","t":"g2w1","a":"point","pe":0.04195,"w":0.21354,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2x0","a":"bounds","pe":0.02623,"w":0.12696,"i":1,"wr":0.951,"c":0.5951,"s":6.8,"ti":1837,"tc":138201,"to":515,"tr":26,"trunc":1},{"m":"gpt-6.3-astra","f":"G2","t":"g2x0","a":"bounds","pe":0.00957,"w":0.23717,"i":1,"wr":1.777,"c":0.2704,"s":60.6,"ti":14200,"tc":157000,"to":2349,"tr":340,"trunc":0},{"m":"oracle","f":"G2","t":"g2x0","a":"bounds","pe":0.02237,"w":0.13347,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3a2","a":"point","pe":0.00131,"w":0.11262,"i":1,"wr":13.118,"c":0.6903,"s":258.3,"ti":40397,"tc":474667,"to":13614,"tr":6825,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3a2","a":"point","pe":0.01221,"w":0.29372,"i":1,"wr":34.212,"c":0.2707,"s":53.0,"ti":12541,"tc":175989,"to":2499,"tr":295,"trunc":0},{"m":"oracle","f":"M3","t":"m3a2","a":"point","pe":0.00143,"w":0.00859,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3c8","a":"bounds","pe":0.00291,"w":0.07065,"i":1,"wr":1.358,"c":0.3716,"s":86.7,"ti":28320,"tc":182841,"to":5424,"tr":2140,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3c8","a":"bounds","pe":0.00659,"w":0.0714,"i":1,"wr":1.373,"c":0.2315,"s":44.8,"ti":11670,"tc":152312,"to":1930,"tr":184,"trunc":0},{"m":"oracle","f":"M3","t":"m3c8","a":"bounds","pe":0.00071,"w":0.05201,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3e5","a":"point","pe":0.00377,"w":0.05469,"i":1,"wr":9.449,"c":0.3847,"s":222.5,"ti":28766,"tc":223061,"to":5501,"tr":1776,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3e5","a":"point","pe":0.00593,"w":0.09408,"i":1,"wr":16.253,"c":0.259,"s":53.3,"ti":12140,"tc":172703,"to":2320,"tr":467,"trunc":0},{"m":"oracle","f":"M3","t":"m3e5","a":"point","pe":0.00097,"w":0.00579,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3g1","a":"bounds","pe":0.00908,"w":0.04279,"i":1,"wr":1.149,"c":0.3468,"s":132.1,"ti":27570,"tc":182438,"to":4490,"tr":1092,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3g1","a":"bounds","pe":0.01442,"w":0.08362,"i":1,"wr":2.246,"c":0.2254,"s":42.8,"ti":11770,"tc":152324,"to":1758,"tr":169,"trunc":0},{"m":"oracle","f":"M3","t":"m3g1","a":"bounds","pe":0.00516,"w":0.03724,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3j7","a":"point","pe":0.00371,"w":0.04495,"i":1,"wr":5.971,"c":0.3962,"s":105.7,"ti":29501,"tc":225001,"to":5760,"tr":2214,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3j7","a":"point","pe":0.04008,"w":0.26558,"i":1,"wr":35.282,"c":0.2022,"s":41.9,"ti":10947,"tc":129479,"to":1570,"tr":151,"trunc":0},{"m":"oracle","f":"M3","t":"m3j7","a":"point","pe":0.0035,"w":0.00753,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3k4","a":"bounds","pe":0.00991,"w":0.04224,"i":1,"wr":1.892,"c":0.4241,"s":74.7,"ti":31239,"tc":189118,"to":6819,"tr":3463,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3k4","a":"bounds","pe":0.00125,"w":0.08815,"i":1,"wr":3.948,"c":0.2214,"s":49.4,"ti":11128,"tc":150983,"to":1799,"tr":165,"trunc":0},{"m":"oracle","f":"M3","t":"m3k4","a":"bounds","pe":0.00018,"w":0.02233,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3n9","a":"point","pe":0.01058,"w":0.05628,"i":1,"wr":5.966,"c":0.4785,"s":1.3,"ti":1109,"tc":45227,"to":76,"tr":12,"trunc":1},{"m":"gpt-6.3-astra","f":"M3","t":"m3n9","a":"point","pe":0.00681,"w":0.16056,"i":1,"wr":17.02,"c":0.235,"s":49.0,"ti":11761,"tc":153281,"to":1989,"tr":214,"trunc":0},{"m":"oracle","f":"M3","t":"m3n9","a":"point","pe":0.00064,"w":0.00943,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3q6","a":"bounds","pe":0.00392,"w":0.02411,"i":1,"wr":1.099,"c":0.3185,"s":40.4,"ti":26581,"tc":143247,"to":3864,"tr":1168,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3q6","a":"bounds","pe":0.00183,"w":0.05893,"i":1,"wr":2.686,"c":0.1835,"s":35.3,"ti":10574,"tc":109537,"to":1378,"tr":130,"trunc":0},{"m":"oracle","f":"M3","t":"m3q6","a":"bounds","pe":0.00206,"w":0.02194,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3s3","a":"point","pe":0.03448,"w":0.07043,"i":1,"wr":5.813,"c":0.4202,"s":141.7,"ti":30820,"tc":264792,"to":6039,"tr":1737,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3s3","a":"point","pe":0.00471,"w":0.17922,"i":1,"wr":14.791,"c":0.2109,"s":35.9,"ti":11643,"tc":131185,"to":1633,"tr":115,"trunc":0},{"m":"oracle","f":"M3","t":"m3s3","a":"point","pe":0.00482,"w":0.01212,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3v0","a":"bounds","pe":0.02219,"w":0.14535,"i":1,"wr":2.151,"c":0.4286,"s":232.9,"ti":31027,"tc":228375,"to":6739,"tr":2929,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3v0","a":"bounds","pe":0.00455,"w":0.23911,"i":1,"wr":3.539,"c":0.2099,"s":39.7,"ti":11044,"tc":129601,"to":1743,"tr":131,"trunc":0},{"m":"oracle","f":"M3","t":"m3v0","a":"bounds","pe":0.00868,"w":0.06757,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4b1","a":"point","pe":0.02714,"w":0.32324,"i":1,"wr":2.993,"c":0.2912,"s":32.8,"ti":25477,"tc":141910,"to":2952,"tr":1033,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4b1","a":"point","pe":0.04865,"w":0.44807,"i":1,"wr":4.149,"c":0.1444,"s":23.9,"ti":9422,"tc":87638,"to":848,"tr":58,"trunc":0},{"m":"oracle","f":"C4","t":"c4b1","a":"point","pe":0.03335,"w":0.108,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4d7","a":"bounds","pe":0.12672,"w":0.48296,"i":1,"wr":0.857,"c":0.3646,"s":62.7,"ti":27973,"tc":217593,"to":4869,"tr":1744,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4d7","a":"bounds","pe":0.04944,"w":0.55584,"i":1,"wr":0.986,"c":0.1497,"s":23.8,"ti":9605,"tc":86946,"to":953,"tr":18,"trunc":0},{"m":"oracle","f":"C4","t":"c4d7","a":"bounds","pe":0.06029,"w":0.56374,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4f3","a":"point","pe":0.00498,"w":0.12267,"i":1,"wr":2.472,"c":0.3052,"s":33.2,"ti":26158,"tc":179709,"to":3001,"tr":1103,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4f3","a":"point","pe":0.00422,"w":0.10734,"i":1,"wr":2.163,"c":0.1526,"s":29.7,"ti":9495,"tc":87484,"to":1042,"tr":66,"trunc":0},{"m":"oracle","f":"C4","t":"c4f3","a":"point","pe":0.01268,"w":0.04962,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4h9","a":"bounds","pe":0.04153,"w":0.49937,"i":1,"wr":0.967,"c":0.2749,"s":27.7,"ti":25102,"tc":141097,"to":2293,"tr":566,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4h9","a":"bounds","pe":0.03996,"w":0.52013,"i":1,"wr":1.007,"c":0.1604,"s":26.3,"ti":9990,"tc":87323,"to":1139,"tr":33,"trunc":0},{"m":"oracle","f":"C4","t":"c4h9","a":"bounds","pe":0.03114,"w":0.51648,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4l2","a":"point","pe":0.08503,"w":0.21841,"i":1,"wr":2.825,"c":0.2814,"s":31.7,"ti":25343,"tc":105119,"to":2885,"tr":1374,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4l2","a":"point","pe":0.07174,"w":0.15194,"i":1,"wr":1.965,"c":0.1586,"s":33.9,"ti":9766,"tc":87530,"to":1136,"tr":81,"trunc":0},{"m":"oracle","f":"C4","t":"c4l2","a":"point","pe":0.04734,"w":0.16414,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4m6","a":"bounds","pe":0.01624,"w":0.39055,"i":1,"wr":0.958,"c":0.319,"s":39.0,"ti":26427,"tc":179029,"to":3593,"tr":1452,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4m6","a":"bounds","pe":0.01521,"w":0.41146,"i":1,"wr":1.01,"c":0.1512,"s":25.3,"ti":9400,"tc":86737,"to":1032,"tr":38,"trunc":0},{"m":"oracle","f":"C4","t":"c4m6","a":"bounds","pe":0.01292,"w":0.4075,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4p8","a":"point","pe":0.07049,"w":0.29157,"i":1,"wr":3.134,"c":0.3221,"s":52.1,"ti":26965,"tc":143080,"to":3888,"tr":1562,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4p8","a":"point","pe":0.00229,"w":0.25145,"i":1,"wr":2.703,"c":0.1749,"s":33.1,"ti":10073,"tc":108475,"to":1273,"tr":121,"trunc":0},{"m":"oracle","f":"C4","t":"c4p8","a":"point","pe":0.0504,"w":0.1318,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4r5","a":"bounds","pe":0.02788,"w":0.40236,"i":1,"wr":1.005,"c":0.2794,"s":27.9,"ti":24929,"tc":141186,"to":2589,"tr":711,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4r5","a":"bounds","pe":0.02905,"w":0.40216,"i":1,"wr":1.005,"c":0.1393,"s":26.8,"ti":8935,"tc":86070,"to":834,"tr":13,"trunc":0},{"m":"oracle","f":"C4","t":"c4r5","a":"bounds","pe":0.03468,"w":0.4003,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4t0","a":"point","pe":0.0538,"w":0.29849,"i":1,"wr":2.997,"c":0.3162,"s":39.0,"ti":27226,"tc":180883,"to":3111,"tr":896,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4t0","a":"point","pe":0.03764,"w":0.33082,"i":1,"wr":3.321,"c":0.1647,"s":28.6,"ti":9862,"tc":108008,"to":1064,"tr":66,"trunc":0},{"m":"oracle","f":"C4","t":"c4t0","a":"point","pe":0.00312,"w":0.0996,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4w4","a":"bounds","pe":0.03291,"w":0.38947,"i":1,"wr":0.961,"c":0.2764,"s":26.8,"ti":25151,"tc":141254,"to":2347,"tr":624,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4w4","a":"bounds","pe":0.03319,"w":0.40049,"i":1,"wr":0.989,"c":0.1417,"s":22.5,"ti":9166,"tc":87151,"to":839,"tr":39,"trunc":0},{"m":"oracle","f":"C4","t":"c4w4","a":"bounds","pe":0.03705,"w":0.40512,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5a3","a":"point","pe":0.00032,"w":0.00498,"i":1,"wr":2.659,"c":0.3348,"s":39.7,"ti":27184,"tc":179904,"to":4068,"tr":917,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5a3","a":"point","pe":3e-05,"w":0.01121,"i":1,"wr":5.982,"c":0.1896,"s":47.6,"ti":10652,"tc":130661,"to":1302,"tr":102,"trunc":0},{"m":"oracle","f":"T5","t":"t5a3","a":"point","pe":1e-05,"w":0.00187,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5c9","a":"bounds","pe":0.00516,"w":0.03273,"i":1,"wr":0.912,"c":0.3213,"s":37.9,"ti":26637,"tc":153081,"to":3883,"tr":1071,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5c9","a":"bounds","pe":0.00559,"w":0.03514,"i":1,"wr":0.979,"c":0.1622,"s":28.2,"ti":9802,"tc":107791,"to":1016,"tr":50,"trunc":0},{"m":"oracle","f":"T5","t":"t5c9","a":"bounds","pe":0.00522,"w":0.03589,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5e6","a":"point","pe":0.00071,"w":0.00753,"i":1,"wr":2.203,"c":0.4678,"s":77.0,"ti":31482,"tc":343254,"to":7370,"tr":2375,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5e6","a":"point","pe":0.00022,"w":0.0063,"i":1,"wr":1.843,"c":0.1957,"s":44.0,"ti":11232,"tc":130209,"to":1344,"tr":77,"trunc":0},{"m":"oracle","f":"T5","t":"t5e6","a":"point","pe":0.00206,"w":0.00692,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5g2","a":"bounds","pe":0.00141,"w":0.04305,"i":1,"wr":0.998,"c":0.32,"s":38.0,"ti":26567,"tc":178866,"to":3587,"tr":1053,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5g2","a":"bounds","pe":0.00127,"w":0.04231,"i":1,"wr":0.981,"c":0.1738,"s":21.6,"ti":12677,"tc":93357,"to":876,"tr":17,"trunc":0},{"m":"oracle","f":"T5","t":"t5g2","a":"bounds","pe":0.00078,"w":0.04314,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5j8","a":"point","pe":0.00019,"w":0.00489,"i":1,"wr":2.017,"c":0.4637,"s":76.4,"ti":31549,"tc":304449,"to":7525,"tr":2807,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5j8","a":"point","pe":0.00011,"w":0.00393,"i":1,"wr":1.621,"c":0.2289,"s":44.9,"ti":12145,"tc":176071,"to":1533,"tr":52,"trunc":0},{"m":"oracle","f":"T5","t":"t5j8","a":"point","pe":0.00025,"w":0.00242,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5k5","a":"bounds","pe":0.01237,"w":0.03326,"i":1,"wr":0.938,"c":0.3435,"s":41.7,"ti":27274,"tc":215954,"to":4109,"tr":970,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5k5","a":"bounds","pe":0.0122,"w":0.03471,"i":1,"wr":0.979,"c":0.1661,"s":37.4,"ti":10080,"tc":108457,"to":1053,"tr":36,"trunc":0},{"m":"oracle","f":"T5","t":"t5k5","a":"bounds","pe":0.01186,"w":0.03546,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5m1","a":"point","pe":0.00026,"w":0.00843,"i":1,"wr":2.758,"c":0.3794,"s":52.4,"ti":28115,"tc":254471,"to":5181,"tr":1176,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5m1","a":"point","pe":0.00012,"w":0.0061,"i":1,"wr":1.994,"c":0.2279,"s":41.6,"ti":12446,"tc":155081,"to":1657,"tr":108,"trunc":0},{"m":"oracle","f":"T5","t":"t5m1","a":"point","pe":0.00035,"w":0.00306,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5p7","a":"bounds","pe":0.01225,"w":0.04178,"i":1,"wr":0.93,"c":0.3632,"s":49.4,"ti":28094,"tc":219073,"to":4733,"tr":1689,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5p7","a":"bounds","pe":0.01052,"w":0.04403,"i":1,"wr":0.98,"c":0.1735,"s":30.8,"ti":10364,"tc":108847,"to":1177,"tr":70,"trunc":0},{"m":"oracle","f":"T5","t":"t5p7","a":"bounds","pe":0.01006,"w":0.04491,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5r4","a":"point","pe":0.00039,"w":0.00629,"i":1,"wr":2.163,"c":0.5309,"s":89.4,"ti":34397,"tc":385687,"to":8932,"tr":2993,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5r4","a":"point","pe":0.00079,"w":0.00815,"i":1,"wr":2.802,"c":0.2409,"s":49.8,"ti":12114,"tc":175270,"to":1846,"tr":112,"trunc":0},{"m":"oracle","f":"T5","t":"t5r4","a":"point","pe":0.00055,"w":0.00291,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5v0","a":"bounds","pe":0.00867,"w":0.03462,"i":1,"wr":0.898,"c":0.337,"s":43.9,"ti":27330,"tc":179805,"to":4124,"tr":1173,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5v0","a":"bounds","pe":0.00913,"w":0.03794,"i":1,"wr":0.985,"c":0.1653,"s":36.7,"ti":10082,"tc":108527,"to":1032,"tr":53,"trunc":0},{"m":"oracle","f":"T5","t":"t5v0","a":"bounds","pe":0.0086,"w":0.03853,"i":1,"wr":1.0}];
+const MODELS=[
+  {name:"claude-opus-5-5",lab:"Anthropic",color:"var(--s-anthropic)",setting:"Claude Code, default"},
+  {name:"gpt-6.3-astra",lab:"OpenAI",color:"var(--s-openai)",setting:"Codex CLI, medium reasoning"}
+];
+const ORACLE={name:"Bayes oracle",color:"var(--s-oracle)"};
+const LABS={Anthropic:"var(--s-anthropic)",OpenAI:"var(--s-openai)"};
+const FAM=[
+ {code:"G2",name:"Auction bids",desc:"Recover bidders’ values from first-price bids; predict revenue under a new reserve price."},
+ {code:"M3",name:"Dynamic discounting",desc:"Forward-looking replacement decisions; predict the effect of an announced future subsidy."},
+ {code:"C4",name:"Insurance selection",desc:"Separate adverse selection from moral hazard; predict claims after a plan change."},
+ {code:"T5",name:"Tax incidence",desc:"Market conduct and pass-through; predict the price effect of removing a tax."}
+];
+
+// ---------- aggregates ----------
+const pass=r=>r.i===1&&r.wr<=3;
+const sum=a=>a.reduce((s,x)=>s+x,0), mean=a=>sum(a)/a.length;
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+const gmean=a=>Math.exp(mean(a.map(Math.log)));
+const R=(m,f)=>ROWS.filter(r=>r.m===m&&(!f||f(r)));
+function agg(m){
+  const rows=R(m), fam={};
+  for(const F of FAM){const rr=rows.filter(r=>r.f===F.code);fam[F.code]={p:mean(rr.map(r=>+pass(r))),c:rr[0].c!=null?mean(rr.map(r=>r.c)):null};}
+  const full=rows.filter(r=>r.c!=null&&!r.trunc);
+  const o={index:mean(FAM.map(F=>fam[F.code].p)),fam,
+    cost:rows[0].c!=null?mean(rows.map(r=>r.c)):null, costTot:rows[0].c!=null?sum(rows.map(r=>r.c)):null,
+    tok:full.length?mean(full.map(r=>r.to)):null, reasonTot:full.length?sum(full.map(r=>r.tr)):null, outTot:full.length?sum(full.map(r=>r.to)):null, nTok:full.length,
+    sec:full.length?med(full.map(r=>r.s)):null, secQ:full.length?[q(full.map(r=>r.s),.25),q(full.map(r=>r.s),.75)]:null,
+    pe:mean(FAM.map(F=>mean(rows.filter(r=>r.f===F.code).map(r=>r.pe)))),
+    cov:mean(rows.map(r=>r.i)),
+    arm:{}};
+  for(const a of ["point","bounds"]){const rr=rows.filter(r=>r.a===a);o.arm[a]={p:mean(rr.map(r=>+pass(r))),wr:gmean(rr.map(r=>r.wr)),cov:mean(rr.map(r=>r.i))};}
+  return o;
+}
+MODELS.forEach(m=>Object.assign(m,agg(m.name)));
+Object.assign(ORACLE,agg("oracle"));
+const BY=[...MODELS].sort((a,b)=>b.index-a.index);
+const pct=x=>(x*100).toFixed(1)+"%", pct0=x=>Math.round(x*100)+"%", usd=x=>"$"+x.toFixed(2), kfmt=x=>x>=1000?(x/1000).toFixed(x>=1e5?0:1)+"k":Math.round(x)+"";
+
+document.getElementById("summary").innerHTML=`On the current answer keys, <b>${BY[0].name}</b> scores <b>${pct(BY[0].index)}</b> and <b>${BY[1].name}</b> ${pct(BY[1].index)}; a Bayesian oracle that sees the same data scores ${pct(ORACLE.index)}. The whole difference comes from the interval-width rule under review: every task gpt-6.3-astra fails, it fails for an interval more than 3× the oracle’s width while still containing the truth.`;
+document.getElementById("phr").textContent=`Microeconomics Bench · Dec 15, 2026 · ${MODELS.length} models · ${ROWS.length/3} tasks`;
+document.getElementById("labs").innerHTML="Lab:"+Object.entries(LABS).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join("");
+
+// ---------- tooltip helper ----------
+function bindTips(root,tipEl){
+  root.querySelectorAll("[data-tip]").forEach(el=>{
+    el.addEventListener("mousemove",e=>{tipEl.innerHTML=el.getAttribute("data-tip");const r=tipEl.parentNode.getBoundingClientRect();
+      let x=e.clientX-r.left+14;if(x>r.width-220)x=e.clientX-r.left-230;tipEl.style.left=x+"px";tipEl.style.top=(e.clientY-r.top-12)+"px";tipEl.style.opacity=1;});
+    el.addEventListener("mouseleave",()=>tipEl.style.opacity=0);
+  });
+}
+const esc=s=>String(s).replace(/"/g,"&quot;");
+
+// ---------- main scatter ----------
+const ysel=document.getElementById("ysel");
+ysel.innerHTML=`<option value="index">Overall pass rate</option><option value="point">Pass rate · point-identified</option><option value="bounds">Pass rate · partially identified</option>`+FAM.map(f=>`<option value="${f.code}">${f.code} · ${f.name}</option>`).join("");
+const S={y:"index",x:"cost",front:true,log:false};
+const XL={cost:["COST PER TASK (USD)",v=>"$"+v.toFixed(2),"Cost per task",usd],tok:["OUTPUT TOKENS PER TASK",v=>kfmt(v),"Output tokens per task",v=>Math.round(v).toLocaleString()],sec:["MEDIAN TIME PER TASK (S)",v=>Math.round(v)+"s","Median time per task",v=>v.toFixed(0)+" s"],pe:["MEAN POINT ERROR (SHARE OF TASK SCALE)",v=>v.toFixed(3),"Mean point error",v=>v.toFixed(3)]};
+const yv=m=>S.y==="index"?m.index:(S.y==="point"||S.y==="bounds")?m.arm[S.y].p:m.fam[S.y].p;
+const xv=m=>S.x==="cost"?((S.y in m.fam)?m.fam[S.y].c:m.cost):m[S.x];
+function niceTicks(lo,hi,n){const span=hi-lo,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),err=step0/mag,step=(err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag;const t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-12;v+=step)t.push(+v.toPrecision(12));return t;}
+function drawScatter(){
+  const svg=document.getElementById("sc"),W=1120,H=540,ml=66,mr=28,mt=26,mb=56,pw=W-ml-mr,ph=H-mt-mb;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const xs=MODELS.map(xv); let lo,hi,X;
+  if(S.log){lo=Math.min(...xs)/2.5;hi=Math.max(...xs)*2.5;X=v=>ml+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*pw;}
+  else{lo=0;hi=Math.max(...xs)*1.6;X=v=>ml+(v-lo)/(hi-lo)*pw;}
+  const Y=v=>mt+ph-v*ph, xm=mean(xs), ym=mean(MODELS.map(yv));
+  let s=`<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--dot)"/></pattern></defs><rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="url(#dots)"/>`;
+  s+=`<rect x="${ml}" y="${mt}" width="${X(xm)-ml}" height="${Y(ym)-mt}" fill="var(--good)" opacity=".85"/><rect x="${X(xm)}" y="${Y(ym)}" width="${ml+pw-X(xm)}" height="${mt+ph-Y(ym)}" fill="var(--bad)" opacity=".7"/>`;
+  const wordGood=S.x==="pe"?"ACCURATE":S.x==="sec"?"FAST":"EFFICIENT", wordBad=S.x==="pe"?"LESS ACCURATE":S.x==="sec"?"SLOW":"INEFFICIENT";
+  s+=`<text x="${X(xm)-10}" y="${mt+18}" text-anchor="end" style="fill:var(--good-ink);letter-spacing:.08em">${wordGood}</text><text x="${X(xm)+10}" y="${mt+ph-12}" style="fill:var(--bad-ink);letter-spacing:.08em">${wordBad}</text>`;
+  for(let t=0;t<=1.0001;t+=0.2)s+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-10}" y="${Y(t)+4}" text-anchor="end">${Math.round(t*100)}%</text>`;
+  let ticks=S.log?[0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000].filter(t=>t>=lo&&t<=hi):niceTicks(0,hi,6);
+  for(const t of ticks)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${mt+ph}" stroke="var(--grid)"/><text x="${X(t)}" y="${mt+ph+20}" text-anchor="middle">${XL[S.x][1](t)}</text>`;
+  s+=`<text x="${ml+pw/2}" y="${H-10}" text-anchor="middle" style="letter-spacing:.08em">${XL[S.x][0]}</text>`;
+  const ylab=S.y==="index"?"OVERALL PASS RATE":"PASS RATE · "+(S.y==="point"?"POINT-IDENTIFIED":S.y==="bounds"?"PARTIALLY IDENTIFIED":S.y);
+  s+=`<text transform="translate(16 ${mt+ph/2}) rotate(-90)" text-anchor="middle" style="letter-spacing:.08em">${ylab}</text>`;
+  const oy=Y(yv(ORACLE));s+=`<line x1="${ml}" x2="${ml+pw}" y1="${oy}" y2="${oy}" stroke="var(--ref)" stroke-dasharray="5 5"/><text x="${ml+pw-6}" y="${oy-8}" text-anchor="end" style="letter-spacing:.08em">BAYES ORACLE · ${pct(yv(ORACLE))}</text>`;
+  if(S.front){const pts=MODELS.map(m=>({x:xv(m),y:yv(m)})).sort((a,b)=>a.x-b.x||b.y-a.y),fr=[];let by=-1;for(const p of pts)if(p.y>by){fr.push(p);by=p.y;}
+    if(fr.length>1)s+=`<polyline points="${fr.map(p=>X(p.x)+","+Y(p.y)).join(" ")}" fill="none" stroke="#5b8f57" stroke-width="2"/>`;}
+  for(const m of MODELS){const cx=X(xv(m)),cy=Y(yv(m));
+    s+=`<rect x="${cx-11}" y="${cy-11}" width="22" height="22" rx="3" fill="${m.color}" stroke="#fff" stroke-width="2"/><text class="pl" x="${cx}" y="${cy-20}" text-anchor="middle">${m.name}</text>`;
+    s+=`<rect x="${cx-24}" y="${cy-24}" width="48" height="48" fill="transparent" data-tip="${esc(`<div class=n>${m.name}</div><div class=k>${m.lab} · ${m.setting}</div><div>Score: <b>${pct(yv(m))}</b></div><div>${XL[S.x][2]}: <b>${XL[S.x][3](xv(m))}</b></div>`)}"/>`;}
+  svg.innerHTML=s; bindTips(svg,document.getElementById("tip"));
+}
+ysel.onchange=e=>{S.y=e.target.value;drawScatter()};
+document.getElementById("xsel").onchange=e=>{S.x=e.target.value;drawScatter()};
+for(const [id,k] of [["tFront","front"],["tLog","log"]]){const b=document.getElementById(id);b.onclick=()=>{S[k]=!S[k];b.setAttribute("aria-pressed",S[k]);drawScatter()};}
+drawScatter();
+
+// ---------- generic panel shell ----------
+function shell(id,title,subtitle,legendHtml,footHtml,tableHtml){
+  const el=document.getElementById(id);
+  el.innerHTML=`<div class="card-h"><div class="t">${title}</div><div class="s">${subtitle}</div></div>${legendHtml?`<div class="lg">${legendHtml}</div>`:""}<div class="cb" style="position:relative"><svg></svg><div class="tip"></div></div>${footHtml?`<div class="foot">${footHtml}</div>`:""}${tableHtml?`<details class="tv"><summary>Data table</summary>${tableHtml}</details>`:""}`;
+  return {svg:el.querySelector("svg"),tip:el.querySelector(".tip")};
+}
+const lgItems=(items)=>items.map(([c,t,dash])=>dash?`<span><span class="rl"></span>${t}</span>`:`<span><i style="background:${c}"></i>${t}</span>`).join("");
+const tbl=(head,rows)=>`<table><thead><tr>${head.map((h,i)=>`<th class="${i<1?"l":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i<1?"l":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+// horizontal bars, sorted
+function hbars(id,title,sub,items,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=540,rowH=44,ml=150,mr=70,mt=8,H=mt+items.length*rowH+(opts.ref!=null?18:6),pw=W-ml-mr;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const max=opts.max??Math.max(...items.map(i=>i.stack?sum(i.stack.map(s=>s.v)):Math.max(i.v,i.whisker?i.whisker[1]:0)))*1.12, X=v=>ml+v/max*pw;
+  let s="";
+  items.forEach((it,k)=>{const y=mt+k*rowH+10,h=22;
+    s+=`<text class="pl" x="${ml-12}" y="${y+h/2+4}" text-anchor="end">${it.label}</text><rect x="${ml}" y="${y}" width="${pw}" height="${h}" fill="var(--track)"/>`;
+    if(it.stack){let x0=ml;it.stack.forEach((sg,j)=>{const w=sg.v/max*pw,last=j===it.stack.length-1;
+        s+=`<rect x="${x0}" y="${y}" width="${Math.max(0,w-(last?0:2))}" height="${h}" ${last?`rx="0"`:""} fill="${sg.c}" data-tip="${esc(`<div class=n>${it.label}</div><div>${sg.n}: <b>${sg.f(sg.v)}</b></div>`)}"/>`;x0+=w;});
+      s+=`<text class="vl" x="${x0+8}" y="${y+h/2+4}">${fmt(sum(it.stack.map(z=>z.v)))}</text>`;}
+    else{const w=X(it.v)-ml;s+=`<path d="M${ml},${y} H${ml+w-4} Q${ml+w},${y} ${ml+w},${y+4} V${y+h-4} Q${ml+w},${y+h} ${ml+w-4},${y+h} H${ml} Z" fill="${it.color}" data-tip="${esc(`<div class=n>${it.label}</div><div>${opts.metric||""} <b>${fmt(it.v)}</b></div>${it.extra||""}`)}"/>`;
+      if(it.whisker){const [a,b]=it.whisker;s+=`<line x1="${X(a)}" x2="${X(b)}" y1="${y+h/2}" y2="${y+h/2}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(a)}" x2="${X(a)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(b)}" x2="${X(b)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/>`;}
+      s+=`<text class="vl" x="${Math.max(X(it.v),it.whisker?X(it.whisker[1]):0)+8}" y="${y+h/2+4}">${fmt(it.v)}</text>`;}
+  });
+  if(opts.ref!=null){const x=X(opts.ref);s+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-14}" stroke="var(--ref)" stroke-dasharray="4 4"/><text x="${x}" y="${H-2}" text-anchor="middle">${opts.refLabel}</text>`;}
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+// grouped vertical bars
+function vgroups(id,title,sub,groups,series,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=opts.W||540,H=opts.H||300,ml=48,mr=12,mt=16,mb=opts.mb||52,pw=W-ml-mr,ph=H-mt-mb;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const vals=groups.flatMap(g=>series.map(se=>se.get(g)));
+  let Y,ticks,base;
+  if(opts.log){const lo=Math.log10(opts.lo||0.5),hi=Math.log10(Math.max(...vals)*1.4);Y=v=>mt+ph-(Math.log10(v)-lo)/(hi-lo)*ph;ticks=opts.ticks.filter(t=>Math.log10(t)>=lo&&Math.log10(t)<=hi);base=mt+ph;}
+  else{const hi=opts.max??Math.max(...vals)*1.15;Y=v=>mt+ph-v/hi*ph;ticks=opts.ticks||niceTicks(0,hi,5);base=Y(0);}
+  let s="";for(const t of ticks)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${opts.tick?opts.tick(t):t}</text>`;
+  const gw=pw/groups.length,bw=Math.min(opts.bw||30,(gw-16)/series.length-2);
+  groups.forEach((g,i)=>{const cx=ml+gw*i+gw/2,x0=cx-(series.length*(bw+2)-2)/2;
+    series.forEach((se,j)=>{const v=se.get(g),x=x0+j*(bw+2),top=Y(v),hh=Math.max(1,base-top),r=Math.min(4,hh);
+      s+=`<path d="M${x},${base} V${top+r} Q${x},${top} ${x+r},${top} H${x+bw-r} Q${x+bw},${top} ${x+bw},${top+r} V${base} Z" fill="${se.color}"/>`;
+      s+=`<rect x="${x-1}" y="${mt}" width="${bw+2}" height="${ph}" fill="transparent" data-tip="${esc(`<div class=n>${se.name}</div><div class=k>${g.label}</div><div><b>${fmt(v)}</b></div>`)}"/>`;});
+    s+=`<text class="pl" x="${cx}" y="${base+18}" text-anchor="middle" style="font-size:12px">${g.label}</text>${g.sub?`<text x="${cx}" y="${base+33}" text-anchor="middle">${g.sub}</text>`:""}`;});
+  if(opts.ref!=null)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(opts.ref)}" y2="${Y(opts.ref)}" stroke="var(--ref)" stroke-dasharray="5 4" stroke-width="1.5"/>${opts.refLabel?`<text x="${W-mr}" y="${Y(opts.ref)-6}" text-anchor="end">${opts.refLabel}</text>`:""}`;
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${base}" y2="${base}" stroke="var(--rule)"/>`;
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+
+// ---------- panels ----------
+const ALL=[...BY,ORACLE];
+const modelLg=lgItems(MODELS.map(m=>[m.color,m.name]));
+hbars("p-rank","Overall pass rate","Pass rate averaged equally over four task families",
+  ALL.map(m=>({label:m.name,v:m.index,color:m.color})),pct,{max:1,metric:"Index:",
+  table:tbl(["Model","Pass rate",...FAM.map(f=>f.code)],ALL.map(m=>[m.name,pct(m.index),...FAM.map(f=>pct0(m.fam[f.code].p))]))});
+hbars("p-cost","Cost to run the bench","Total USD for all 40 tasks, at published standard API prices",
+  BY.map(m=>({label:m.name,v:m.costTot,color:m.color,extra:`<div class=k>${usd(m.cost)} per task</div>`})),usd,{metric:"Total:",
+  table:tbl(["Model","Total","Per task",...FAM.map(f=>f.code+" / task")],BY.map(m=>[m.name,usd(m.costTot),usd(m.cost),...FAM.map(f=>usd(m.fam[f.code].c))]))});
+hbars("p-tok","Output tokens used","Total output tokens, split into reasoning and visible output",
+  BY.map(m=>({label:m.name,stack:[{n:"Reasoning",v:m.reasonTot,c:"var(--t-reason)",f:v=>Math.round(v).toLocaleString()},{n:"Answer & tool calls",v:m.outTot-m.reasonTot,c:"var(--t-answer)",f:v=>Math.round(v).toLocaleString()}]})),
+  v=>kfmt(v),{legend:lgItems([["var(--t-reason)","Reasoning"],["var(--t-answer)","Answer & tool calls"]]),foot:"Claude: 38 of 40 runs (two runs with truncated logs left out). gpt-6.3-astra: all 40.",
+  table:tbl(["Model","Runs","Output tokens","Reasoning","Input (uncached)","Input (cached)"],BY.map(m=>{const rr=R(m.name,r=>!r.trunc);return [m.name,rr.length,sum(rr.map(r=>r.to)).toLocaleString(),sum(rr.map(r=>r.tr)).toLocaleString(),sum(rr.map(r=>r.ti)).toLocaleString(),sum(rr.map(r=>r.tc)).toLocaleString()]}))});
+hbars("p-time","Time per task","Median wall-clock time of the agent session; whiskers show the middle 50% of tasks",
+  BY.map(m=>({label:m.name,v:m.sec,color:m.color,whisker:m.secQ,extra:`<div class=k>middle 50%: ${Math.round(m.secQ[0])}–${Math.round(m.secQ[1])} s</div>`})),v=>Math.round(v)+" s",{metric:"Median:",foot:"Claude: 38 of 40 runs (two runs with truncated logs left out).",
+  table:tbl(["Model","Median (s)","25th pct","75th pct","Longest (s)"],BY.map(m=>{const rr=R(m.name,r=>!r.trunc).map(r=>r.s);return [m.name,Math.round(m.sec),Math.round(m.secQ[0]),Math.round(m.secQ[1]),Math.round(Math.max(...rr))]}))});
+vgroups("p-fam","Index by task family","Pass rate on each family (10 tasks each); the oracle is shown for reference",
+  FAM.map(f=>({label:f.code,sub:f.name,code:f.code})),[...BY,ORACLE].map(m=>({name:m.name,color:m.color,get:g=>m.fam[g.code].p})),pct0,
+  {W:1100,H:300,bw:34,max:1,ticks:[0,.25,.5,.75,1],tick:t=>Math.round(t*100)+"%",legend:lgItems([...BY,ORACLE].map(m=>[m.color,m.name])),
+   table:tbl(["Family",...ALL.map(m=>m.name)],FAM.map(f=>[f.code+" · "+f.name,...ALL.map(m=>pct0(m.fam[f.code].p))]))});
+const ARMS=[{label:"Point-identified",sub:"data pin the answer down",k:"point"},{label:"Partially identified",sub:"honest answer is a range",k:"bounds"}];
+vgroups("p-arm","When the data can pin the answer down","Pass rate by identification status (20 tasks each)",
+  ARMS,ALL.map(m=>({name:m.name,color:m.color,get:g=>m.arm[g.k].p})),pct0,{max:1,ticks:[0,.25,.5,.75,1],tick:t=>Math.round(t*100)+"%",legend:lgItems(ALL.map(m=>[m.color,m.name])),
+   table:tbl(["Status",...ALL.map(m=>m.name)],ARMS.map(a=>[a.label,...ALL.map(m=>pct0(m.arm[a.k].p))]))});
+vgroups("p-width","How wide the intervals are","Interval width ÷ oracle width (geometric mean, log scale); 1× is the oracle",
+  ARMS,BY.map(m=>({name:m.name,color:m.color,get:g=>m.arm[g.k].wr})),v=>v.toFixed(2)+"×",{log:true,lo:0.6,ticks:[0.5,1,2,3,5,10],tick:t=>t+"×",ref:1,refLabel:"oracle",legend:modelLg,
+   foot:"A task fails if its interval is more than 3× the oracle’s width.",
+   table:tbl(["Status",...BY.map(m=>m.name)],ARMS.map(a=>[a.label,...BY.map(m=>m.arm[a.k].wr.toFixed(2)+"×")]))});
+hbars("p-cal","Interval coverage","Share of 80% intervals that contain the hidden truth; 80% is calibrated",
+  ALL.map(m=>({label:m.name,v:m.cov,color:m.color})),pct0,{max:1,ref:.8,refLabel:"80% nominal",metric:"Coverage:",foot:"Above 80% with wide intervals means the model is underconfident, not careful.",
+   table:tbl(["Model","Coverage","Point-identified","Partially identified"],ALL.map(m=>[m.name,pct0(m.cov),pct0(m.arm.point.cov),pct0(m.arm.bounds.cov)]))});
+hbars("p-pe","Point estimate error","Mean |point − truth| as a share of each task’s scale (lower is better)",
+  ALL.map(m=>({label:m.name,v:m.pe,color:m.color})),v=>v.toFixed(3),{metric:"Error:",
+   table:tbl(["Model",...FAM.map(f=>f.code)],ALL.map(m=>[m.name,...FAM.map(f=>mean(R(m.name===ORACLE.name?"oracle":m.name,r=>r.f===f.code).map(r=>r.pe)).toFixed(4))]))});
+
+// ---------- heatmap ----------
+(function(){
+  const el=document.getElementById("p-heat");
+  const cols=[...BY.map(m=>({key:m.name,label:m.name})),{key:"oracle",label:"Bayes oracle"}];
+  el.innerHTML=`<div class="card-h"><div class="t">Per-task results</div><div class="s">Rows are models; columns are tasks. Hover a cell for the interval width and error.</div></div><div class="lg">${lgItems([["var(--pass)","Pass"],["var(--wide)","Covers truth but > 3× too wide"],["var(--miss)","Misses the truth"]])}</div><div class="cb" style="position:relative"><svg></svg><div class="tip"></div></div>`;
+  const svg=el.querySelector("svg"),tip=el.querySelector(".tip");
+  const tasks=[];FAM.forEach(f=>[...new Set(ROWS.filter(r=>r.f===f.code).map(r=>r.t))].forEach(t=>tasks.push({f:f.code,t,a:ROWS.find(r=>r.t===t).a})));
+  const cw=24,ch=22,ml=150,mt=8,famGap=18;
+  const W=ml+tasks.length*cw+(FAM.length-1)*famGap+20,H=mt+cols.length*ch+66;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  let s="";cols.forEach((c,j)=>s+=`<text class="pl" x="${ml-10}" y="${mt+j*ch+ch/2+4}" text-anchor="end" style="font-size:12px">${c.label}</text>`);
+  let x=ml,prev=null;
+  tasks.forEach(tk=>{if(prev&&prev!==tk.f)x+=famGap;
+    cols.forEach((c,j)=>{const r=ROWS.find(z=>z.m===c.key&&z.t===tk.t),st=r.i!==1?"miss":r.wr>3?"wide":"pass";
+      const col=st==="pass"?"var(--pass)":st==="wide"?"var(--wide)":"var(--miss)";
+      s+=`<rect x="${x+1}" y="${mt+j*ch+1}" width="${cw-2}" height="${ch-2}" rx="2" fill="${col}" data-tip="${esc(`<div class=n>${tk.t} · ${c.label}</div><div class=k>${tk.f} · ${tk.a==="point"?"point-identified":"partially identified"}</div><div>${st==="pass"?"Pass":st==="wide"?"Too wide":"Misses truth"}</div><div>Width ÷ oracle: <b>${r.wr.toFixed(2)}×</b></div><div>Point error: <b>${r.pe.toFixed(4)}</b></div>${r.c!=null?`<div>Cost: <b>${usd(r.c)}</b></div>`:""}`)}"/>`;});
+    s+=`<text x="${x+cw/2}" y="${mt+cols.length*ch+14}" text-anchor="middle" style="font-size:9px">${tk.a==="point"?"P":"B"}</text>`;
+    prev=tk.f;x+=cw;});
+  // family labels
+  x=ml;FAM.forEach((f,k)=>{const n=tasks.filter(t=>t.f===f.code).length;s+=`<text class="pl" x="${x+n*cw/2}" y="${mt+cols.length*ch+38}" text-anchor="middle" style="font-size:12px">${f.code} · ${f.name}</text>`;x+=n*cw+famGap;});
+  s+=`<text x="${ml}" y="${H-4}">P = point-identified · B = partially identified</text>`;
+  svg.innerHTML=s;bindTips(svg,tip);
+})();
+
+// ---------- ranking ----------
+document.getElementById("rank").innerHTML=`<table><thead><tr><th>#</th><th class="l">Model</th><th class="l">Lab</th><th>Pass rate</th>${FAM.map(f=>`<th>${f.code}</th>`).join("")}<th>Coverage</th><th>Cost / task</th><th>Median time</th></tr></thead><tbody>`+
+ BY.map((m,i)=>`<tr><td class="rk">${i+1}</td><td class="l"><span class="bar" style="width:${m.index*60}px;background:${m.color}"></span>${m.name}</td><td class="l">${m.lab}</td><td><b>${pct(m.index)}</b></td>${FAM.map(f=>`<td>${pct0(m.fam[f.code].p)}</td>`).join("")}<td>${pct0(m.cov)}</td><td>${usd(m.cost)}</td><td>${Math.round(m.sec)} s</td></tr>`).join("")+
+ `<tr style="color:var(--ink2)"><td class="rk">—</td><td class="l">Bayes oracle (reference)</td><td class="l">—</td><td>${pct(ORACLE.index)}</td>${FAM.map(f=>`<td>${pct0(ORACLE.fam[f.code].p)}</td>`).join("")}<td>${pct0(ORACLE.cov)}</td><td>—</td><td>—</td></tr></tbody></table>`;
+</script>
+</body>
+</html>
