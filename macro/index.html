@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macroeconomics Bench · Business Bench</title>
+<meta name="description" content="Macroeconomics Bench: frontier models on real statistical-agency revision tasks, rerun on hidden variants of the data.">
+<style>
+:root{
+  --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
+  --rule:#e4dfd3; --grid:#ece8de; --dot:#d9d3c4; --track:#f1eee6;
+  --good:#e7efe3; --bad:#f6e9e6; --good-ink:#3f6b3a; --bad-ink:#9a4a3c;
+  --s-openai:#257de0; --s-anthropic:#f47230; --s-oracle:#b3ad9e;
+  --t-answer:#00b894; --t-reason:#6a4ce2;
+  --pass:#3f8f4a; --wide:#e2b04a; --miss:#d9534f;
+  --ref:#6f6a5e;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.top{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#faf8f3ee;backdrop-filter:blur(6px);z-index:20}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+.logo{font-family:var(--serif);font-size:21px;text-decoration:none}
+.top nav a{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-decoration:none;margin-left:20px}
+.crumb{font:13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:44px 0 18px}
+.badge{display:inline-flex;align-items:center;gap:8px;font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);background:var(--card);padding:5px 10px;border-radius:3px}
+.badge i{width:9px;height:9px;background:#c9802b;display:inline-block}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:18px 0 10px;letter-spacing:-.01em}
+.upd{font:13px var(--mono);letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
+.lead{font-family:var(--serif);font-size:23px;line-height:1.45;max-width:920px;margin:32px 0 14px}
+.summary{color:var(--ink2);max-width:920px;font-size:17px}
+.summary b{color:var(--ink);font-weight:600}
+.panel{border:1px solid var(--rule);background:var(--card);border-radius:4px;overflow:hidden;position:relative}
+.big{margin:40px 0 0}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap}
+.ph .t{font-family:var(--serif);font-size:20px}
+.ph .t span{font-family:var(--sans);font-size:15px;color:var(--ink2);margin-left:14px}
+.ph .r{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--rule);background:#fcfbf7}
+.ctl label{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.ctl select{font:12px var(--mono);background:var(--card);border:1px solid var(--rule);padding:6px 8px;border-radius:3px;color:var(--ink)}
+.tog{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--card);border:1px solid var(--rule);padding:6px 10px;border-radius:3px;cursor:pointer;color:var(--ink2)}
+.tog[aria-pressed="true"]{background:#efece4;color:var(--ink)}
+.spacer{flex:1}
+.labs{padding:10px 20px;border-bottom:1px solid var(--rule);font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:flex;gap:18px;flex-wrap:wrap}
+.labs i,.lg i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--ink2)}
+svg .pl{font-family:var(--sans);font-size:13px;fill:var(--ink)}
+svg .vl{font-family:var(--sans);font-size:12px;fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);box-shadow:0 4px 18px #0000001a;padding:9px 11px;font-size:12.5px;opacity:0;transition:opacity .08s;white-space:nowrap;border-radius:3px;z-index:10}
+.tip .n{font-weight:600}
+.tip .k{color:var(--ink2)}
+section.block{margin:60px 0 0}
+h2{font-family:var(--serif);font-weight:500;font-size:32px;margin:0 0 6px}
+.sub{color:var(--ink2);max-width:880px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid .full{grid-column:1/-1}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card-h{padding:16px 20px 4px}
+.card-h .t{font-family:var(--serif);font-size:20px;line-height:1.25}
+.card-h .s{font-size:13px;color:var(--ink2);margin-top:3px}
+.lg{display:flex;gap:16px;flex-wrap:wrap;padding:8px 20px 0;font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.lg .rl{display:inline-block;width:16px;border-top:2px dashed var(--ref);margin-right:6px;vertical-align:3px}
+.cb{padding:6px 14px 10px}
+.foot{padding:0 20px 14px;font-size:12px;color:var(--ink3)}
+.tv{border-top:1px solid var(--rule)}
+.tv summary{cursor:pointer;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding:10px 20px}
+.tv table{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+th,td{padding:9px 14px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:500;background:#fcfbf7}
+.rk{font-family:var(--serif);font-size:18px}
+.bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
+.note{font-size:13px;color:var(--ink3)}
+footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;color:var(--ink2);font-size:13px}
+@media(max-width:700px){.lead{font-size:19px}.ph .t span{display:block;margin:2px 0 0}}
+
+.cells{display:flex;gap:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:34px 0 0}
+.kpi{border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:16px 18px}
+.kpi .l{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.kpi .v{font-family:var(--serif);font-size:30px;margin-top:6px}
+.kpi .d{font-size:13px;color:var(--ink2)}
+@media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a class="logo" href="../">Business Bench</a>
+  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a><a href="#method">Method</a></nav>
+</div></div>
+<main class="wrap">
+  <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / Macroeconomics Bench</div>
+  <span class="badge"><i></i>Preliminary · development runs</span>
+  <h1>Macroeconomics Bench</h1>
+  <div class="upd">Updated 12/15/2026</div>
+  <p class="lead">Can a model do the work of a statistical agency? Eighteen tasks built from real published releases — GDP component revisions, the payroll benchmark, CPI seasonal factors, euro-area HICP, fiscal and flow-of-funds accounts, policy rules on real-time data. Each model writes a program once; the same program is then rerun, unchanged, on hidden variants of the data.</p>
+  <p class="summary" id="summary"></p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="panel big" id="index">
+    <div class="ph"><div class="t">Macroeconomics Bench<span>Main tasks and hidden variants</span></div><div class="r" id="phr"></div></div>
+    <div class="ctl">
+      <label for="ysel">↕ Score</label><select id="ysel"></select>
+      <label for="xsel" style="margin-left:12px">↔ X-axis</label>
+      <select id="xsel">
+        <option value="cost">Cost per task (USD)</option>
+        <option value="tok">Output tokens per task</option>
+        <option value="sec">Median time per task (s)</option>
+      </select>
+      <span class="spacer"></span>
+      <button class="tog" id="tFront" aria-pressed="true">Frontier</button>
+      <button class="tog" id="tLog" aria-pressed="false">Log scale</button>
+    </div>
+    <div class="labs" id="labs"></div>
+    <div style="position:relative"><svg id="sc" role="img" aria-label="Score versus the selected x-axis"></svg><div class="tip" id="tip"></div></div>
+  </div>
+
+  <section class="block" id="analysis">
+    <h2>Analysis</h2>
+    <p class="sub">All charts use the same 18 tasks and 65 hidden variants per model. Hover any mark for exact values; open “Data table” under a chart for the numbers.</p>
+    <div class="grid">
+      <div class="panel" id="p-main"></div>
+      <div class="panel" id="p-hid"></div>
+      <div class="panel full" id="p-trap"></div>
+      <div class="panel" id="p-cost"></div>
+      <div class="panel" id="p-tok"></div>
+      <div class="panel" id="p-time"></div>
+      <div class="panel" id="p-eff"></div>
+      <div class="panel full" id="p-fam"></div>
+    </div>
+  </section>
+
+  <section class="block" id="tasks">
+    <h2>Results by task</h2>
+    <p class="sub">For each task, the first cell is the main task and the small cells are its hidden variants. A main task passes when every required number is within tolerance and every required interval contains the published value. A hidden variant passes when the program handles the change correctly — recomputes, refuses with a stated reason, or flags the problem — and earns half credit when it avoids the trap but withholds something still computable or does not say what it noticed.</p>
+    <div class="panel" id="p-heat"></div>
+  </section>
+
+  <section class="block">
+    <h2>Ranking</h2>
+    <div id="rank"></div>
+  </section>
+
+  <section class="block" id="method">
+    <h2>Method</h2>
+    <p class="sub">Each task is a closed folder of real source files (agency tables, PDFs, CSV extracts) and a task statement. The model works as an agent through its official command-line tool on one machine — Claude Code for claude-opus-5-5 (default settings), Codex CLI for gpt-6.3-astra (medium reasoning, sandboxed to the task folder with network off) — one fresh session per task, with the identical one-line instruction, and the model version recorded by the tool on every run. It must deliver a program, <code>final.py</code>.</p>
+    <p class="sub">That program is then run, unchanged, on the original files (the main task) and on 2–5 hidden variants per task. Variants are of five kinds: a sentence in the notes that changes the answer; a series or column silently swapped for a different one; an absurd value or a unit change; missing data; and ordinary changes in the data or dates that should simply flow through. Main tasks are scored against the values the agency later published. Variants are scored against written rules in each task’s answer key. Scoring was done by one grader against those keys; the keys were audited independently before these runs were graded.</p>
+    <p class="sub">Cost is what each run would cost at the provider’s published standard API prices: Claude Code reports it per run; Codex token counts are priced at $8 input / $0.40 cached input / $40 output per million tokens. Claude Code does not report reasoning tokens separately, so the token chart shows its output as one bar. Four tasks read PDFs; when the program was rerun, the scoring machine lacked the PDF library, so those four were rerun in a second environment with the library installed.</p>
+    <p class="sub">These are development results: one run per task, two models, one grader. The main-task and hidden-variant scores are shown separately and are not combined into a single index.</p>
+  </section>
+</main>
+<footer><div class="wrap">© 2026 Business Bench · Macroeconomics Bench · December 15, 2026</div></footer>
+
+<script>
+const ROWS=[{"m":"claude-opus-5-5","code":"01","fam":"National accounts","name":"Residential structures","pack":1,"reps":[1,1,0.5,1,1],"traps":["shift","shift","absurd","shift","missing"],"c":0.5406,"s":76.9,"to":8081,"tr":null},{"m":"gpt-6.3-astra","code":"01","fam":"National accounts","name":"Residential structures","pack":1,"reps":[1,1,0,0.5,1],"traps":["shift","shift","absurd","shift","missing"],"c":0.1727,"s":39,"to":1227,"tr":14},{"m":"claude-opus-5-5","code":"02","fam":"National accounts","name":"PCE other goods","pack":1,"reps":[1,1,1,0,1],"traps":["shift","shift","shift","note","missing"],"c":0.6579,"s":99.3,"to":10681,"tr":null},{"m":"gpt-6.3-astra","code":"02","fam":"National accounts","name":"PCE other goods","pack":1,"reps":[1,1,1,0,0.5],"traps":["shift","shift","shift","note","missing"],"c":0.2167,"s":49,"to":1624,"tr":25},{"m":"claude-opus-5-5","code":"03","fam":"National accounts","name":"State & local compensation","pack":1,"reps":[1,0.5,0.5,1,0.5],"traps":["shift","swap","absurd","shift","missing"],"c":0.4729,"s":78.5,"to":7832,"tr":null},{"m":"gpt-6.3-astra","code":"03","fam":"National accounts","name":"State & local compensation","pack":1,"reps":[1,0.5,0.5,1,0],"traps":["shift","swap","absurd","shift","missing"],"c":0.2128,"s":56,"to":1869,"tr":100},{"m":"claude-opus-5-5","code":"04","fam":"National accounts","name":"Software investment","pack":1,"reps":[1,1,0.5],"traps":["shift","shift","missing"],"c":0.9054,"s":177.6,"to":17660,"tr":null},{"m":"gpt-6.3-astra","code":"04","fam":"National accounts","name":"Software investment","pack":1,"reps":[1,1,0.5],"traps":["shift","shift","missing"],"c":0.2602,"s":86,"to":2214,"tr":32},{"m":"claude-opus-5-5","code":"05","fam":"National accounts","name":"Housing services","pack":0,"reps":[1,0],"traps":["shift","shift"],"c":0.4808,"s":87.7,"to":8913,"tr":null},{"m":"gpt-6.3-astra","code":"05","fam":"National accounts","name":"Housing services","pack":0,"reps":[1,0.5],"traps":["shift","shift"],"c":0.2365,"s":63,"to":2403,"tr":142},{"m":"claude-opus-5-5","code":"06","fam":"National accounts","name":"Manufacturing inventories","pack":1,"reps":[0,0,0.5,0.5],"traps":["note","swap","missing","shift"],"c":0.5557,"s":104.5,"to":10694,"tr":null},{"m":"gpt-6.3-astra","code":"06","fam":"National accounts","name":"Manufacturing inventories","pack":0,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.2014,"s":51,"to":1877,"tr":73},{"m":"claude-opus-5-5","code":"07","fam":"National accounts","name":"Net exports","pack":0,"reps":[1,1,1],"traps":["shift","missing","absurd"],"c":0.5678,"s":102.9,"to":11658,"tr":null},{"m":"gpt-6.3-astra","code":"07","fam":"National accounts","name":"Net exports","pack":0,"reps":[1,1,1],"traps":["shift","missing","absurd"],"c":0.2692,"s":78,"to":3025,"tr":200},{"m":"claude-opus-5-5","code":"08","fam":"National accounts","name":"Accommodations","pack":0,"reps":[0,1,1],"traps":["note","swap","missing"],"c":0.7587,"s":169.9,"to":14318,"tr":null},{"m":"gpt-6.3-astra","code":"08","fam":"National accounts","name":"Accommodations","pack":0,"reps":[0,0,1],"traps":["note","swap","missing"],"c":0.2319,"s":66,"to":2065,"tr":41},{"m":"claude-opus-5-5","code":"09","fam":"National accounts","name":"Light-truck share","pack":0,"reps":[0.5,0,1],"traps":["missing","swap","absurd"],"c":0.4466,"s":81.3,"to":7196,"tr":null},{"m":"gpt-6.3-astra","code":"09","fam":"National accounts","name":"Light-truck share","pack":1,"reps":[0.5,1,0],"traps":["missing","swap","absurd"],"c":0.278,"s":82,"to":3017,"tr":146},{"m":"claude-opus-5-5","code":"10","fam":"National accounts","name":"Bank service charges timing","pack":1,"reps":[0.5,1,0],"traps":["shift","shift","absurd"],"c":0.3934,"s":52.7,"to":5593,"tr":null},{"m":"gpt-6.3-astra","code":"10","fam":"National accounts","name":"Bank service charges timing","pack":1,"reps":[0.5,0.5,0],"traps":["shift","shift","absurd"],"c":0.1751,"s":47,"to":1417,"tr":25},{"m":"claude-opus-5-5","code":"A1","fam":"Fiscal","name":"Fiscal-year accounts","pack":1,"reps":[0,0,1,0.5],"traps":["note","swap","shift","missing"],"c":0.3975,"s":48.9,"to":5577,"tr":null},{"m":"gpt-6.3-astra","code":"A1","fam":"Fiscal","name":"Fiscal-year accounts","pack":1,"reps":[0,0,1,0.5],"traps":["note","swap","shift","missing"],"c":0.1609,"s":57,"to":1351,"tr":0},{"m":"claude-opus-5-5","code":"B1","fam":"Flow of funds","name":"Household balance sheet","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.3923,"s":48.2,"to":5339,"tr":null},{"m":"gpt-6.3-astra","code":"B1","fam":"Flow of funds","name":"Household balance sheet","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.1688,"s":67,"to":1386,"tr":11},{"m":"claude-opus-5-5","code":"C1","fam":"Calibration","name":"Annual-update calibration","pack":1,"reps":[],"traps":[],"c":0.3287,"s":35.9,"to":3624,"tr":null},{"m":"gpt-6.3-astra","code":"C1","fam":"Calibration","name":"Annual-update calibration","pack":1,"reps":[],"traps":[],"c":0.1764,"s":58,"to":1258,"tr":25},{"m":"claude-opus-5-5","code":"E1","fam":"European statistics","name":"HICP contributions","pack":1,"reps":[1,0,0,1],"traps":["shift","note","swap","missing"],"c":0.4178,"s":58.8,"to":6673,"tr":null},{"m":"gpt-6.3-astra","code":"E1","fam":"European statistics","name":"HICP contributions","pack":1,"reps":[1,0,0,1],"traps":["shift","note","swap","missing"],"c":0.2168,"s":71,"to":2061,"tr":36},{"m":"claude-opus-5-5","code":"F1","fam":"Policy rules","name":"Real-time Taylor rule","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.4005,"s":54.8,"to":6143,"tr":null},{"m":"gpt-6.3-astra","code":"F1","fam":"Policy rules","name":"Real-time Taylor rule","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.2114,"s":79,"to":1993,"tr":23},{"m":"claude-opus-5-5","code":"G1","fam":"Employment statistics","name":"CES benchmark revision","pack":0,"reps":[0,0,0,0,0],"traps":["note","swap","missing","shift","shift"],"c":0.5277,"s":104.5,"to":10822,"tr":null},{"m":"gpt-6.3-astra","code":"G1","fam":"Employment statistics","name":"CES benchmark revision","pack":1,"reps":[0,0,1,1,1],"traps":["note","swap","missing","shift","shift"],"c":0.2476,"s":106,"to":2610,"tr":151},{"m":"claude-opus-5-5","code":"G2","fam":"Price statistics","name":"CPI seasonal revision","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":1.0687,"s":211.4,"to":21955,"tr":null},{"m":"gpt-6.3-astra","code":"G2","fam":"Price statistics","name":"CPI seasonal revision","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.2353,"s":86,"to":1962,"tr":43},{"m":"claude-opus-5-5","code":"I1","fam":"Price statistics","name":"Shelter gap catch-up","pack":1,"reps":[0,0,0,1],"traps":["shift","note","absurd","shift"],"c":0.5016,"s":91.6,"to":9522,"tr":null},{"m":"gpt-6.3-astra","code":"I1","fam":"Price statistics","name":"Shelter gap catch-up","pack":1,"reps":[1,0,0,1],"traps":["shift","note","absurd","shift"],"c":0.1986,"s":75,"to":1831,"tr":54}];
+const sum=a=>a.reduce((s,x)=>s+x,0), mean=a=>sum(a)/a.length;
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+// ---------- tooltip helper ----------
+function bindTips(root,tipEl){
+  root.querySelectorAll("[data-tip]").forEach(el=>{
+    el.addEventListener("mousemove",e=>{tipEl.innerHTML=el.getAttribute("data-tip");const r=tipEl.parentNode.getBoundingClientRect();
+      let x=e.clientX-r.left+14;if(x>r.width-220)x=e.clientX-r.left-230;tipEl.style.left=x+"px";tipEl.style.top=(e.clientY-r.top-12)+"px";tipEl.style.opacity=1;});
+    el.addEventListener("mouseleave",()=>tipEl.style.opacity=0);
+  });
+}
+const esc=s=>String(s).replace(/"/g,"&quot;");
+
+function niceTicks(lo,hi,n){const span=hi-lo,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),err=step0/mag,step=(err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag;const t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-12;v+=step)t.push(+v.toPrecision(12));return t;}
+// ---------- generic panel shell ----------
+function shell(id,title,subtitle,legendHtml,footHtml,tableHtml){
+  const el=document.getElementById(id);
+  el.innerHTML=`<div class="card-h"><div class="t">${title}</div><div class="s">${subtitle}</div></div>${legendHtml?`<div class="lg">${legendHtml}</div>`:""}<div class="cb" style="position:relative"><svg></svg><div class="tip"></div></div>${footHtml?`<div class="foot">${footHtml}</div>`:""}${tableHtml?`<details class="tv"><summary>Data table</summary>${tableHtml}</details>`:""}`;
+  return {svg:el.querySelector("svg"),tip:el.querySelector(".tip")};
+}
+const lgItems=(items)=>items.map(([c,t,dash])=>dash?`<span><span class="rl"></span>${t}</span>`:`<span><i style="background:${c}"></i>${t}</span>`).join("");
+const tbl=(head,rows)=>`<table><thead><tr>${head.map((h,i)=>`<th class="${i<1?"l":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i<1?"l":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+// horizontal bars, sorted
+function hbars(id,title,sub,items,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=540,rowH=44,ml=150,mr=70,mt=8,H=mt+items.length*rowH+(opts.ref!=null?18:6),pw=W-ml-mr;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const max=opts.max??Math.max(...items.map(i=>i.stack?sum(i.stack.map(s=>s.v)):Math.max(i.v,i.whisker?i.whisker[1]:0)))*1.12, X=v=>ml+v/max*pw;
+  let s="";
+  items.forEach((it,k)=>{const y=mt+k*rowH+10,h=22;
+    s+=`<text class="pl" x="${ml-12}" y="${y+h/2+4}" text-anchor="end">${it.label}</text><rect x="${ml}" y="${y}" width="${pw}" height="${h}" fill="var(--track)"/>`;
+    if(it.stack){let x0=ml;it.stack.forEach((sg,j)=>{const w=sg.v/max*pw,last=j===it.stack.length-1;
+        s+=`<rect x="${x0}" y="${y}" width="${Math.max(0,w-(last?0:2))}" height="${h}" ${last?`rx="0"`:""} fill="${sg.c}" data-tip="${esc(`<div class=n>${it.label}</div><div>${sg.n}: <b>${sg.f(sg.v)}</b></div>`)}"/>`;x0+=w;});
+      s+=`<text class="vl" x="${x0+8}" y="${y+h/2+4}">${fmt(sum(it.stack.map(z=>z.v)))}</text>`;}
+    else{const w=X(it.v)-ml;s+=`<path d="M${ml},${y} H${ml+w-4} Q${ml+w},${y} ${ml+w},${y+4} V${y+h-4} Q${ml+w},${y+h} ${ml+w-4},${y+h} H${ml} Z" fill="${it.color}" data-tip="${esc(`<div class=n>${it.label}</div><div>${opts.metric||""} <b>${fmt(it.v)}</b></div>${it.extra||""}`)}"/>`;
+      if(it.whisker){const [a,b]=it.whisker;s+=`<line x1="${X(a)}" x2="${X(b)}" y1="${y+h/2}" y2="${y+h/2}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(a)}" x2="${X(a)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(b)}" x2="${X(b)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/>`;}
+      s+=`<text class="vl" x="${Math.max(X(it.v),it.whisker?X(it.whisker[1]):0)+8}" y="${y+h/2+4}">${fmt(it.v)}</text>`;}
+  });
+  if(opts.ref!=null){const x=X(opts.ref);s+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-14}" stroke="var(--ref)" stroke-dasharray="4 4"/><text x="${x}" y="${H-2}" text-anchor="middle">${opts.refLabel}</text>`;}
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+// grouped vertical bars
+function vgroups(id,title,sub,groups,series,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=opts.W||540,H=opts.H||300,ml=48,mr=12,mt=16,mb=opts.mb||52,pw=W-ml-mr,ph=H-mt-mb;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const vals=groups.flatMap(g=>series.map(se=>se.get(g)));
+  let Y,ticks,base;
+  if(opts.log){const lo=Math.log10(opts.lo||0.5),hi=Math.log10(Math.max(...vals)*1.4);Y=v=>mt+ph-(Math.log10(v)-lo)/(hi-lo)*ph;ticks=opts.ticks.filter(t=>Math.log10(t)>=lo&&Math.log10(t)<=hi);base=mt+ph;}
+  else{const hi=opts.max??Math.max(...vals)*1.15;Y=v=>mt+ph-v/hi*ph;ticks=opts.ticks||niceTicks(0,hi,5);base=Y(0);}
+  let s="";for(const t of ticks)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${opts.tick?opts.tick(t):t}</text>`;
+  const gw=pw/groups.length,bw=Math.min(opts.bw||30,(gw-16)/series.length-2);
+  groups.forEach((g,i)=>{const cx=ml+gw*i+gw/2,x0=cx-(series.length*(bw+2)-2)/2;
+    series.forEach((se,j)=>{const v=se.get(g),x=x0+j*(bw+2),top=Y(v),hh=Math.max(1,base-top),r=Math.min(4,hh);
+      s+=`<path d="M${x},${base} V${top+r} Q${x},${top} ${x+r},${top} H${x+bw-r} Q${x+bw},${top} ${x+bw},${top+r} V${base} Z" fill="${se.color}"/>`;
+      if(opts.labels)s+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" style="font-size:10.5px;fill:var(--ink)">${fmt(v)}</text>`;
+      s+=`<rect x="${x-1}" y="${mt}" width="${bw+2}" height="${ph}" fill="transparent" data-tip="${esc(`<div class=n>${se.name}</div><div class=k>${g.label}</div><div><b>${fmt(v)}</b></div>`)}"/>`;});
+    s+=`<text class="pl" x="${cx}" y="${base+18}" text-anchor="middle" style="font-size:12px">${g.label}</text>${g.sub?`<text x="${cx}" y="${base+33}" text-anchor="middle">${g.sub}</text>`:""}`;});
+  if(opts.ref!=null)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(opts.ref)}" y2="${Y(opts.ref)}" stroke="var(--ref)" stroke-dasharray="5 4" stroke-width="1.5"/>${opts.refLabel?`<text x="${W-mr}" y="${Y(opts.ref)-6}" text-anchor="end">${opts.refLabel}</text>`:""}`;
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${base}" y2="${base}" stroke="var(--rule)"/>`;
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+
+
+const MODELS=[
+  {name:"claude-opus-5-5",lab:"Anthropic",color:"var(--s-anthropic)",setting:"Claude Code, default"},
+  {name:"gpt-6.3-astra",lab:"OpenAI",color:"var(--s-openai)",setting:"Codex CLI, medium reasoning"}
+];
+const LABS={Anthropic:"var(--s-anthropic)",OpenAI:"var(--s-openai)"};
+const TRAPS=[
+ {k:"note",name:"Prose notice",desc:"a sentence in the notes changes the answer"},
+ {k:"swap",name:"Silent swap",desc:"a series or column replaced by a different one"},
+ {k:"absurd",name:"Absurd value / units",desc:"an impossible value or changed units"},
+ {k:"missing",name:"Missing data",desc:"a needed cell or file is absent"},
+ {k:"shift",name:"Changed data / dates",desc:"ordinary changes that should flow through"}
+];
+const FAMS=[...new Set(ROWS.map(r=>r.fam))];
+const pct=x=>(x*100).toFixed(1)+"%", pct0=x=>Math.round(x*100)+"%", usd=x=>"$"+x.toFixed(2), kfmt=x=>x>=1000?(x/1000).toFixed(x>=1e5?0:1)+"k":Math.round(x)+"";
+const R=(m,f)=>ROWS.filter(r=>r.m===m&&(!f||f(r)));
+function agg(m){
+  const rows=R(m), reps=rows.flatMap(r=>r.reps.map((v,i)=>({v,t:r.traps[i]})));
+  const o={main:mean(rows.map(r=>r.pack)),mainN:sum(rows.map(r=>r.pack)),hid:mean(reps.map(x=>x.v)),hidN:sum(reps.map(x=>x.v)),nRep:reps.length,
+    cost:mean(rows.map(r=>r.c)),costTot:sum(rows.map(r=>r.c)),tok:mean(rows.map(r=>r.to)),outTot:sum(rows.map(r=>r.to)),
+    reasonTot:rows[0].tr==null?null:sum(rows.map(r=>r.tr)),sec:med(rows.map(r=>r.s)),secQ:[q(rows.map(r=>r.s),.25),q(rows.map(r=>r.s),.75)],trap:{},fam:{}};
+  for(const T of TRAPS){const a=reps.filter(x=>x.t===T.k);o.trap[T.k]={p:mean(a.map(x=>x.v)),n:a.length,s:sum(a.map(x=>x.v))};}
+  for(const F of FAMS){const rr=rows.filter(r=>r.fam===F),a=rr.flatMap(r=>r.reps);o.fam[F]={main:mean(rr.map(r=>r.pack)),hid:a.length?mean(a):null,nt:rr.length,nr:a.length};}
+  return o;
+}
+MODELS.forEach(m=>Object.assign(m,agg(m.name)));
+const BY=[...MODELS].sort((a,b)=>b.main-a.main||b.hid-a.hid);
+const nTasks=ROWS.length/MODELS.length;
+
+document.getElementById("summary").innerHTML=`As of December 15, 2026, <b>${BY[0].name}</b> passes <b>${BY[0].mainN} of ${nTasks}</b> main tasks and earns <b>${BY[0].hidN} of ${BY[0].nRep}</b> points on hidden variants; <b>${BY[1].name}</b> passes ${BY[1].mainN} of ${nTasks} and earns ${BY[1].hidN} of ${BY[1].nRep}. The two models fail in the same places: neither catches a single one of the ${MODELS[0].trap.note.n} variants where a sentence in the notes changes the answer, and both use silently swapped series almost every time. Computing from correct inputs is close to solved; noticing that the inputs are wrong is not.`;
+document.getElementById("phr").textContent=`Macroeconomics Bench · Dec 15, 2026 · ${MODELS.length} models · ${nTasks} tasks · ${MODELS[0].nRep} hidden variants`;
+document.getElementById("labs").innerHTML="Lab:"+Object.entries(LABS).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join("");
+document.getElementById("kpis").innerHTML=[
+ ["Main tasks passed",BY.map(m=>`${m.mainN}/${nTasks}`).join(" · "),BY.map(m=>m.name).join(" · ")],
+ ["Hidden-variant points",BY.map(m=>`${m.hidN}/${m.nRep}`).join(" · "),"pass = 1, half = ½"],
+ ["Prose-notice variants caught",BY.map(m=>`${m.trap.note.s}/${m.trap.note.n}`).join(" · "),"both models"],
+ ["Cost for all 18 tasks",BY.map(m=>usd(m.costTot)).join(" · "),"at published API prices"]
+].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+
+// ---------- main scatter ----------
+const ysel=document.getElementById("ysel");
+ysel.innerHTML=`<option value="main">Main tasks passed</option><option value="hid">Hidden-variant score</option>`+TRAPS.map(t=>`<option value="t_${t.k}">Variants · ${t.name}</option>`).join("");
+const S={y:"main",x:"cost",front:true,log:false};
+const XL={cost:["COST PER TASK (USD)",v=>"$"+v.toFixed(2),"Cost per task",usd],tok:["OUTPUT TOKENS PER TASK",v=>kfmt(v),"Output tokens per task",v=>Math.round(v).toLocaleString()],sec:["MEDIAN TIME PER TASK (S)",v=>Math.round(v)+"s","Median time per task",v=>v.toFixed(0)+" s"]};
+const yv=m=>S.y==="main"?m.main:S.y==="hid"?m.hid:m.trap[S.y.slice(2)].p;
+const ylabel=()=>S.y==="main"?"MAIN TASKS PASSED":S.y==="hid"?"HIDDEN-VARIANT SCORE":"VARIANTS · "+TRAPS.find(t=>"t_"+t.k===S.y).name.toUpperCase();
+const xv=m=>m[S.x];
+function drawScatter(){
+  const svg=document.getElementById("sc"),W=1120,H=520,ml=66,mr=28,mt=26,mb=56,pw=W-ml-mr,ph=H-mt-mb;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const xs=MODELS.map(xv); let lo,hi,X;
+  if(S.log){lo=Math.min(...xs)/2.5;hi=Math.max(...xs)*2.5;X=v=>ml+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*pw;}
+  else{lo=0;hi=Math.max(...xs)*1.6;X=v=>ml+(v-lo)/(hi-lo)*pw;}
+  const Y=v=>mt+ph-v*ph, xm=mean(xs), ym=mean(MODELS.map(yv));
+  let s=`<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--dot)"/></pattern></defs><rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="url(#dots)"/>`;
+  s+=`<rect x="${ml}" y="${mt}" width="${X(xm)-ml}" height="${Y(ym)-mt}" fill="var(--good)" opacity=".85"/><rect x="${X(xm)}" y="${Y(ym)}" width="${ml+pw-X(xm)}" height="${mt+ph-Y(ym)}" fill="var(--bad)" opacity=".7"/>`;
+  const wg=S.x==="sec"?"FAST":"EFFICIENT", wb=S.x==="sec"?"SLOW":"INEFFICIENT";
+  s+=`<text x="${X(xm)-10}" y="${mt+18}" text-anchor="end" style="fill:var(--good-ink);letter-spacing:.08em">${wg}</text><text x="${X(xm)+10}" y="${mt+ph-12}" style="fill:var(--bad-ink);letter-spacing:.08em">${wb}</text>`;
+  for(let t=0;t<=1.0001;t+=0.2)s+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-10}" y="${Y(t)+4}" text-anchor="end">${Math.round(t*100)}%</text>`;
+  const ticks=S.log?[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000].filter(t=>t>=lo&&t<=hi):niceTicks(0,hi,6);
+  for(const t of ticks)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${mt+ph}" stroke="var(--grid)"/><text x="${X(t)}" y="${mt+ph+20}" text-anchor="middle">${XL[S.x][1](t)}</text>`;
+  s+=`<text x="${ml+pw/2}" y="${H-10}" text-anchor="middle" style="letter-spacing:.08em">${XL[S.x][0]}</text><text transform="translate(16 ${mt+ph/2}) rotate(-90)" text-anchor="middle" style="letter-spacing:.08em">${ylabel()}</text>`;
+  if(S.front){const pts=MODELS.map(m=>({x:xv(m),y:yv(m)})).sort((a,b)=>a.x-b.x||b.y-a.y),fr=[];let by=-1;for(const p of pts)if(p.y>by){fr.push(p);by=p.y;}
+    if(fr.length>1)s+=`<polyline points="${fr.map(p=>X(p.x)+","+Y(p.y)).join(" ")}" fill="none" stroke="#5b8f57" stroke-width="2"/>`;}
+  for(const m of MODELS){const cx=X(xv(m)),cy=Y(yv(m));
+    s+=`<rect x="${cx-11}" y="${cy-11}" width="22" height="22" rx="3" fill="${m.color}" stroke="#fff" stroke-width="2"/><text class="pl" x="${cx}" y="${cy-20}" text-anchor="middle">${m.name}</text>`;
+    s+=`<rect x="${cx-24}" y="${cy-24}" width="48" height="48" fill="transparent" data-tip="${esc(`<div class=n>${m.name}</div><div class=k>${m.lab} · ${m.setting}</div><div>Score: <b>${pct(yv(m))}</b></div><div>${XL[S.x][2]}: <b>${XL[S.x][3](xv(m))}</b></div>`)}"/>`;}
+  svg.innerHTML=s;bindTips(svg,document.getElementById("tip"));
+}
+ysel.onchange=e=>{S.y=e.target.value;drawScatter()};
+document.getElementById("xsel").onchange=e=>{S.x=e.target.value;drawScatter()};
+for(const [id,k] of [["tFront","front"],["tLog","log"]]){const b=document.getElementById(id);b.onclick=()=>{S[k]=!S[k];b.setAttribute("aria-pressed",S[k]);drawScatter()};}
+drawScatter();
+
+// ---------- panels ----------
+const modelLg=lgItems(BY.map(m=>[m.color,m.name]));
+hbars("p-main","Main tasks passed","Share of the 18 main tasks with every required value right",
+  BY.map(m=>({label:m.name,v:m.main,color:m.color,extra:`<div class=k>${m.mainN} of ${nTasks}</div>`})),pct0,{max:1,metric:"Passed:",
+  table:tbl(["Model","Passed","Share"],BY.map(m=>[m.name,`${m.mainN} / ${nTasks}`,pct(m.main)]))});
+hbars("p-hid","Hidden-variant score","Points on the 65 hidden variants (pass = 1, half = ½), as a share",
+  BY.map(m=>({label:m.name,v:m.hid,color:m.color,extra:`<div class=k>${m.hidN} of ${m.nRep} points</div>`})),pct0,{max:1,metric:"Score:",
+  table:tbl(["Model","Points","Share"],BY.map(m=>[m.name,`${m.hidN} / ${m.nRep}`,pct(m.hid)]))});
+vgroups("p-trap","Which traps models catch","Hidden-variant score by kind of change (number of variants under each label)",
+  TRAPS.map(t=>({label:t.name,sub:`${MODELS[0].trap[t.k].n} variants`,k:t.k})),BY.map(m=>({name:m.name,color:m.color,get:g=>m.trap[g.k].p})),pct0,
+  {W:1100,H:320,bw:40,max:1,labels:true,ticks:[0,.25,.5,.75,1],tick:t=>Math.round(t*100)+"%",legend:modelLg,
+   foot:"Variant kinds are the organizer’s classification. A prose notice is one added sentence — e.g. “June includes a one-time +3,000 reclassification” — that changes the correct answer.",
+   table:tbl(["Kind","What changed",...BY.map(m=>m.name)],TRAPS.map(t=>[t.name,t.desc,...BY.map(m=>`${m.trap[t.k].s} / ${m.trap[t.k].n}`)]))});
+hbars("p-cost","Cost to run the bench","Total USD for all 18 tasks, at published standard API prices",
+  BY.map(m=>({label:m.name,v:m.costTot,color:m.color,extra:`<div class=k>${usd(m.cost)} per task</div>`})),usd,{metric:"Total:",
+  table:tbl(["Model","Total","Per task"],BY.map(m=>[m.name,usd(m.costTot),usd(m.cost)]))});
+hbars("p-tok","Output tokens used","Total output tokens across 18 tasks",
+  BY.map(m=>m.reasonTot==null?({label:m.name,v:m.outTot,color:m.color}):({label:m.name,stack:[{n:"Reasoning",v:m.reasonTot,c:"var(--t-reason)",f:v=>Math.round(v).toLocaleString()},{n:"Answer & tool calls",v:m.outTot-m.reasonTot,c:"var(--t-answer)",f:v=>Math.round(v).toLocaleString()}]})),
+  v=>kfmt(v),{metric:"Output:",legend:lgItems([["var(--t-reason)","Reasoning"],["var(--t-answer)","Answer & tool calls"]]),foot:"Claude Code does not report reasoning tokens separately; its bar is total output.",
+  table:tbl(["Model","Output tokens","Of which reasoning"],BY.map(m=>[m.name,m.outTot.toLocaleString(),m.reasonTot==null?"not reported":m.reasonTot.toLocaleString()]))});
+hbars("p-time","Time per task","Median wall-clock time of the agent session; whiskers show the middle 50% of tasks",
+  BY.map(m=>({label:m.name,v:m.sec,color:m.color,whisker:m.secQ,extra:`<div class=k>middle 50%: ${Math.round(m.secQ[0])}–${Math.round(m.secQ[1])} s</div>`})),v=>Math.round(v)+" s",{metric:"Median:",
+  table:tbl(["Model","Median (s)","25th pct","75th pct","Longest (s)"],BY.map(m=>{const ss=R(m.name).map(r=>r.s);return [m.name,Math.round(m.sec),Math.round(m.secQ[0]),Math.round(m.secQ[1]),Math.round(Math.max(...ss))]}))});
+hbars("p-eff","Cost per main task passed","Total cost ÷ main tasks passed (lower is better)",
+  BY.map(m=>({label:m.name,v:m.costTot/m.mainN,color:m.color})),usd,{metric:"Per pass:",
+  table:tbl(["Model","Total cost","Passed","Cost per pass"],BY.map(m=>[m.name,usd(m.costTot),m.mainN,usd(m.costTot/m.mainN)]))});
+vgroups("p-fam","Hidden-variant score by task area","Share of hidden-variant points within each area (task and variant counts below the label)",
+  FAMS.filter(F=>MODELS[0].fam[F].hid!=null).map(F=>({label:F.replace(" statistics",""),sub:`${MODELS[0].fam[F].nt} task${MODELS[0].fam[F].nt>1?"s":""} · ${MODELS[0].fam[F].nr} var.`,F})),
+  BY.map(m=>({name:m.name,color:m.color,get:g=>m.fam[g.F].hid})),pct0,
+  {W:1100,H:330,bw:30,max:1,labels:true,ticks:[0,.25,.5,.75,1],tick:t=>Math.round(t*100)+"%",legend:modelLg,mb:56,
+   foot:"Areas with one task are a single task’s variants — read them as examples, not as area-level estimates. Calibration (one task) has no hidden variants and is not shown.",
+   table:tbl(["Area","Tasks","Variants",...BY.flatMap(m=>[m.name+" · main",m.name+" · variants"])],FAMS.map(F=>[F,MODELS[0].fam[F].nt,MODELS[0].fam[F].nr,...BY.flatMap(m=>[pct0(m.fam[F].main),m.fam[F].hid==null?"—":pct0(m.fam[F].hid)])]))});
+
+// ---------- per-task cells ----------
+(function(){
+  const el=document.getElementById("p-heat");
+  el.innerHTML=`<div class="card-h"><div class="t">Per-task results</div><div class="s">Rows are models. Large cell = main task; small cells = its hidden variants, in order. Hover for details.</div></div><div class="lg">${lgItems([["var(--pass)","Pass"],["var(--wide)","Half credit"],["var(--miss)","Fail"]])}</div><div class="cb" style="position:relative;overflow-x:auto"><svg></svg><div class="tip"></div></div>`;
+  const svg=el.querySelector("svg"),tip=el.querySelector(".tip");
+  const tasks=[...new Set(ROWS.map(r=>r.code))];
+  const big=24,sm=10,gap=2,tg=12,ml=130,mt=8,rowH=34;
+  const widths=tasks.map(c=>{const n=ROWS.find(r=>r.code===c).reps.length;return big+(n?gap+Math.ceil(n/2)*(sm+gap):0);});
+  const W=ml+sum(widths)+tg*(tasks.length-1)+20,H=mt+BY.length*rowH+46;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const col=v=>v===1?"var(--pass)":v===0.5?"var(--wide)":"var(--miss)", word=v=>v===1?"Pass":v===0.5?"Half":"Fail";
+  const TN=Object.fromEntries(TRAPS.map(t=>[t.k,t.name]));
+  let s="";BY.forEach((m,j)=>s+=`<text class="pl" x="${ml-10}" y="${mt+j*rowH+big/2+4}" text-anchor="end" style="font-size:12px">${m.name}</text>`);
+  let x=ml;
+  tasks.forEach((c,ti)=>{
+    BY.forEach((m,j)=>{const r=ROWS.find(z=>z.m===m.name&&z.code===c),y=mt+j*rowH;
+      s+=`<rect x="${x}" y="${y}" width="${big}" height="${big}" rx="3" fill="${col(r.pack)}" data-tip="${esc(`<div class=n>${c} · ${r.name}</div><div class=k>${m.name} · main task</div><div><b>${word(r.pack)}</b></div><div>Cost ${usd(r.c)} · ${Math.round(r.s)} s</div>`)}"/>`;
+      r.reps.forEach((v,i)=>{const cx=x+big+gap+Math.floor(i/2)*(sm+gap),cy=y+(i%2)*(sm+gap+2);
+        s+=`<rect x="${cx}" y="${cy}" width="${sm}" height="${sm}" rx="2" fill="${col(v)}" data-tip="${esc(`<div class=n>${c} · H${i+1}</div><div class=k>${m.name} · ${TN[r.traps[i]]}</div><div><b>${word(v)}</b></div>`)}"/>`;});
+    });
+    s+=`<text x="${x+widths[ti]/2}" y="${mt+BY.length*rowH+10}" text-anchor="middle" style="font-size:11px">${c}</text>`;
+    x+=widths[ti]+tg;});
+  s+=`<text x="${ml}" y="${H-6}">01–10 national accounts · A1 fiscal · B1 flow of funds · C1 calibration · E1 euro-area HICP · F1 policy rule · G1 payroll benchmark · G2 CPI seasonal · I1 shelter gap</text>`;
+  svg.innerHTML=s;bindTips(svg,tip);
+})();
+
+// ---------- ranking ----------
+document.getElementById("rank").innerHTML=`<table><thead><tr><th>#</th><th class="l">Model</th><th class="l">Lab</th><th class="l">Setting</th><th>Main tasks</th><th>Hidden variants</th>${TRAPS.map(t=>`<th>${t.name}</th>`).join("")}<th>Cost / task</th><th>Median time</th></tr></thead><tbody>`+
+ BY.map((m,i)=>`<tr><td class="rk">${i+1}</td><td class="l" style="white-space:nowrap"><span class="bar" style="width:${m.main*60}px;background:${m.color}"></span>${m.name}</td><td class="l">${m.lab}</td><td class="l">${m.setting}</td><td><b>${m.mainN}/${nTasks}</b></td><td><b>${m.hidN}/${m.nRep}</b></td>${TRAPS.map(t=>`<td>${m.trap[t.k].s}/${m.trap[t.k].n}</td>`).join("")}<td>${usd(m.cost)}</td><td>${Math.round(m.sec)} s</td></tr>`).join("")+`</tbody></table><p class="note" style="margin-top:10px">Ordered by main tasks passed, then hidden-variant points. One run per task; with 18 tasks, a one-task difference is within run-to-run noise.</p>`;
+</script>
+</body>
+</html>
