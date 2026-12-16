@@ -128,7 +128,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="./">Business Bench</a>
-  <nav><a href="#index">Index</a><a href="#benchmarks">Benchmarks</a><a href="#reports">Reports</a><a href="macro/">Macroeconomics</a><a href="micro/">Microeconomics</a><a href="operations/">Operations</a><a href="#method">Method</a></nav>
+  <nav><a href="#index">Index</a><a href="#benchmarks">Benchmarks</a><a href="#reports">Reports</a><a href="macro/">Macroeconomics</a><a href="micro/">Microeconomics</a><a href="operations/">Operations</a><a href="causal/">Causal</a><a href="forecasting/">Forecasting</a><a href="#method">Method</a></nav>
 </div></div>
 <main class="wrap">
   <div class="hero">
@@ -152,7 +152,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 
   <section class="block" id="benchmarks">
     <h2>Benchmarks</h2>
-    <p class="sub">The Business Bench Index is the equal-weight average of the Macroeconomics and Microeconomics benchmarks. The Operations Bench is shown with its own leaderboard but is not yet part of the index.</p>
+    <p class="sub">The Business Bench Index is the equal-weight average of the benchmarks that have entered it — currently Macroeconomics and Microeconomics. Benchmarks marked “Preliminary · not in the index” keep their own leaderboards and join the index once they meet the entry rules below.</p>
     <div class="benches" id="benchCards"></div>
   </section>
 
@@ -166,6 +166,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
   <section class="block" id="method">
     <h2>How the index is built</h2>
     <p class="sub">Each model runs as an agent through its official command-line tool — Claude Code for Anthropic models, Codex CLI for OpenAI models — one fresh session per task, offline, with the model version recorded by the tool on every run. The <b>Business Bench Index</b> is the equal-weight average of the benchmark scores. The <b>Macroeconomics Bench</b> score is the average of the main-task pass rate and the hidden-variant score. The <b>Microeconomics Bench</b> score is the pass rate averaged over its four task families; its answer keys are under review after an independent audit, and its scores may change. Cost uses each provider’s published API prices. Latency is the median wall-clock time per task. “±” is one standard error from a single run per task.</p>
+    <p class="sub"><b>Entry rules.</b> A benchmark joins the index when (1) every model on its board has been run on the organizer’s own machine through the official command-line tools, (2) no scoring unit is left pending, and (3) its scores separate models: at least two models differ by more than two standard errors. Every benchmark enters on a 0–100 scale where 100 is full marks: pass-rate and decision-loss benchmarks use their own 0–1 total; forecasting benchmarks measured as skill against a statistical control enter as 100 × max(0, skill); record-anchored benchmarks, where a score can exceed 100 by beating the best known solution, are capped at 100 per task for the index. Entered benchmarks are weighted equally. These rules do not change any benchmark’s own leaderboard.</p>
     <p class="sub">These are development results: one run per task, one grader. Rankings will firm up as tasks are repeated and more models are added.</p>
   </section>
 </main>
@@ -311,7 +312,13 @@ document.getElementById("benchCards").innerHTML=`
 <div class="meta">40 tasks · View results →</div></a>`+(()=>{const cr=OPS.rows.filter(r=>r.m==="Fable 5.1*"),us=[...new Set(cr.map(r=>r.u))],um=us.map(u=>{const rr=cr.filter(r=>r.u===u),rs=[...new Set(rr.map(r=>r.r))];return mean(rs.map(k=>mean(rr.filter(r=>r.r===k).map(r=>r.s))))});
 return `<a class="bench" href="operations/"><span class="st"><i style="background:#c9802b"></i>Preliminary · not in the index</span><h3>Operations Bench</h3>
 <p>Simulated companies with a hidden world: colleagues who answer only what they are asked, data with traps, a world that reacts. Scores who the model asks, when it stops, and whether it treats consequences people mention as constraints. Development runs; Fable 5.1* (version not tool-recorded): <b>${(mean(um)).toFixed(3)}</b> over ${us.length} of ${OPS.units.length} units.</p>
-<div class="meta">${OPS.units.length} scoring units · View results →</div></a>`})();
+<div class="meta">${OPS.units.length} scoring units · View results →</div></a>`})()+`
+<a class="bench" href="causal/"><span class="st"><i style="background:#c9802b"></i>Preliminary · not in the index</span><h3>Causal Experiment Bench</h3>
+<p>Identify, estimate and decide from messy experimental and observational data, checked against a hidden ground truth. Formal runs of all three models are pending.</p>
+<div class="meta">386 scoring units · View details →</div></a>
+<a class="bench" href="forecasting/"><span class="st"><i style="background:#c9802b"></i>Preliminary · not in the index</span><h3>A/B Forecasting Bench</h3>
+<p>Predict the final result of a real online A/B test from its history and early data, scored against a frozen statistical forecast. So far every model is level with the statistical control; none beats it.</p>
+<div class="meta">24 Upworthy tests · 48 tasks · View results →</div></a>`;
 
 // ---------- reports ----------
 const REPORTS=BY.map(m=>({m}));

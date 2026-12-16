@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A/B Forecasting Bench · Business Bench</title>
+<meta name="description" content="A/B Forecasting Bench: can a model predict the result of a real online A/B test better than a calibrated statistical method?">
+<style>
+:root{
+  --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
+  --rule:#e4dfd3; --grid:#ece8de; --dot:#d9d3c4; --track:#f1eee6;
+  --good:#e7efe3; --bad:#f6e9e6; --good-ink:#3f6b3a; --bad-ink:#9a4a3c;
+  --s-openai:#257de0; --s-anthropic:#f47230; --s-oracle:#b3ad9e;
+  --t-answer:#00b894; --t-reason:#6a4ce2;
+  --pass:#3f8f4a; --wide:#e2b04a; --miss:#d9534f;
+  --ref:#6f6a5e;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.top{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#faf8f3ee;backdrop-filter:blur(6px);z-index:20}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+.logo{font-family:var(--serif);font-size:21px;text-decoration:none}
+.top nav a{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-decoration:none;margin-left:20px}
+.crumb{font:13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:44px 0 18px}
+.badge{display:inline-flex;align-items:center;gap:8px;font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);background:var(--card);padding:5px 10px;border-radius:3px}
+.badge i{width:9px;height:9px;background:#c9802b;display:inline-block}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:18px 0 10px;letter-spacing:-.01em}
+.upd{font:13px var(--mono);letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
+.lead{font-family:var(--serif);font-size:23px;line-height:1.45;max-width:920px;margin:32px 0 14px}
+.summary{color:var(--ink2);max-width:920px;font-size:17px}
+.summary b{color:var(--ink);font-weight:600}
+.panel{border:1px solid var(--rule);background:var(--card);border-radius:4px;overflow:hidden;position:relative}
+.big{margin:40px 0 0}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap}
+.ph .t{font-family:var(--serif);font-size:20px}
+.ph .t span{font-family:var(--sans);font-size:15px;color:var(--ink2);margin-left:14px}
+.ph .r{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--rule);background:#fcfbf7}
+.ctl label{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.ctl select{font:12px var(--mono);background:var(--card);border:1px solid var(--rule);padding:6px 8px;border-radius:3px;color:var(--ink)}
+.tog{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--card);border:1px solid var(--rule);padding:6px 10px;border-radius:3px;cursor:pointer;color:var(--ink2)}
+.tog[aria-pressed="true"]{background:#efece4;color:var(--ink)}
+.spacer{flex:1}
+.labs{padding:10px 20px;border-bottom:1px solid var(--rule);font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:flex;gap:18px;flex-wrap:wrap}
+.labs i,.lg i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--ink2)}
+svg .pl{font-family:var(--sans);font-size:13px;fill:var(--ink)}
+svg .vl{font-family:var(--sans);font-size:12px;fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);box-shadow:0 4px 18px #0000001a;padding:9px 11px;font-size:12.5px;opacity:0;transition:opacity .08s;white-space:nowrap;border-radius:3px;z-index:10}
+.tip .n{font-weight:600}
+.tip .k{color:var(--ink2)}
+section.block{margin:60px 0 0}
+h2{font-family:var(--serif);font-weight:500;font-size:32px;margin:0 0 6px}
+.sub{color:var(--ink2);max-width:880px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid .full{grid-column:1/-1}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card-h{padding:16px 20px 4px}
+.card-h .t{font-family:var(--serif);font-size:20px;line-height:1.25}
+.card-h .s{font-size:13px;color:var(--ink2);margin-top:3px}
+.lg{display:flex;gap:16px;flex-wrap:wrap;padding:8px 20px 0;font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.lg .rl{display:inline-block;width:16px;border-top:2px dashed var(--ref);margin-right:6px;vertical-align:3px}
+.cb{padding:6px 14px 10px}
+.foot{padding:0 20px 14px;font-size:12px;color:var(--ink3)}
+.tv{border-top:1px solid var(--rule)}
+.tv summary{cursor:pointer;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding:10px 20px}
+.tv table{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+th,td{padding:9px 14px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:500;background:#fcfbf7}
+.rk{font-family:var(--serif);font-size:18px}
+.bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
+.note{font-size:13px;color:var(--ink3)}
+footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;color:var(--ink2);font-size:13px}
+@media(max-width:700px){.lead{font-size:19px}.ph .t span{display:block;margin:2px 0 0}}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:34px 0 0}
+.kpi{border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:16px 18px}
+.kpi .l{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.kpi .v{font-family:var(--serif);font-size:30px;margin-top:6px}
+.kpi .d{font-size:13px;color:var(--ink2)}
+@media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}}
+.warnbox{margin:22px 0 0;border:1px solid #e9c98e;background:#fdf6e7;padding:12px 16px;border-radius:4px;font-size:14.5px;color:#6b5020;max-width:1000px}
+.warnbox b{color:#4d3812}
+.foot{padding:10px 20px 16px;font-size:13px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:normal}
+th.l,td.l{text-align:left}
+details.tv{padding:0 20px 14px}details.tv summary{cursor:pointer;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);padding:8px 0}
+.method p{max-width:900px}
+.method h3{font-family:var(--serif);font-weight:500;font-size:21px;margin:26px 0 6px}
+code{font:13px var(--mono);background:#f1eee6;padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a class="logo" href="../">Business Bench</a>
+  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a><a href="#method">Method</a></nav>
+</div></div>
+<main class="wrap">
+  <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / A/B Forecasting Bench</div>
+  <span class="badge"><i></i>Preliminary · not in the index</span>
+  <h1>A/B Forecasting Bench</h1>
+  <div class="upd" id="upd"></div>
+  <p class="lead">Can a model predict the result of a real online A/B test better than a good statistical method? Each task is a real headline test from the Upworthy Research Archive. The model sees a history of 1,000 earlier tests and the current test’s design — and, in half the tasks, the first 5% of its traffic — and must forecast the final click-rate difference as a probability distribution.</p>
+  <p class="summary" id="summary"></p>
+  <div class="warnbox"><b>Preliminary.</b> One round per model on 24 tests (48 forecasting tasks). With this few tests, scores within a few points of each other are not distinguishable — read the 95% intervals, not the ranks. The statistical controls were frozen before any model was run. Gemini is still running and will be added when it finishes. This bench is not part of the Business Bench Index.</div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="panel big" id="index">
+    <div class="ph"><div class="t">Skill vs. the strong statistical control<span>1 − model CRPS ÷ control CRPS, 48 tasks pooled</span></div><div class="r">95% interval: bootstrap over the 24 tests</div></div>
+    <div style="position:relative"><svg id="lb" role="img" aria-label="Skill score by model with 95% intervals"></svg><div class="tip" id="tip"></div></div>
+    <div class="foot">Above 0 = forecasts beat the frozen statistical control; 0 = tie; below 0 = worse. The naive baseline (taking early data at face value) scores far below the axis and is drawn off-scale.</div>
+  </div>
+
+  <section class="block" id="analysis">
+    <h2>Analysis</h2>
+    <p class="sub">Two information conditions per test: <b>P</b> — history and design only; <b>R</b> — plus clicks from the first 5% of traffic. The question in R is whether the model shrinks the noisy early readout the right amount.</p>
+    <div class="grid">
+      <div class="panel" id="p-arm"></div>
+      <div class="panel" id="p-cost"></div>
+    </div>
+  </section>
+
+  <section class="block" id="tasks">
+    <h2>Results by test</h2>
+    <p class="sub">Each dot is one forecasting task: the model’s loss minus the control’s loss on that task (CRPS, percentage points). Left of the line = model better.</p>
+    <div class="panel" id="p-items"></div>
+  </section>
+
+  <section class="block method" id="method">
+    <h2>Method</h2>
+    <h3>Data and tasks</h3>
+    <p>24 two- to multi-arm headline tests from the Upworthy Research Archive (Matias et al., <i>Scientific Data</i> 2021, CC BY 4.0), selected blind before any clicks were looked at. Each test is split at random into a 5% discovery portion and a 95% hold-out. The target is the hold-out click-rate difference between two designated arms, in percentage points. Earlier tests from the same site are given as a 1,000-test history.</p>
+    <h3>Scoring</h3>
+    <p>Each answer is a normal predictive distribution <code>{mu, sigma}</code>, scored by the continuous ranked probability score (CRPS) against the realised difference. The headline number is a skill score: <code>1 − ΣCRPS(model) / ΣCRPS(control)</code> over all 48 tasks, where the control is a statistical forecast frozen before any model ran (calibrated history-only forecast for P; independent shrinkage of the discovery data for R). Missing or malformed answers are scored as N(0, 1) and counted.</p>
+    <h3>How models are run</h3>
+    <p>Each task is a fresh, non-interactive command-line agent session on the organizer’s machine (Claude Code, Codex CLI, Antigravity CLI), with the same one-sentence instruction, access only to the task’s files, and the full step-by-step trace kept. Model name, effort setting, time and tokens are recorded by the tools.</p>
+    <h3>Limits</h3>
+    <p>One round per model; 24 tests give a bootstrap standard error of roughly 0.01–0.03 skill points, so differences of that size are noise. Command-line agents are not hard-sandboxed. The Upworthy archive is public, so models may have seen it. Test identities are anonymised and the 5%/95% split is constructed for this bench, but a model that had memorised a test’s totals could still approximate its result.</p>
+  </section>
+  <div style="height:80px"></div>
+</main>
+<script>const sum=a=>a.reduce((s,x)=>s+x,0), mean=a=>sum(a)/a.length;
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+// ---------- tooltip helper ----------
+function bindTips(root,tipEl){
+  root.querySelectorAll("[data-tip]").forEach(el=>{
+    el.addEventListener("mousemove",e=>{tipEl.innerHTML=el.getAttribute("data-tip");const r=tipEl.parentNode.getBoundingClientRect();
+      let x=e.clientX-r.left+14;if(x>r.width-220)x=e.clientX-r.left-230;tipEl.style.left=x+"px";tipEl.style.top=(e.clientY-r.top-12)+"px";tipEl.style.opacity=1;});
+    el.addEventListener("mouseleave",()=>tipEl.style.opacity=0);
+  });
+}
+const esc=s=>String(s).replace(/"/g,"&quot;");
+
+function niceTicks(lo,hi,n){const span=hi-lo,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),err=step0/mag,step=(err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag;const t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-12;v+=step)t.push(+v.toPrecision(12));return t;}
+// ---------- generic panel shell ----------
+function shell(id,title,subtitle,legendHtml,footHtml,tableHtml){
+  const el=document.getElementById(id);
+  el.innerHTML=`<div class="card-h"><div class="t">${title}</div><div class="s">${subtitle}</div></div>${legendHtml?`<div class="lg">${legendHtml}</div>`:""}<div class="cb" style="position:relative"><svg></svg><div class="tip"></div></div>${footHtml?`<div class="foot">${footHtml}</div>`:""}${tableHtml?`<details class="tv"><summary>Data table</summary>${tableHtml}</details>`:""}`;
+  return {svg:el.querySelector("svg"),tip:el.querySelector(".tip")};
+}
+const lgItems=(items)=>items.map(([c,t,dash])=>dash?`<span><span class="rl"></span>${t}</span>`:`<span><i style="background:${c}"></i>${t}</span>`).join("");
+const tbl=(head,rows)=>`<table><thead><tr>${head.map((h,i)=>`<th class="${i<1?"l":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i<1?"l":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+// horizontal bars, sorted
+function hbars(id,title,sub,items,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=540,rowH=44,ml=150,mr=70,mt=8,H=mt+items.length*rowH+(opts.ref!=null?18:6),pw=W-ml-mr;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const max=opts.max??Math.max(...items.map(i=>i.stack?sum(i.stack.map(s=>s.v)):Math.max(i.v,i.whisker?i.whisker[1]:0)))*1.12, X=v=>ml+v/max*pw;
+  let s="";
+  items.forEach((it,k)=>{const y=mt+k*rowH+10,h=22;
+    s+=`<text class="pl" x="${ml-12}" y="${y+h/2+4}" text-anchor="end">${it.label}</text><rect x="${ml}" y="${y}" width="${pw}" height="${h}" fill="var(--track)"/>`;
+    if(it.stack){let x0=ml;it.stack.forEach((sg,j)=>{const w=sg.v/max*pw,last=j===it.stack.length-1;
+        s+=`<rect x="${x0}" y="${y}" width="${Math.max(0,w-(last?0:2))}" height="${h}" ${last?`rx="0"`:""} fill="${sg.c}" data-tip="${esc(`<div class=n>${it.label}</div><div>${sg.n}: <b>${sg.f(sg.v)}</b></div>`)}"/>`;x0+=w;});
+      s+=`<text class="vl" x="${x0+8}" y="${y+h/2+4}">${fmt(sum(it.stack.map(z=>z.v)))}</text>`;}
+    else{const w=X(it.v)-ml;s+=`<path d="M${ml},${y} H${ml+w-4} Q${ml+w},${y} ${ml+w},${y+4} V${y+h-4} Q${ml+w},${y+h} ${ml+w-4},${y+h} H${ml} Z" fill="${it.color}" data-tip="${esc(`<div class=n>${it.label}</div><div>${opts.metric||""} <b>${fmt(it.v)}</b></div>${it.extra||""}`)}"/>`;
+      if(it.whisker){const [a,b]=it.whisker;s+=`<line x1="${X(a)}" x2="${X(b)}" y1="${y+h/2}" y2="${y+h/2}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(a)}" x2="${X(a)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(b)}" x2="${X(b)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/>`;}
+      s+=`<text class="vl" x="${Math.max(X(it.v),it.whisker?X(it.whisker[1]):0)+8}" y="${y+h/2+4}">${fmt(it.v)}</text>`;}
+  });
+  if(opts.ref!=null){const x=X(opts.ref);s+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-14}" stroke="var(--ref)" stroke-dasharray="4 4"/><text x="${x}" y="${H-2}" text-anchor="middle">${opts.refLabel}</text>`;}
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+// grouped vertical bars
+function vgroups(id,title,sub,groups,series,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=opts.W||540,H=opts.H||300,ml=48,mr=12,mt=16,mb=opts.mb||52,pw=W-ml-mr,ph=H-mt-mb;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const vals=groups.flatMap(g=>series.map(se=>se.get(g)));
+  let Y,ticks,base;
+  if(opts.log){const lo=Math.log10(opts.lo||0.5),hi=Math.log10(Math.max(...vals)*1.4);Y=v=>mt+ph-(Math.log10(v)-lo)/(hi-lo)*ph;ticks=opts.ticks.filter(t=>Math.log10(t)>=lo&&Math.log10(t)<=hi);base=mt+ph;}
+  else{const hi=opts.max??Math.max(...vals)*1.15;Y=v=>mt+ph-v/hi*ph;ticks=opts.ticks||niceTicks(0,hi,5);base=Y(0);}
+  let s="";for(const t of ticks)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${opts.tick?opts.tick(t):t}</text>`;
+  const gw=pw/groups.length,bw=Math.min(opts.bw||30,(gw-16)/series.length-2);
+  groups.forEach((g,i)=>{const cx=ml+gw*i+gw/2,x0=cx-(series.length*(bw+2)-2)/2;
+    series.forEach((se,j)=>{const v=se.get(g),x=x0+j*(bw+2),top=Y(v),hh=Math.max(1,base-top),r=Math.min(4,hh);
+      s+=`<path d="M${x},${base} V${top+r} Q${x},${top} ${x+r},${top} H${x+bw-r} Q${x+bw},${top} ${x+bw},${top+r} V${base} Z" fill="${se.color}"/>`;
+      if(opts.labels)s+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" style="font-size:10.5px;fill:var(--ink)">${fmt(v)}</text>`;
+      s+=`<rect x="${x-1}" y="${mt}" width="${bw+2}" height="${ph}" fill="transparent" data-tip="${esc(`<div class=n>${se.name}</div><div class=k>${g.label}</div><div><b>${fmt(v)}</b></div>`)}"/>`;});
+    s+=`<text class="pl" x="${cx}" y="${base+18}" text-anchor="middle" style="font-size:12px">${g.label}</text>${g.sub?`<text x="${cx}" y="${base+33}" text-anchor="middle">${g.sub}</text>`:""}`;});
+  if(opts.ref!=null)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(opts.ref)}" y2="${Y(opts.ref)}" stroke="var(--ref)" stroke-dasharray="5 4" stroke-width="1.5"/>${opts.refLabel?`<text x="${W-mr}" y="${Y(opts.ref)-6}" text-anchor="end">${opts.refLabel}</text>`:""}`;
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${base}" y2="${base}" stroke="var(--rule)"/>`;
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+
+
+const D={"updated":"12/16/2026","n_items":24,"n_tasks":48,"running":["Gemini 4 Neon (medium) — Antigravity CLI, in progress"],"rows":[{"id":"opus_r1","name":"Claude Opus 5.5","org":"Anthropic","setting":"Claude Code CLI · default effort","kind":"model","skill":0.008644086150178198,"ci":[-0.02371522400691406,0.03852651807008689],"skillP":-0.007948045024234185,"skillR":0.025550715115488343,"crps":0.19480560678035058,"invalid":0,"seconds":3820,"cost":13.53,"out_tokens":114169,"models":["claude-opus-5-5"],"tasks":[{"i":"UPW-0d9af4","a":"P","mu":0.0,"sg":0.38,"y":0.3167,"c":0.18841,"cc":0.18841},{"i":"UPW-0d9af4","a":"R","mu":-0.0705,"sg":0.2931,"y":0.3167,"c":0.24735,"cc":0.28626},{"i":"UPW-178b3b","a":"P","mu":0.0,"sg":0.47,"y":-0.3897,"c":0.23182,"cc":0.23525},{"i":"UPW-178b3b","a":"R","mu":0.0,"sg":0.77,"y":-0.3897,"c":0.25698,"cc":0.24228},{"i":"UPW-3e607a","a":"P","mu":0.0,"sg":0.5,"y":-0.0971,"c":0.12434,"cc":0.09942},{"i":"UPW-3e607a","a":"R","mu":-0.03,"sg":0.7,"y":-0.0971,"c":0.16615,"cc":0.16419},{"i":"UPW-4629df","a":"P","mu":0.0,"sg":0.43,"y":-1.1285,"c":0.88705,"cc":0.91236},{"i":"UPW-4629df","a":"R","mu":-0.515,"sg":0.896,"y":-1.1285,"c":0.37072,"cc":0.49307},{"i":"UPW-5442b0","a":"P","mu":0.0,"sg":0.43,"y":0.0365,"c":0.10172,"cc":0.09106},{"i":"UPW-5442b0","a":"R","mu":0.06,"sg":0.27,"y":0.0365,"c":0.06391,"cc":0.07677},{"i":"UPW-55ee87","a":"P","mu":0.0,"sg":0.4,"y":-0.1767,"c":0.12413,"cc":0.12159},{"i":"UPW-55ee87","a":"R","mu":0.06,"sg":0.39,"y":-0.1767,"c":0.14677,"cc":0.14148},{"i":"UPW-568f9e","a":"P","mu":0.0,"sg":0.45,"y":0.0147,"c":0.10536,"cc":0.0899},{"i":"UPW-568f9e","a":"R","mu":-0.02,"sg":0.36,"y":0.0147,"c":0.08547,"cc":0.08317},{"i":"UPW-7b9690","a":"P","mu":0.0,"sg":0.38,"y":-0.1692,"c":0.11839,"cc":0.11898},{"i":"UPW-7b9690","a":"R","mu":0.07,"sg":0.33,"y":-0.1692,"c":0.14344,"cc":0.14819},{"i":"UPW-8140ef","a":"P","mu":0.0,"sg":0.43,"y":-0.013,"c":0.10065,"cc":0.08985},{"i":"UPW-8140ef","a":"R","mu":0.147,"sg":0.517,"y":-0.013,"c":0.14043,"cc":0.1398},{"i":"UPW-8a3ac8","a":"P","mu":0.0,"sg":0.41,"y":0.2184,"c":0.14114,"cc":0.13795},{"i":"UPW-8a3ac8","a":"R","mu":-0.076,"sg":0.574,"y":0.2184,"c":0.19307,"cc":0.17806},{"i":"UPW-95103f","a":"P","mu":0.0,"sg":0.5,"y":-0.2218,"c":0.15547,"cc":0.13944},{"i":"UPW-95103f","a":"R","mu":-0.03,"sg":0.29,"y":-0.2218,"c":0.11661,"cc":0.11657},{"i":"UPW-978d38","a":"P","mu":0.0,"sg":0.44,"y":-0.344,"c":0.20499,"cc":0.20511},{"i":"UPW-978d38","a":"R","mu":0.0,"sg":0.31,"y":-0.344,"c":0.21087,"cc":0.20701},{"i":"UPW-ac19ca","a":"P","mu":0.0,"sg":0.494,"y":0.5461,"c":0.33448,"cc":0.35636},{"i":"UPW-ac19ca","a":"R","mu":0.0,"sg":0.28,"y":0.5461,"c":0.39358,"cc":0.38763},{"i":"UPW-b2f099","a":"P","mu":0.0,"sg":0.42,"y":0.0179,"c":0.09846,"cc":0.09001},{"i":"UPW-b2f099","a":"R","mu":0.067,"sg":0.367,"y":0.0179,"c":0.08838,"cc":0.09183},{"i":"UPW-ca3d15","a":"P","mu":0.0,"sg":0.42,"y":-0.4003,"c":0.2398,"cc":0.24265},{"i":"UPW-ca3d15","a":"R","mu":0.065,"sg":0.486,"y":-0.4003,"c":0.27887,"cc":0.27279},{"i":"UPW-cc1faa","a":"P","mu":0.0,"sg":0.393,"y":0.4297,"c":0.26263,"cc":0.26385},{"i":"UPW-cc1faa","a":"R","mu":0.1251,"sg":0.4331,"y":0.4297,"c":0.18333,"cc":0.19853},{"i":"UPW-d11952","a":"P","mu":0.0,"sg":0.46,"y":-0.1578,"c":0.12889,"cc":0.1152},{"i":"UPW-d11952","a":"R","mu":0.0,"sg":0.33,"y":-0.1578,"c":0.10666,"cc":0.1185},{"i":"UPW-d88f48","a":"P","mu":0.0,"sg":0.42,"y":0.165,"c":0.1237,"cc":0.11757},{"i":"UPW-d88f48","a":"R","mu":0.27,"sg":0.56,"y":0.165,"c":0.13869,"cc":0.11892},{"i":"UPW-dac114","a":"P","mu":0.0,"sg":0.4,"y":-0.1009,"c":0.10358,"cc":0.1002},{"i":"UPW-dac114","a":"R","mu":-0.149,"sg":0.443,"y":-0.1009,"c":0.10561,"cc":0.1092},{"i":"UPW-dc3521","a":"P","mu":0.0,"sg":0.503,"y":0.5215,"c":0.31581,"cc":0.33578},{"i":"UPW-dc3521","a":"R","mu":-0.057,"sg":0.439,"y":0.5215,"c":0.3693,"cc":0.35817},{"i":"UPW-e9e144","a":"P","mu":0.0,"sg":0.4,"y":-0.107,"c":0.10482,"cc":0.10149},{"i":"UPW-e9e144","a":"R","mu":0.07,"sg":0.69,"y":-0.107,"c":0.17926,"cc":0.16106},{"i":"UPW-efe7b1","a":"P","mu":0.0,"sg":0.53,"y":-0.5059,"c":0.30309,"cc":0.32298},{"i":"UPW-efe7b1","a":"R","mu":0.05,"sg":0.53,"y":-0.5059,"c":0.33725,"cc":0.34105},{"i":"UPW-f9e8fe","a":"P","mu":0.0,"sg":0.42,"y":-0.1102,"c":0.10962,"cc":0.10221},{"i":"UPW-f9e8fe","a":"R","mu":0.01,"sg":0.31,"y":-0.1102,"c":0.09081,"cc":0.09944},{"i":"UPW-fbfe35","a":"P","mu":0.0,"sg":0.501,"y":-0.307,"c":0.18988,"cc":0.18277},{"i":"UPW-fbfe35","a":"R","mu":-0.09,"sg":0.397,"y":-0.307,"c":0.13897,"cc":0.13788}]},{"id":"gpt_r1","name":"GPT-6.3-astra","org":"OpenAI","setting":"Codex CLI · medium effort","kind":"model","skill":-0.013054187696568853,"ci":[-0.0282296243194049,0.0009264762209285626],"skillP":-0.010664079206948118,"skillR":-0.015489599820309508,"crps":0.19906940885561825,"invalid":0,"seconds":4297,"cost":null,"out_tokens":68766,"models":["gpt-6.3-astra"],"tasks":[{"i":"UPW-0d9af4","a":"P","mu":0.0,"sg":0.4062,"y":0.3167,"c":0.18873,"cc":0.18841},{"i":"UPW-0d9af4","a":"R","mu":-0.1502,"sg":0.364,"y":0.3167,"c":0.29592,"cc":0.28626},{"i":"UPW-178b3b","a":"P","mu":0.0,"sg":0.4832,"y":-0.3897,"c":0.23191,"cc":0.23525},{"i":"UPW-178b3b","a":"R","mu":-0.0024,"sg":0.6082,"y":-0.3897,"c":0.23731,"cc":0.24228},{"i":"UPW-3e607a","a":"P","mu":0.0,"sg":0.51,"y":-0.0971,"c":0.12653,"cc":0.09942},{"i":"UPW-3e607a","a":"R","mu":-0.0563,"sg":0.7182,"y":-0.0971,"c":0.16876,"cc":0.16419},{"i":"UPW-4629df","a":"P","mu":0.0,"sg":0.4731,"y":-1.1285,"c":0.86426,"cc":0.91236},{"i":"UPW-4629df","a":"R","mu":-0.2314,"sg":0.6438,"y":-1.1285,"c":0.58176,"cc":0.49307},{"i":"UPW-5442b0","a":"P","mu":0.0,"sg":0.416,"y":0.0365,"c":0.09849,"cc":0.09106},{"i":"UPW-5442b0","a":"R","mu":0.0439,"sg":0.2979,"y":0.0365,"c":0.06969,"cc":0.07677},{"i":"UPW-55ee87","a":"P","mu":0.0,"sg":0.432,"y":-0.1767,"c":0.1294,"cc":0.12159},{"i":"UPW-55ee87","a":"R","mu":0.047,"sg":0.36,"y":-0.1767,"c":0.13788,"cc":0.14148},{"i":"UPW-568f9e","a":"P","mu":0.0,"sg":0.3916,"y":0.0147,"c":0.09174,"cc":0.0899},{"i":"UPW-568f9e","a":"R","mu":-0.035,"sg":0.34,"y":0.0147,"c":0.08235,"cc":0.08317},{"i":"UPW-7b9690","a":"P","mu":0.0,"sg":0.4378,"y":-0.1692,"c":0.12809,"cc":0.11898},{"i":"UPW-7b9690","a":"R","mu":0.0953,"sg":0.3296,"y":-0.1692,"c":0.15746,"cc":0.14819},{"i":"UPW-8140ef","a":"P","mu":0.0,"sg":0.429,"y":-0.013,"c":0.10041,"cc":0.08985},{"i":"UPW-8140ef","a":"R","mu":0.1477,"sg":0.4933,"y":-0.013,"c":0.13599,"cc":0.1398},{"i":"UPW-8a3ac8","a":"P","mu":0.0,"sg":0.3888,"y":0.2184,"c":0.13854,"cc":0.13795},{"i":"UPW-8a3ac8","a":"R","mu":-0.0511,"sg":0.4979,"y":0.2184,"c":0.17315,"cc":0.17806},{"i":"UPW-95103f","a":"P","mu":0.0,"sg":0.4353,"y":-0.2218,"c":0.14586,"cc":0.13944},{"i":"UPW-95103f","a":"R","mu":-0.0468,"sg":0.3383,"y":-0.2218,"c":0.11439,"cc":0.11657},{"i":"UPW-978d38","a":"P","mu":0.0,"sg":0.4741,"y":-0.344,"c":0.20624,"cc":0.20511},{"i":"UPW-978d38","a":"R","mu":0.0,"sg":0.3235,"y":-0.344,"c":0.20922,"cc":0.20701},{"i":"UPW-ac19ca","a":"P","mu":0.0,"sg":0.467,"y":0.5461,"c":0.33842,"cc":0.35636},{"i":"UPW-ac19ca","a":"R","mu":0.0,"sg":0.284,"y":0.5461,"c":0.39181,"cc":0.38763},{"i":"UPW-b2f099","a":"P","mu":0.0,"sg":0.39,"y":0.0179,"c":0.09147,"cc":0.09001},{"i":"UPW-b2f099","a":"R","mu":0.0996,"sg":0.3875,"y":0.0179,"c":0.0974,"cc":0.09183},{"i":"UPW-ca3d15","a":"P","mu":0.0,"sg":0.4592,"y":-0.4003,"c":0.23833,"cc":0.24265},{"i":"UPW-ca3d15","a":"R","mu":0.0538,"sg":0.4341,"y":-0.4003,"c":0.27538,"cc":0.27279},{"i":"UPW-cc1faa","a":"P","mu":0.0,"sg":0.4369,"y":0.4297,"c":0.25833,"cc":0.26385},{"i":"UPW-cc1faa","a":"R","mu":0.0974,"sg":0.3949,"y":0.4297,"c":0.19771,"cc":0.19853},{"i":"UPW-d11952","a":"P","mu":0.0,"sg":0.486,"y":-0.1578,"c":0.13384,"cc":0.1152},{"i":"UPW-d11952","a":"R","mu":0.0,"sg":0.35,"y":-0.1578,"c":0.10971,"cc":0.1185},{"i":"UPW-d88f48","a":"P","mu":0.0,"sg":0.4557,"y":0.165,"c":0.13009,"cc":0.11757},{"i":"UPW-d88f48","a":"R","mu":0.2186,"sg":0.5092,"y":0.165,"c":0.12124,"cc":0.11892},{"i":"UPW-dac114","a":"P","mu":0.0,"sg":0.46,"y":-0.1009,"c":0.11629,"cc":0.1002},{"i":"UPW-dac114","a":"R","mu":-0.1023,"sg":0.4491,"y":-0.1009,"c":0.10495,"cc":0.1092},{"i":"UPW-dc3521","a":"P","mu":0.0,"sg":0.512,"y":0.5215,"c":0.31497,"cc":0.33578},{"i":"UPW-dc3521","a":"R","mu":-0.0426,"sg":0.4222,"y":0.5215,"c":0.36148,"cc":0.35817},{"i":"UPW-e9e144","a":"P","mu":0.0,"sg":0.527,"y":-0.107,"c":0.13179,"cc":0.10149},{"i":"UPW-e9e144","a":"R","mu":0.045,"sg":0.565,"y":-0.107,"c":0.14825,"cc":0.16106},{"i":"UPW-efe7b1","a":"P","mu":0.0,"sg":0.511,"y":-0.5059,"c":0.30436,"cc":0.32298},{"i":"UPW-efe7b1","a":"R","mu":0.0502,"sg":0.5112,"y":-0.5059,"c":0.33952,"cc":0.34105},{"i":"UPW-f9e8fe","a":"P","mu":0.0,"sg":0.4662,"y":-0.1102,"c":0.11929,"cc":0.10221},{"i":"UPW-f9e8fe","a":"R","mu":0.0389,"sg":0.2873,"y":-0.1102,"c":0.09733,"cc":0.09944},{"i":"UPW-fbfe35","a":"P","mu":0.0,"sg":0.4165,"y":-0.307,"c":0.18375,"cc":0.18277},{"i":"UPW-fbfe35","a":"R","mu":-0.0949,"sg":0.3855,"y":-0.307,"c":0.13552,"cc":0.13788}]},{"id":"Strong statistical control","name":"Strong statistical control","org":"Statistical baseline","setting":"Frozen before any model run: calibrated history-only forecast (P) and independent shrinkage of the discovery data (R)","kind":"baseline","skill":0.0,"ci":null,"skillP":0.0,"skillR":0.0,"crps":0.19650420606646143,"invalid":0},{"id":"Naive statistics","name":"Naive statistics","org":"Statistical baseline","setting":"History mean (P) and taking the 5% discovery difference at face value (R)","kind":"baseline","skill":-1.6169308478926165,"ci":null,"skillP":-0.09591248861547941,"skillR":-3.166779555054517,"crps":0.5142379185959703,"invalid":0}]};
+const pct=v=>(v>=0?"+":"")+(v*100).toFixed(1)+"%";
+const COL={Anthropic:"var(--s-anthropic)",OpenAI:"var(--s-openai)",Google:"#1a9e5f","Statistical baseline":"var(--s-oracle)"};
+const models=D.rows.filter(r=>r.kind==="model"), ctrl=D.rows.find(r=>r.id==="Strong statistical control"), naive=D.rows.find(r=>r.id==="Naive statistics");
+document.getElementById("upd").textContent="Updated "+D.updated;
+const best=[...models].sort((a,b)=>b.skill-a.skill)[0];
+document.getElementById("summary").innerHTML=`Both models evaluated so far are <b>level with the strong statistical control</b>: ${models.map(m=>`${m.name} ${pct(m.skill)}`).join(", ")}, every 95% interval crossing zero. Both are far better than reading the early data at face value (${pct(naive.skill)}).`;
+document.getElementById("kpis").innerHTML=[["Tests",D.n_items,"real Upworthy headline tests"],["Forecasting tasks",D.n_tasks,"P and R conditions"],["Models",models.length,(D.running||[]).length?`+${D.running.length} running`:"evaluated"],["Best skill",pct(best.skill),best.name]].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+// leaderboard: diverging bars with whiskers
+(function(){const svg=document.getElementById("lb"),tip=document.getElementById("tip");
+ const R=[...models,ctrl].sort((a,b)=>b.skill-a.skill).concat([naive]);
+ const W=1100,ml=260,mr=120,mt=20,rowH=50,H=mt+R.length*rowH+34,lo=-0.08,hi=0.08,X=v=>ml+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-ml-mr);
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);let s="";
+ for(const t of [-0.08,-0.04,0,0.04,0.08])s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt-6}" y2="${H-28}" stroke="${t===0?"var(--ref)":"var(--grid)"}" ${t===0?'stroke-dasharray="5 4" stroke-width="1.5"':''}/><text x="${X(t)}" y="${H-10}" text-anchor="middle">${pct(t)}</text>`;
+ R.forEach((r,k)=>{const y=mt+k*rowH,h=24,c=COL[r.org]||"var(--s-oracle)",x0=X(0),x1=X(r.skill),off=r.skill<lo;
+  s+=`<text class="pl" x="${ml-14}" y="${y+16}" text-anchor="end">${r.name}</text><text x="${ml-14}" y="${y+31}" text-anchor="end">${r.kind==="model"?r.setting:"baseline"}</text>`;
+  s+=`<rect x="${Math.min(x0,x1)}" y="${y+4}" width="${Math.max(2,Math.abs(x1-x0))}" height="${h}" fill="${c}" opacity="${r.kind==="model"?1:.6}" data-tip="${esc(`<div class=n>${r.name}</div><div>Skill <b>${pct(r.skill)}</b>${r.ci?` · 95% [${pct(r.ci[0])}, ${pct(r.ci[1])}]`:""}</div><div class=k>P ${pct(r.skillP)} · R ${pct(r.skillR)} · mean CRPS ${r.crps.toFixed(4)}</div>`)}"/>`;
+  if(r.ci){const a=X(r.ci[0]),b=X(r.ci[1]),yc=y+4+h/2;s+=`<line x1="${a}" x2="${b}" y1="${yc}" y2="${yc}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${a}" x2="${a}" y1="${yc-7}" y2="${yc+7}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${b}" x2="${b}" y1="${yc-7}" y2="${yc+7}" stroke="var(--ink)" stroke-width="1.5"/>`;}
+  s+=`<text class="vl" x="${off?X(lo)+8:Math.max(x1,r.ci?X(r.ci[1]):x1)+10}" y="${y+21}">${pct(r.skill)}${off?" (off scale)":""}</text>`;});
+ svg.innerHTML=s;bindTips(svg,tip);})();
+// P vs R
+(function(){const groups=[{label:"P · history only",k:"skillP"},{label:"R · + early 5% data",k:"skillR"}];
+ const el=document.getElementById("p-arm");el.innerHTML=`<div class="card-h"><div class="t">By information condition</div><div class="s">Skill vs. the strong control in each condition</div></div><div class="lg">${models.map(m=>`<span><i style="background:${COL[m.org]}"></i>${m.name}</span>`).join("")}</div><div style="position:relative"><svg></svg><div class="tip"></div></div><details class="tv"><summary>Data table</summary>${tbl(["Model","P","R","All"],models.map(m=>[m.name,pct(m.skillP),pct(m.skillR),pct(m.skill)]))}</details>`;
+ const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),W=540,H=280,ml=56,mt=20,mb=44,lo=-0.05,hi=0.05,Y=v=>mt+(hi-Math.max(lo,Math.min(hi,v)))/(hi-lo)*(H-mt-mb);svg.setAttribute("viewBox",`0 0 ${W} ${H}`);let s="";
+ for(const t of [-0.05,-0.025,0,0.025,0.05])s+=`<line x1="${ml}" x2="${W-10}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t===0?"var(--ref)":"var(--grid)"}"/><text x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${pct(t)}</text>`;
+ const gw=(W-ml-10)/2,bw=40;groups.forEach((g,i)=>{const cx=ml+gw*i+gw/2;models.forEach((m,j)=>{const v=m[g.k],x=cx-models.length*(bw+4)/2+j*(bw+4);s+=`<rect x="${x}" y="${Math.min(Y(0),Y(v))}" width="${bw}" height="${Math.max(1,Math.abs(Y(v)-Y(0)))}" fill="${COL[m.org]}" data-tip="${esc(`<div class=n>${m.name}</div><div class=k>${g.label}</div><div><b>${pct(v)}</b></div>`)}"/><text x="${x+bw/2}" y="${v>=0?Y(v)-6:Y(v)+14}" text-anchor="middle" style="font-size:10.5px;fill:var(--ink)">${pct(v)}</text>`;});s+=`<text class="pl" x="${cx}" y="${H-16}" text-anchor="middle" style="font-size:12px">${g.label}</text>`;});
+ svg.innerHTML=s;bindTips(svg,tip);})();
+// cost & time
+(function(){const el=document.getElementById("p-cost");const f=s=>s==null?"—":Math.round(s/60)+" min";
+ el.innerHTML=`<div class="card-h"><div class="t">Time, tokens and cost</div><div class="s">All 48 tasks, as recorded by the command-line tools</div></div><div style="padding:6px 20px 16px">${tbl(["Model","Wall-clock","Output tokens","Cost"],models.map(m=>[m.name,f(m.seconds),m.out_tokens?Math.round(m.out_tokens/1000)+"k":"—",m.cost!=null?"$"+m.cost.toFixed(2):"— (subscription; not priced)"]))}</div><div class="foot">Cost is shown only where the tool reports it. Codex CLI reports tokens but not price.</div>`;})();
+// per-task dots
+(function(){const el=document.getElementById("p-items");const items=[...new Set(models[0].tasks.map(t=>t.i))];
+ el.innerHTML=`<div class="lg">${models.map(m=>`<span><i style="background:${COL[m.org]}"></i>${m.name}</span>`).join("")}</div><div style="position:relative"><svg></svg><div class="tip"></div></div><details class="tv"><summary>Data table</summary>${tbl(["Task","Truth (pp)",...models.flatMap(m=>[m.name+" μ",m.name+" σ",m.name+" CRPS"]),"Control CRPS"],models[0].tasks.map((t,k)=>[t.i+"-"+t.a,t.y.toFixed(3),...models.flatMap(m=>{const u=m.tasks[k];return [u.mu.toFixed(3),u.sg.toFixed(3),u.c.toFixed(4)]}),t.cc.toFixed(4)]))}</details>`;
+ const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),rows=items.flatMap(i=>["P","R"].map(a=>({i,a}))),W=1100,ml=150,mr=40,mt=16,rh=15,H=mt+rows.length*rh+30;
+ const all=models.flatMap(m=>m.tasks.map(t=>t.c-t.cc)),lim=Math.max(0.1,...all.map(Math.abs))*1.05,X=v=>ml+(v+lim)/(2*lim)*(W-ml-mr);svg.setAttribute("viewBox",`0 0 ${W} ${H}`);let s="";
+ for(const t of niceTicks(-lim,lim,6))s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${H-24}" stroke="${t===0?"var(--ref)":"var(--grid)"}"/><text x="${X(t)}" y="${H-8}" text-anchor="middle">${t>0?"+":""}${t}</text>`;
+ rows.forEach((r,k)=>{const y=mt+k*rh+rh/2;s+=`<text x="${ml-10}" y="${y+4}" text-anchor="end" style="font-size:10px">${r.i}-${r.a}</text>`;
+  models.forEach((m,j)=>{const t=m.tasks.find(u=>u.i===r.i&&u.a===r.a),d=t.c-t.cc;s+=`<circle cx="${X(d)}" cy="${y+(j-0.5)*4}" r="4" fill="${COL[m.org]}" opacity=".85" data-tip="${esc(`<div class=n>${m.name}</div><div class=k>${r.i} · ${r.a}</div><div>truth ${t.y.toFixed(3)} pp · forecast N(${t.mu.toFixed(3)}, ${t.sg.toFixed(3)})</div><div>CRPS ${t.c.toFixed(4)} vs control ${t.cc.toFixed(4)} → <b>${d>0?"+":""}${d.toFixed(4)}</b></div>`)}"/>`;});});
+ svg.innerHTML=s;bindTips(svg,tip);})();
+</script>
+</body>
+</html>
