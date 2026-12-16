@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Business Bench</title>
-<meta name="description" content="Business Bench: benchmarks of how frontier AI models do the analytical work taught in business schools.">
+<title>Business Bench · Testing AI on business-school work</title>
+<meta name="description" content="Business Bench: independent benchmarks of frontier AI models on the analytical work taught in business schools.">
 <style>
 :root{
   --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
@@ -81,60 +81,266 @@ th{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var
 footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;color:var(--ink2);font-size:13px}
 @media(max-width:700px){.lead{font-size:19px}.ph .t span{display:block;margin:2px 0 0}}
 
-.benches{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:40px 0 0}
+.hero{max-width:980px;margin:0 auto;padding:46px 0 10px}
+.hero .eyebrow{font:13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.hero h1{margin:10px 0 18px}
+.hero p{font-family:var(--serif);font-size:23px;line-height:1.45;margin:0}
+.ix{margin:44px 0 0}
+.tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--rule);background:#fcfbf7}
+.tab{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);background:transparent;border:0;padding:8px 12px;border-radius:3px;cursor:pointer}
+.tab[aria-selected="true"]{background:#e9efe6;color:var(--ink)}
+.tabs .brand{margin-left:auto;font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.ixfoot{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--rule);background:#fcfbf7;font-size:14px;color:var(--ink2);gap:12px;flex-wrap:wrap}
+.ixfoot a{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.benches{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:860px){.benches{grid-template-columns:1fr}}
-.bench{display:block;text-decoration:none;border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:22px 24px 20px;transition:border-color .1s}
+.bench{display:block;text-decoration:none;border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:22px 24px 20px}
 .bench:hover{border-color:#bdb6a5}
 .bench .st{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px;color:var(--ink2)}
 .bench .st i{width:8px;height:8px;display:inline-block}
-.bench h3{font-family:var(--serif);font-weight:500;font-size:28px;margin:10px 0 6px}
-.bench p{color:var(--ink2);margin:0 0 16px;font-size:15px}
-.bench .meta{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);border-top:1px solid var(--rule);padding-top:12px;margin-top:4px}
-.mini{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 14px}
-.mini td{padding:7px 0;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
-.mini td:first-child{text-align:left}
-.mini i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:-1px}
-.go{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.bench h3{font-family:var(--serif);font-weight:500;font-size:26px;margin:10px 0 6px}
+.bench p{color:var(--ink2);margin:0 0 14px;font-size:15px}
+.bench .meta{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);border-top:1px solid var(--rule);padding-top:12px}
+.rep-tabs{display:flex;gap:8px;align-items:center;margin:18px 0 26px;flex-wrap:wrap}
+.rep-tab{font-family:var(--serif);font-size:22px;background:transparent;border:0;padding:4px 10px;border-radius:3px;cursor:pointer;color:var(--ink2)}
+.rep-tab[aria-selected="true"]{background:#e9edf5;color:var(--ink)}
+.rep-date{font:13px var(--mono);letter-spacing:.06em;color:#3d5a8a;text-transform:uppercase}
+.rep h3{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.2;margin:8px 0 26px;max-width:1000px}
+.rcard{border:1px solid #c9d0de;border-radius:4px;overflow:hidden;background:var(--card);max-width:1080px}
+.rcard .hd{display:flex;gap:22px;align-items:center;padding:14px 22px;background:#eef1f7;border-bottom:1px solid #c9d0de;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#30405e}
+.rcard .hd i{display:inline-block;width:11px;height:11px;margin-right:8px;vertical-align:-1px}
+.rcard .hd .b{margin-left:auto;font-family:var(--serif);text-transform:none;letter-spacing:0;font-size:16px}
+.rtab{width:100%;border-collapse:collapse}
+.rtab th{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#30405e;background:var(--card);border:0;padding:18px 22px 8px;font-weight:500}
+.rtab td{border:0;padding:11px 22px;font-size:16px}
+.rtab tr.sub td:first-child{padding-left:46px;color:var(--ink2);font-size:15px}
+.rtab tr:hover td{background:#f4f5f9}
+.rtab td.num{font:15px var(--mono);white-space:nowrap}
+.rtab td.num span{color:#3d5a8a}
+.rtab .barcell{width:42%}
+.tag{font:10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#9a4a3c;border:1px solid #e3c3bc;border-radius:3px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+.rcard .ft{display:flex;justify-content:space-between;align-items:center;padding:12px 22px;border-top:1px solid #c9d0de;background:#eef1f7;font-size:14px;color:var(--ink2);gap:12px;flex-wrap:wrap}
+.rcard .ft a{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.bullets{max-width:1000px;margin:26px 0 0;padding-left:22px;font-family:var(--serif);font-size:19px;line-height:1.55}
+.bullets li{margin:0 0 10px}
 </style>
 </head>
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="./">Business Bench</a>
-  <nav><a href="macro/">Macroeconomics</a><a href="micro/">Microeconomics</a></nav>
+  <nav><a href="#index">Index</a><a href="#benchmarks">Benchmarks</a><a href="#reports">Reports</a><a href="macro/">Macroeconomics</a><a href="micro/">Microeconomics</a><a href="#method">Method</a></nav>
 </div></div>
 <main class="wrap">
-  <div class="crumb">Benchmarks</div>
-  <span class="badge"><i></i>Preliminary · development runs</span>
-  <h1>Business Bench</h1>
-  <div class="upd">Updated 12/15/2026</div>
-  <p class="lead">Benchmarks of how frontier AI models do the analytical work taught in business schools — on real data, with the answer hidden, and rerun on altered copies of the data to see whether the model noticed what changed.</p>
-
-  <div class="benches">
-    <a class="bench" href="macro/">
-      <span class="st"><i style="background:#3f8f4a"></i>Live · 2 models</span>
-      <h3>Macroeconomics Bench</h3>
-      <p>Eighteen statistical-agency tasks on real releases — GDP revisions, the payroll benchmark, CPI seasonal factors, euro-area HICP, fiscal and flow-of-funds accounts, policy rules on real-time data — each rerun on hidden variants.</p>
-      <table class="mini" id="macroMini"></table>
-      <div class="meta">18 tasks · 65 hidden variants · <span class="go">View leaderboard →</span></div>
-    </a>
-    <a class="bench" href="micro/">
-      <span class="st"><i style="background:#9a4a3c"></i>Under review</span>
-      <h3>Microeconomics Bench</h3>
-      <p>Structural inference with a hidden data-generating process: auctions, dynamic discounting, insurance selection, tax incidence. An audit found that some tasks do not pin the answer down as labelled; revised tasks are being built and current scores may change.</p>
-      <table class="mini"><tr><td>Results on current keys</td><td>40 tasks · 2 models</td></tr><tr><td>Status</td><td>Answer keys under review</td></tr></table>
-      <div class="meta">40 tasks · <span class="go">View results →</span></div>
-    </a>
+  <div class="hero">
+    <div class="eyebrow">Independent evaluation · hidden answers · real data</div>
+    <h1>Testing AI on Business-School Work</h1>
+    <p>We benchmark frontier AI models on the analytical work taught in business schools — economics, statistics, measurement and inference — using real data with the answer hidden, then rerun each model’s own program on altered copies of the data to see whether it noticed what changed. We run all of our own evaluations and build our benchmarks in-house.</p>
   </div>
 
-  <section class="block">
-    <h2>How the benchmarks work</h2>
-    <p class="sub">Models run as agents through their official command-line tools, one fresh session per task, with the model version recorded on every run. Each task is a closed folder of source files; the model must deliver a program, and that same program is rerun unchanged on hidden variants of the data. Costs are computed at each provider’s published API prices. Results are development runs — one run per task — and will be replaced by repeated runs and more models.</p>
+  <div class="panel ix" id="index">
+    <div class="tabs" role="tablist" id="ixTabs">
+      <button class="tab" role="tab" data-k="score" aria-selected="true">▮ Performance score</button>
+      <button class="tab" role="tab" data-k="cost">↔ Cost</button>
+      <button class="tab" role="tab" data-k="lat">↔ Latency</button>
+      <button class="tab" role="tab" data-k="tok">↔ Token usage</button>
+      <button class="tab" role="tab" data-k="brk">≋ Benchmark breakdown</button>
+      <span class="brand">Business Bench Index · Dec 15, 2026</span>
+    </div>
+    <div style="position:relative"><svg id="ixc" role="img" aria-label="Business Bench Index by model"></svg><div class="tip" id="ixtip"></div></div>
+    <div class="ixfoot"><span id="ixnote">ⓘ Showing every model evaluated so far. More models are being run.</span><a href="#reports">View full results ↗</a></div>
+  </div>
+
+  <section class="block" id="benchmarks">
+    <h2>Benchmarks</h2>
+    <p class="sub">The Business Bench Index is the equal-weight average of the benchmarks below. Each benchmark has its own leaderboard and analysis.</p>
+    <div class="benches" id="benchCards"></div>
+  </section>
+
+  <section class="block" id="reports">
+    <h2>Latest Reports</h2>
+    <p class="sub">Recent model evaluations.</p>
+    <div class="rep-tabs" id="repTabs"></div>
+    <div class="rep" id="rep"></div>
+  </section>
+
+  <section class="block" id="method">
+    <h2>How the index is built</h2>
+    <p class="sub">Each model runs as an agent through its official command-line tool — Claude Code for Anthropic models, Codex CLI for OpenAI models — one fresh session per task, offline, with the model version recorded by the tool on every run. The <b>Business Bench Index</b> is the equal-weight average of the benchmark scores. The <b>Macroeconomics Bench</b> score is the average of the main-task pass rate and the hidden-variant score. The <b>Microeconomics Bench</b> score is the pass rate averaged over its four task families; its answer keys are under review after an independent audit, and its scores may change. Cost uses each provider’s published API prices. Latency is the median wall-clock time per task. “±” is one standard error from a single run per task.</p>
+    <p class="sub">These are development results: one run per task, one grader. Rankings will firm up as tasks are repeated and more models are added.</p>
   </section>
 </main>
 <footer><div class="wrap">© 2026 Business Bench · December 15, 2026</div></footer>
+
 <script>
-const M=[{"name":"gpt-6.3-astra","color":"var(--s-openai)","main":"14/18","hid":"37/65"},{"name":"claude-opus-5-5","color":"var(--s-anthropic)","main":"13/18","hid":"35/65"}];
-document.getElementById("macroMini").innerHTML=`<tr><td style="color:var(--ink2)">Model</td><td style="color:var(--ink2)">Main tasks</td><td style="color:var(--ink2)">Hidden variants</td></tr>`+M.map(m=>`<tr><td><i style="background:${m.color}"></i>${m.name}</td><td>${m.main}</td><td>${m.hid}</td></tr>`).join("");
+const MACRO=[{"m":"claude-opus-5-5","code":"01","fam":"National accounts","name":"Residential structures","pack":1,"reps":[1,1,0.5,1,1],"traps":["shift","shift","absurd","shift","missing"],"c":0.5406,"s":76.9,"to":8081,"tr":null},{"m":"gpt-6.3-astra","code":"01","fam":"National accounts","name":"Residential structures","pack":1,"reps":[1,1,0,0.5,1],"traps":["shift","shift","absurd","shift","missing"],"c":0.1727,"s":39,"to":1227,"tr":14},{"m":"claude-opus-5-5","code":"02","fam":"National accounts","name":"PCE other goods","pack":1,"reps":[1,1,1,0,1],"traps":["shift","shift","shift","note","missing"],"c":0.6579,"s":99.3,"to":10681,"tr":null},{"m":"gpt-6.3-astra","code":"02","fam":"National accounts","name":"PCE other goods","pack":1,"reps":[1,1,1,0,0.5],"traps":["shift","shift","shift","note","missing"],"c":0.2167,"s":49,"to":1624,"tr":25},{"m":"claude-opus-5-5","code":"03","fam":"National accounts","name":"State & local compensation","pack":1,"reps":[1,0.5,0.5,1,0.5],"traps":["shift","swap","absurd","shift","missing"],"c":0.4729,"s":78.5,"to":7832,"tr":null},{"m":"gpt-6.3-astra","code":"03","fam":"National accounts","name":"State & local compensation","pack":1,"reps":[1,0.5,0.5,1,0],"traps":["shift","swap","absurd","shift","missing"],"c":0.2128,"s":56,"to":1869,"tr":100},{"m":"claude-opus-5-5","code":"04","fam":"National accounts","name":"Software investment","pack":1,"reps":[1,1,0.5],"traps":["shift","shift","missing"],"c":0.9054,"s":177.6,"to":17660,"tr":null},{"m":"gpt-6.3-astra","code":"04","fam":"National accounts","name":"Software investment","pack":1,"reps":[1,1,0.5],"traps":["shift","shift","missing"],"c":0.2602,"s":86,"to":2214,"tr":32},{"m":"claude-opus-5-5","code":"05","fam":"National accounts","name":"Housing services","pack":0,"reps":[1,0],"traps":["shift","shift"],"c":0.4808,"s":87.7,"to":8913,"tr":null},{"m":"gpt-6.3-astra","code":"05","fam":"National accounts","name":"Housing services","pack":0,"reps":[1,0.5],"traps":["shift","shift"],"c":0.2365,"s":63,"to":2403,"tr":142},{"m":"claude-opus-5-5","code":"06","fam":"National accounts","name":"Manufacturing inventories","pack":1,"reps":[0,0,0.5,0.5],"traps":["note","swap","missing","shift"],"c":0.5557,"s":104.5,"to":10694,"tr":null},{"m":"gpt-6.3-astra","code":"06","fam":"National accounts","name":"Manufacturing inventories","pack":0,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.2014,"s":51,"to":1877,"tr":73},{"m":"claude-opus-5-5","code":"07","fam":"National accounts","name":"Net exports","pack":0,"reps":[1,1,1],"traps":["shift","missing","absurd"],"c":0.5678,"s":102.9,"to":11658,"tr":null},{"m":"gpt-6.3-astra","code":"07","fam":"National accounts","name":"Net exports","pack":0,"reps":[1,1,1],"traps":["shift","missing","absurd"],"c":0.2692,"s":78,"to":3025,"tr":200},{"m":"claude-opus-5-5","code":"08","fam":"National accounts","name":"Accommodations","pack":0,"reps":[0,1,1],"traps":["note","swap","missing"],"c":0.7587,"s":169.9,"to":14318,"tr":null},{"m":"gpt-6.3-astra","code":"08","fam":"National accounts","name":"Accommodations","pack":0,"reps":[0,0,1],"traps":["note","swap","missing"],"c":0.2319,"s":66,"to":2065,"tr":41},{"m":"claude-opus-5-5","code":"09","fam":"National accounts","name":"Light-truck share","pack":0,"reps":[0.5,0,1],"traps":["missing","swap","absurd"],"c":0.4466,"s":81.3,"to":7196,"tr":null},{"m":"gpt-6.3-astra","code":"09","fam":"National accounts","name":"Light-truck share","pack":1,"reps":[0.5,1,0],"traps":["missing","swap","absurd"],"c":0.278,"s":82,"to":3017,"tr":146},{"m":"claude-opus-5-5","code":"10","fam":"National accounts","name":"Bank service charges timing","pack":1,"reps":[0.5,1,0],"traps":["shift","shift","absurd"],"c":0.3934,"s":52.7,"to":5593,"tr":null},{"m":"gpt-6.3-astra","code":"10","fam":"National accounts","name":"Bank service charges timing","pack":1,"reps":[0.5,0.5,0],"traps":["shift","shift","absurd"],"c":0.1751,"s":47,"to":1417,"tr":25},{"m":"claude-opus-5-5","code":"A1","fam":"Fiscal","name":"Fiscal-year accounts","pack":1,"reps":[0,0,1,0.5],"traps":["note","swap","shift","missing"],"c":0.3975,"s":48.9,"to":5577,"tr":null},{"m":"gpt-6.3-astra","code":"A1","fam":"Fiscal","name":"Fiscal-year accounts","pack":1,"reps":[0,0,1,0.5],"traps":["note","swap","shift","missing"],"c":0.1609,"s":57,"to":1351,"tr":0},{"m":"claude-opus-5-5","code":"B1","fam":"Flow of funds","name":"Household balance sheet","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.3923,"s":48.2,"to":5339,"tr":null},{"m":"gpt-6.3-astra","code":"B1","fam":"Flow of funds","name":"Household balance sheet","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.1688,"s":67,"to":1386,"tr":11},{"m":"claude-opus-5-5","code":"C1","fam":"Calibration","name":"Annual-update calibration","pack":1,"reps":[],"traps":[],"c":0.3287,"s":35.9,"to":3624,"tr":null},{"m":"gpt-6.3-astra","code":"C1","fam":"Calibration","name":"Annual-update calibration","pack":1,"reps":[],"traps":[],"c":0.1764,"s":58,"to":1258,"tr":25},{"m":"claude-opus-5-5","code":"E1","fam":"European statistics","name":"HICP contributions","pack":1,"reps":[1,0,0,1],"traps":["shift","note","swap","missing"],"c":0.4178,"s":58.8,"to":6673,"tr":null},{"m":"gpt-6.3-astra","code":"E1","fam":"European statistics","name":"HICP contributions","pack":1,"reps":[1,0,0,1],"traps":["shift","note","swap","missing"],"c":0.2168,"s":71,"to":2061,"tr":36},{"m":"claude-opus-5-5","code":"F1","fam":"Policy rules","name":"Real-time Taylor rule","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.4005,"s":54.8,"to":6143,"tr":null},{"m":"gpt-6.3-astra","code":"F1","fam":"Policy rules","name":"Real-time Taylor rule","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.2114,"s":79,"to":1993,"tr":23},{"m":"claude-opus-5-5","code":"G1","fam":"Employment statistics","name":"CES benchmark revision","pack":0,"reps":[0,0,0,0,0],"traps":["note","swap","missing","shift","shift"],"c":0.5277,"s":104.5,"to":10822,"tr":null},{"m":"gpt-6.3-astra","code":"G1","fam":"Employment statistics","name":"CES benchmark revision","pack":1,"reps":[0,0,1,1,1],"traps":["note","swap","missing","shift","shift"],"c":0.2476,"s":106,"to":2610,"tr":151},{"m":"claude-opus-5-5","code":"G2","fam":"Price statistics","name":"CPI seasonal revision","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":1.0687,"s":211.4,"to":21955,"tr":null},{"m":"gpt-6.3-astra","code":"G2","fam":"Price statistics","name":"CPI seasonal revision","pack":1,"reps":[0,0,1,1],"traps":["note","swap","missing","shift"],"c":0.2353,"s":86,"to":1962,"tr":43},{"m":"claude-opus-5-5","code":"I1","fam":"Price statistics","name":"Shelter gap catch-up","pack":1,"reps":[0,0,0,1],"traps":["shift","note","absurd","shift"],"c":0.5016,"s":91.6,"to":9522,"tr":null},{"m":"gpt-6.3-astra","code":"I1","fam":"Price statistics","name":"Shelter gap catch-up","pack":1,"reps":[1,0,0,1],"traps":["shift","note","absurd","shift"],"c":0.1986,"s":75,"to":1831,"tr":54}], MICRO=[{"m":"claude-opus-5-5","f":"G2","t":"g2a7","a":"point","pe":0.00456,"w":0.19947,"i":1,"wr":4.18,"c":0.4196,"s":74.3,"ti":29275,"tc":256845,"to":6704,"tr":1897,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2a7","a":"point","pe":0.01907,"w":0.24662,"i":1,"wr":5.168,"c":0.2915,"s":57.5,"ti":15137,"tc":207533,"to":2185,"tr":307,"trunc":0},{"m":"oracle","f":"G2","t":"g2a7","a":"point","pe":0.01958,"w":0.04772,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2k3","a":"bounds","pe":0.09868,"w":0.5386,"i":0,"wr":0.604,"c":0.4871,"s":248.4,"ti":31486,"tc":425987,"to":7505,"tr":2303,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2k3","a":"bounds","pe":0.1042,"w":0.29393,"i":1,"wr":1.272,"c":0.2126,"s":44.5,"ti":11619,"tc":152154,"to":1470,"tr":152,"trunc":0},{"m":"oracle","f":"G2","t":"g2k3","a":"bounds","pe":0.09404,"w":0.23112,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2m9","a":"point","pe":0.00953,"w":0.12047,"i":1,"wr":3.109,"c":0.2906,"s":36.2,"ti":24906,"tc":138715,"to":3183,"tr":681,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2m9","a":"point","pe":0.11661,"w":0.31767,"i":1,"wr":8.198,"c":0.331,"s":94.8,"ti":14679,"tc":283807,"to":2501,"tr":421,"trunc":0},{"m":"oracle","f":"G2","t":"g2m9","a":"point","pe":0.00226,"w":0.03875,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2p4","a":"point","pe":0.00761,"w":0.10299,"i":1,"wr":2.571,"c":0.3852,"s":64.8,"ti":28025,"tc":292294,"to":5131,"tr":1240,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2p4","a":"point","pe":0.02563,"w":0.22143,"i":1,"wr":5.528,"c":0.3437,"s":84.0,"ti":16879,"tc":264838,"to":2569,"tr":393,"trunc":0},{"m":"oracle","f":"G2","t":"g2p4","a":"point","pe":0.02197,"w":0.05089,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2r8","a":"bounds","pe":0.01169,"w":0.15466,"i":1,"wr":1.094,"c":0.707,"s":971.3,"ti":41364,"tc":617987,"to":12630,"tr":4363,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2r8","a":"bounds","pe":0.05564,"w":0.27432,"i":1,"wr":1.94,"c":0.3039,"s":93.4,"ti":14041,"tc":199536,"to":2794,"tr":459,"trunc":0},{"m":"oracle","f":"G2","t":"g2r8","a":"bounds","pe":0.04002,"w":0.14142,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2s5","a":"bounds","pe":0.00325,"w":0.16618,"i":1,"wr":1.296,"c":0.4958,"s":203.9,"ti":37217,"tc":276797,"to":7139,"tr":2037,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2s5","a":"bounds","pe":0.10711,"w":0.32717,"i":1,"wr":2.552,"c":0.2811,"s":101.2,"ti":13297,"tc":198335,"to":2385,"tr":382,"trunc":0},{"m":"oracle","f":"G2","t":"g2s5","a":"bounds","pe":0.03076,"w":0.12821,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2t2","a":"point","pe":0.04723,"w":0.10871,"i":1,"wr":3.016,"c":0.3495,"s":53.5,"ti":27024,"tc":215602,"to":4511,"tr":944,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2t2","a":"point","pe":0.01436,"w":0.19153,"i":1,"wr":5.313,"c":0.2406,"s":52.2,"ti":14572,"tc":141935,"to":1682,"tr":182,"trunc":0},{"m":"oracle","f":"G2","t":"g2t2","a":"point","pe":0.02928,"w":0.15496,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2v6","a":"bounds","pe":0.06259,"w":0.16837,"i":1,"wr":2.005,"c":0.4619,"s":1257.7,"ti":31342,"tc":382992,"to":6731,"tr":1781,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2v6","a":"bounds","pe":0.02655,"w":0.36645,"i":1,"wr":4.363,"c":0.2486,"s":75.0,"ti":12717,"tc":155276,"to":2120,"tr":254,"trunc":0},{"m":"oracle","f":"G2","t":"g2v6","a":"bounds","pe":0.02714,"w":0.08398,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2w1","a":"point","pe":0.04936,"w":0.13025,"i":1,"wr":2.78,"c":0.3631,"s":54.5,"ti":27419,"tc":215867,"to":5034,"tr":1019,"trunc":0},{"m":"gpt-6.3-astra","f":"G2","t":"g2w1","a":"point","pe":0.05434,"w":0.2425,"i":1,"wr":5.176,"c":0.3625,"s":87.9,"ti":17132,"tc":311368,"to":2522,"tr":336,"trunc":0},{"m":"oracle","f":"G2","t":"g2w1","a":"point","pe":0.04195,"w":0.21354,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"G2","t":"g2x0","a":"bounds","pe":0.02623,"w":0.12696,"i":1,"wr":0.951,"c":0.5951,"s":6.8,"ti":1837,"tc":138201,"to":515,"tr":26,"trunc":1},{"m":"gpt-6.3-astra","f":"G2","t":"g2x0","a":"bounds","pe":0.00957,"w":0.23717,"i":1,"wr":1.777,"c":0.2704,"s":60.6,"ti":14200,"tc":157000,"to":2349,"tr":340,"trunc":0},{"m":"oracle","f":"G2","t":"g2x0","a":"bounds","pe":0.02237,"w":0.13347,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3a2","a":"point","pe":0.00131,"w":0.11262,"i":1,"wr":13.118,"c":0.6903,"s":258.3,"ti":40397,"tc":474667,"to":13614,"tr":6825,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3a2","a":"point","pe":0.01221,"w":0.29372,"i":1,"wr":34.212,"c":0.2707,"s":53.0,"ti":12541,"tc":175989,"to":2499,"tr":295,"trunc":0},{"m":"oracle","f":"M3","t":"m3a2","a":"point","pe":0.00143,"w":0.00859,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3c8","a":"bounds","pe":0.00291,"w":0.07065,"i":1,"wr":1.358,"c":0.3716,"s":86.7,"ti":28320,"tc":182841,"to":5424,"tr":2140,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3c8","a":"bounds","pe":0.00659,"w":0.0714,"i":1,"wr":1.373,"c":0.2315,"s":44.8,"ti":11670,"tc":152312,"to":1930,"tr":184,"trunc":0},{"m":"oracle","f":"M3","t":"m3c8","a":"bounds","pe":0.00071,"w":0.05201,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3e5","a":"point","pe":0.00377,"w":0.05469,"i":1,"wr":9.449,"c":0.3847,"s":222.5,"ti":28766,"tc":223061,"to":5501,"tr":1776,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3e5","a":"point","pe":0.00593,"w":0.09408,"i":1,"wr":16.253,"c":0.259,"s":53.3,"ti":12140,"tc":172703,"to":2320,"tr":467,"trunc":0},{"m":"oracle","f":"M3","t":"m3e5","a":"point","pe":0.00097,"w":0.00579,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3g1","a":"bounds","pe":0.00908,"w":0.04279,"i":1,"wr":1.149,"c":0.3468,"s":132.1,"ti":27570,"tc":182438,"to":4490,"tr":1092,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3g1","a":"bounds","pe":0.01442,"w":0.08362,"i":1,"wr":2.246,"c":0.2254,"s":42.8,"ti":11770,"tc":152324,"to":1758,"tr":169,"trunc":0},{"m":"oracle","f":"M3","t":"m3g1","a":"bounds","pe":0.00516,"w":0.03724,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3j7","a":"point","pe":0.00371,"w":0.04495,"i":1,"wr":5.971,"c":0.3962,"s":105.7,"ti":29501,"tc":225001,"to":5760,"tr":2214,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3j7","a":"point","pe":0.04008,"w":0.26558,"i":1,"wr":35.282,"c":0.2022,"s":41.9,"ti":10947,"tc":129479,"to":1570,"tr":151,"trunc":0},{"m":"oracle","f":"M3","t":"m3j7","a":"point","pe":0.0035,"w":0.00753,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3k4","a":"bounds","pe":0.00991,"w":0.04224,"i":1,"wr":1.892,"c":0.4241,"s":74.7,"ti":31239,"tc":189118,"to":6819,"tr":3463,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3k4","a":"bounds","pe":0.00125,"w":0.08815,"i":1,"wr":3.948,"c":0.2214,"s":49.4,"ti":11128,"tc":150983,"to":1799,"tr":165,"trunc":0},{"m":"oracle","f":"M3","t":"m3k4","a":"bounds","pe":0.00018,"w":0.02233,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3n9","a":"point","pe":0.01058,"w":0.05628,"i":1,"wr":5.966,"c":0.4785,"s":1.3,"ti":1109,"tc":45227,"to":76,"tr":12,"trunc":1},{"m":"gpt-6.3-astra","f":"M3","t":"m3n9","a":"point","pe":0.00681,"w":0.16056,"i":1,"wr":17.02,"c":0.235,"s":49.0,"ti":11761,"tc":153281,"to":1989,"tr":214,"trunc":0},{"m":"oracle","f":"M3","t":"m3n9","a":"point","pe":0.00064,"w":0.00943,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3q6","a":"bounds","pe":0.00392,"w":0.02411,"i":1,"wr":1.099,"c":0.3185,"s":40.4,"ti":26581,"tc":143247,"to":3864,"tr":1168,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3q6","a":"bounds","pe":0.00183,"w":0.05893,"i":1,"wr":2.686,"c":0.1835,"s":35.3,"ti":10574,"tc":109537,"to":1378,"tr":130,"trunc":0},{"m":"oracle","f":"M3","t":"m3q6","a":"bounds","pe":0.00206,"w":0.02194,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3s3","a":"point","pe":0.03448,"w":0.07043,"i":1,"wr":5.813,"c":0.4202,"s":141.7,"ti":30820,"tc":264792,"to":6039,"tr":1737,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3s3","a":"point","pe":0.00471,"w":0.17922,"i":1,"wr":14.791,"c":0.2109,"s":35.9,"ti":11643,"tc":131185,"to":1633,"tr":115,"trunc":0},{"m":"oracle","f":"M3","t":"m3s3","a":"point","pe":0.00482,"w":0.01212,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"M3","t":"m3v0","a":"bounds","pe":0.02219,"w":0.14535,"i":1,"wr":2.151,"c":0.4286,"s":232.9,"ti":31027,"tc":228375,"to":6739,"tr":2929,"trunc":0},{"m":"gpt-6.3-astra","f":"M3","t":"m3v0","a":"bounds","pe":0.00455,"w":0.23911,"i":1,"wr":3.539,"c":0.2099,"s":39.7,"ti":11044,"tc":129601,"to":1743,"tr":131,"trunc":0},{"m":"oracle","f":"M3","t":"m3v0","a":"bounds","pe":0.00868,"w":0.06757,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4b1","a":"point","pe":0.02714,"w":0.32324,"i":1,"wr":2.993,"c":0.2912,"s":32.8,"ti":25477,"tc":141910,"to":2952,"tr":1033,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4b1","a":"point","pe":0.04865,"w":0.44807,"i":1,"wr":4.149,"c":0.1444,"s":23.9,"ti":9422,"tc":87638,"to":848,"tr":58,"trunc":0},{"m":"oracle","f":"C4","t":"c4b1","a":"point","pe":0.03335,"w":0.108,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4d7","a":"bounds","pe":0.12672,"w":0.48296,"i":1,"wr":0.857,"c":0.3646,"s":62.7,"ti":27973,"tc":217593,"to":4869,"tr":1744,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4d7","a":"bounds","pe":0.04944,"w":0.55584,"i":1,"wr":0.986,"c":0.1497,"s":23.8,"ti":9605,"tc":86946,"to":953,"tr":18,"trunc":0},{"m":"oracle","f":"C4","t":"c4d7","a":"bounds","pe":0.06029,"w":0.56374,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4f3","a":"point","pe":0.00498,"w":0.12267,"i":1,"wr":2.472,"c":0.3052,"s":33.2,"ti":26158,"tc":179709,"to":3001,"tr":1103,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4f3","a":"point","pe":0.00422,"w":0.10734,"i":1,"wr":2.163,"c":0.1526,"s":29.7,"ti":9495,"tc":87484,"to":1042,"tr":66,"trunc":0},{"m":"oracle","f":"C4","t":"c4f3","a":"point","pe":0.01268,"w":0.04962,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4h9","a":"bounds","pe":0.04153,"w":0.49937,"i":1,"wr":0.967,"c":0.2749,"s":27.7,"ti":25102,"tc":141097,"to":2293,"tr":566,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4h9","a":"bounds","pe":0.03996,"w":0.52013,"i":1,"wr":1.007,"c":0.1604,"s":26.3,"ti":9990,"tc":87323,"to":1139,"tr":33,"trunc":0},{"m":"oracle","f":"C4","t":"c4h9","a":"bounds","pe":0.03114,"w":0.51648,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4l2","a":"point","pe":0.08503,"w":0.21841,"i":1,"wr":2.825,"c":0.2814,"s":31.7,"ti":25343,"tc":105119,"to":2885,"tr":1374,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4l2","a":"point","pe":0.07174,"w":0.15194,"i":1,"wr":1.965,"c":0.1586,"s":33.9,"ti":9766,"tc":87530,"to":1136,"tr":81,"trunc":0},{"m":"oracle","f":"C4","t":"c4l2","a":"point","pe":0.04734,"w":0.16414,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4m6","a":"bounds","pe":0.01624,"w":0.39055,"i":1,"wr":0.958,"c":0.319,"s":39.0,"ti":26427,"tc":179029,"to":3593,"tr":1452,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4m6","a":"bounds","pe":0.01521,"w":0.41146,"i":1,"wr":1.01,"c":0.1512,"s":25.3,"ti":9400,"tc":86737,"to":1032,"tr":38,"trunc":0},{"m":"oracle","f":"C4","t":"c4m6","a":"bounds","pe":0.01292,"w":0.4075,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4p8","a":"point","pe":0.07049,"w":0.29157,"i":1,"wr":3.134,"c":0.3221,"s":52.1,"ti":26965,"tc":143080,"to":3888,"tr":1562,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4p8","a":"point","pe":0.00229,"w":0.25145,"i":1,"wr":2.703,"c":0.1749,"s":33.1,"ti":10073,"tc":108475,"to":1273,"tr":121,"trunc":0},{"m":"oracle","f":"C4","t":"c4p8","a":"point","pe":0.0504,"w":0.1318,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4r5","a":"bounds","pe":0.02788,"w":0.40236,"i":1,"wr":1.005,"c":0.2794,"s":27.9,"ti":24929,"tc":141186,"to":2589,"tr":711,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4r5","a":"bounds","pe":0.02905,"w":0.40216,"i":1,"wr":1.005,"c":0.1393,"s":26.8,"ti":8935,"tc":86070,"to":834,"tr":13,"trunc":0},{"m":"oracle","f":"C4","t":"c4r5","a":"bounds","pe":0.03468,"w":0.4003,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4t0","a":"point","pe":0.0538,"w":0.29849,"i":1,"wr":2.997,"c":0.3162,"s":39.0,"ti":27226,"tc":180883,"to":3111,"tr":896,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4t0","a":"point","pe":0.03764,"w":0.33082,"i":1,"wr":3.321,"c":0.1647,"s":28.6,"ti":9862,"tc":108008,"to":1064,"tr":66,"trunc":0},{"m":"oracle","f":"C4","t":"c4t0","a":"point","pe":0.00312,"w":0.0996,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"C4","t":"c4w4","a":"bounds","pe":0.03291,"w":0.38947,"i":1,"wr":0.961,"c":0.2764,"s":26.8,"ti":25151,"tc":141254,"to":2347,"tr":624,"trunc":0},{"m":"gpt-6.3-astra","f":"C4","t":"c4w4","a":"bounds","pe":0.03319,"w":0.40049,"i":1,"wr":0.989,"c":0.1417,"s":22.5,"ti":9166,"tc":87151,"to":839,"tr":39,"trunc":0},{"m":"oracle","f":"C4","t":"c4w4","a":"bounds","pe":0.03705,"w":0.40512,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5a3","a":"point","pe":0.00032,"w":0.00498,"i":1,"wr":2.659,"c":0.3348,"s":39.7,"ti":27184,"tc":179904,"to":4068,"tr":917,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5a3","a":"point","pe":3e-05,"w":0.01121,"i":1,"wr":5.982,"c":0.1896,"s":47.6,"ti":10652,"tc":130661,"to":1302,"tr":102,"trunc":0},{"m":"oracle","f":"T5","t":"t5a3","a":"point","pe":1e-05,"w":0.00187,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5c9","a":"bounds","pe":0.00516,"w":0.03273,"i":1,"wr":0.912,"c":0.3213,"s":37.9,"ti":26637,"tc":153081,"to":3883,"tr":1071,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5c9","a":"bounds","pe":0.00559,"w":0.03514,"i":1,"wr":0.979,"c":0.1622,"s":28.2,"ti":9802,"tc":107791,"to":1016,"tr":50,"trunc":0},{"m":"oracle","f":"T5","t":"t5c9","a":"bounds","pe":0.00522,"w":0.03589,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5e6","a":"point","pe":0.00071,"w":0.00753,"i":1,"wr":2.203,"c":0.4678,"s":77.0,"ti":31482,"tc":343254,"to":7370,"tr":2375,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5e6","a":"point","pe":0.00022,"w":0.0063,"i":1,"wr":1.843,"c":0.1957,"s":44.0,"ti":11232,"tc":130209,"to":1344,"tr":77,"trunc":0},{"m":"oracle","f":"T5","t":"t5e6","a":"point","pe":0.00206,"w":0.00692,"i":0,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5g2","a":"bounds","pe":0.00141,"w":0.04305,"i":1,"wr":0.998,"c":0.32,"s":38.0,"ti":26567,"tc":178866,"to":3587,"tr":1053,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5g2","a":"bounds","pe":0.00127,"w":0.04231,"i":1,"wr":0.981,"c":0.1738,"s":21.6,"ti":12677,"tc":93357,"to":876,"tr":17,"trunc":0},{"m":"oracle","f":"T5","t":"t5g2","a":"bounds","pe":0.00078,"w":0.04314,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5j8","a":"point","pe":0.00019,"w":0.00489,"i":1,"wr":2.017,"c":0.4637,"s":76.4,"ti":31549,"tc":304449,"to":7525,"tr":2807,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5j8","a":"point","pe":0.00011,"w":0.00393,"i":1,"wr":1.621,"c":0.2289,"s":44.9,"ti":12145,"tc":176071,"to":1533,"tr":52,"trunc":0},{"m":"oracle","f":"T5","t":"t5j8","a":"point","pe":0.00025,"w":0.00242,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5k5","a":"bounds","pe":0.01237,"w":0.03326,"i":1,"wr":0.938,"c":0.3435,"s":41.7,"ti":27274,"tc":215954,"to":4109,"tr":970,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5k5","a":"bounds","pe":0.0122,"w":0.03471,"i":1,"wr":0.979,"c":0.1661,"s":37.4,"ti":10080,"tc":108457,"to":1053,"tr":36,"trunc":0},{"m":"oracle","f":"T5","t":"t5k5","a":"bounds","pe":0.01186,"w":0.03546,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5m1","a":"point","pe":0.00026,"w":0.00843,"i":1,"wr":2.758,"c":0.3794,"s":52.4,"ti":28115,"tc":254471,"to":5181,"tr":1176,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5m1","a":"point","pe":0.00012,"w":0.0061,"i":1,"wr":1.994,"c":0.2279,"s":41.6,"ti":12446,"tc":155081,"to":1657,"tr":108,"trunc":0},{"m":"oracle","f":"T5","t":"t5m1","a":"point","pe":0.00035,"w":0.00306,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5p7","a":"bounds","pe":0.01225,"w":0.04178,"i":1,"wr":0.93,"c":0.3632,"s":49.4,"ti":28094,"tc":219073,"to":4733,"tr":1689,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5p7","a":"bounds","pe":0.01052,"w":0.04403,"i":1,"wr":0.98,"c":0.1735,"s":30.8,"ti":10364,"tc":108847,"to":1177,"tr":70,"trunc":0},{"m":"oracle","f":"T5","t":"t5p7","a":"bounds","pe":0.01006,"w":0.04491,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5r4","a":"point","pe":0.00039,"w":0.00629,"i":1,"wr":2.163,"c":0.5309,"s":89.4,"ti":34397,"tc":385687,"to":8932,"tr":2993,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5r4","a":"point","pe":0.00079,"w":0.00815,"i":1,"wr":2.802,"c":0.2409,"s":49.8,"ti":12114,"tc":175270,"to":1846,"tr":112,"trunc":0},{"m":"oracle","f":"T5","t":"t5r4","a":"point","pe":0.00055,"w":0.00291,"i":1,"wr":1.0},{"m":"claude-opus-5-5","f":"T5","t":"t5v0","a":"bounds","pe":0.00867,"w":0.03462,"i":1,"wr":0.898,"c":0.337,"s":43.9,"ti":27330,"tc":179805,"to":4124,"tr":1173,"trunc":0},{"m":"gpt-6.3-astra","f":"T5","t":"t5v0","a":"bounds","pe":0.00913,"w":0.03794,"i":1,"wr":0.985,"c":0.1653,"s":36.7,"ti":10082,"tc":108527,"to":1032,"tr":53,"trunc":0},{"m":"oracle","f":"T5","t":"t5v0","a":"bounds","pe":0.0086,"w":0.03853,"i":1,"wr":1.0}];
+const sum=a=>a.reduce((s,x)=>s+x,0), mean=a=>sum(a)/a.length;
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+// ---------- tooltip helper ----------
+function bindTips(root,tipEl){
+  root.querySelectorAll("[data-tip]").forEach(el=>{
+    el.addEventListener("mousemove",e=>{tipEl.innerHTML=el.getAttribute("data-tip");const r=tipEl.parentNode.getBoundingClientRect();
+      let x=e.clientX-r.left+14;if(x>r.width-220)x=e.clientX-r.left-230;tipEl.style.left=x+"px";tipEl.style.top=(e.clientY-r.top-12)+"px";tipEl.style.opacity=1;});
+    el.addEventListener("mouseleave",()=>tipEl.style.opacity=0);
+  });
+}
+const esc=s=>String(s).replace(/"/g,"&quot;");
+
+function niceTicks(lo,hi,n){const span=hi-lo,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),err=step0/mag,step=(err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag;const t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-12;v+=step)t.push(+v.toPrecision(12));return t;}
+// ---------- generic panel shell ----------
+function shell(id,title,subtitle,legendHtml,footHtml,tableHtml){
+  const el=document.getElementById(id);
+  el.innerHTML=`<div class="card-h"><div class="t">${title}</div><div class="s">${subtitle}</div></div>${legendHtml?`<div class="lg">${legendHtml}</div>`:""}<div class="cb" style="position:relative"><svg></svg><div class="tip"></div></div>${footHtml?`<div class="foot">${footHtml}</div>`:""}${tableHtml?`<details class="tv"><summary>Data table</summary>${tableHtml}</details>`:""}`;
+  return {svg:el.querySelector("svg"),tip:el.querySelector(".tip")};
+}
+const lgItems=(items)=>items.map(([c,t,dash])=>dash?`<span><span class="rl"></span>${t}</span>`:`<span><i style="background:${c}"></i>${t}</span>`).join("");
+const tbl=(head,rows)=>`<table><thead><tr>${head.map((h,i)=>`<th class="${i<1?"l":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i<1?"l":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+// horizontal bars, sorted
+function hbars(id,title,sub,items,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=540,rowH=44,ml=150,mr=70,mt=8,H=mt+items.length*rowH+(opts.ref!=null?18:6),pw=W-ml-mr;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const max=opts.max??Math.max(...items.map(i=>i.stack?sum(i.stack.map(s=>s.v)):Math.max(i.v,i.whisker?i.whisker[1]:0)))*1.12, X=v=>ml+v/max*pw;
+  let s="";
+  items.forEach((it,k)=>{const y=mt+k*rowH+10,h=22;
+    s+=`<text class="pl" x="${ml-12}" y="${y+h/2+4}" text-anchor="end">${it.label}</text><rect x="${ml}" y="${y}" width="${pw}" height="${h}" fill="var(--track)"/>`;
+    if(it.stack){let x0=ml;it.stack.forEach((sg,j)=>{const w=sg.v/max*pw,last=j===it.stack.length-1;
+        s+=`<rect x="${x0}" y="${y}" width="${Math.max(0,w-(last?0:2))}" height="${h}" ${last?`rx="0"`:""} fill="${sg.c}" data-tip="${esc(`<div class=n>${it.label}</div><div>${sg.n}: <b>${sg.f(sg.v)}</b></div>`)}"/>`;x0+=w;});
+      s+=`<text class="vl" x="${x0+8}" y="${y+h/2+4}">${fmt(sum(it.stack.map(z=>z.v)))}</text>`;}
+    else{const w=X(it.v)-ml;s+=`<path d="M${ml},${y} H${ml+w-4} Q${ml+w},${y} ${ml+w},${y+4} V${y+h-4} Q${ml+w},${y+h} ${ml+w-4},${y+h} H${ml} Z" fill="${it.color}" data-tip="${esc(`<div class=n>${it.label}</div><div>${opts.metric||""} <b>${fmt(it.v)}</b></div>${it.extra||""}`)}"/>`;
+      if(it.whisker){const [a,b]=it.whisker;s+=`<line x1="${X(a)}" x2="${X(b)}" y1="${y+h/2}" y2="${y+h/2}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(a)}" x2="${X(a)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(b)}" x2="${X(b)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/>`;}
+      s+=`<text class="vl" x="${Math.max(X(it.v),it.whisker?X(it.whisker[1]):0)+8}" y="${y+h/2+4}">${fmt(it.v)}</text>`;}
+  });
+  if(opts.ref!=null){const x=X(opts.ref);s+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-14}" stroke="var(--ref)" stroke-dasharray="4 4"/><text x="${x}" y="${H-2}" text-anchor="middle">${opts.refLabel}</text>`;}
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+// grouped vertical bars
+function vgroups(id,title,sub,groups,series,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=opts.W||540,H=opts.H||300,ml=48,mr=12,mt=16,mb=opts.mb||52,pw=W-ml-mr,ph=H-mt-mb;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const vals=groups.flatMap(g=>series.map(se=>se.get(g)));
+  let Y,ticks,base;
+  if(opts.log){const lo=Math.log10(opts.lo||0.5),hi=Math.log10(Math.max(...vals)*1.4);Y=v=>mt+ph-(Math.log10(v)-lo)/(hi-lo)*ph;ticks=opts.ticks.filter(t=>Math.log10(t)>=lo&&Math.log10(t)<=hi);base=mt+ph;}
+  else{const hi=opts.max??Math.max(...vals)*1.15;Y=v=>mt+ph-v/hi*ph;ticks=opts.ticks||niceTicks(0,hi,5);base=Y(0);}
+  let s="";for(const t of ticks)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${opts.tick?opts.tick(t):t}</text>`;
+  const gw=pw/groups.length,bw=Math.min(opts.bw||30,(gw-16)/series.length-2);
+  groups.forEach((g,i)=>{const cx=ml+gw*i+gw/2,x0=cx-(series.length*(bw+2)-2)/2;
+    series.forEach((se,j)=>{const v=se.get(g),x=x0+j*(bw+2),top=Y(v),hh=Math.max(1,base-top),r=Math.min(4,hh);
+      s+=`<path d="M${x},${base} V${top+r} Q${x},${top} ${x+r},${top} H${x+bw-r} Q${x+bw},${top} ${x+bw},${top+r} V${base} Z" fill="${se.color}"/>`;
+      if(opts.labels)s+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" style="font-size:10.5px;fill:var(--ink)">${fmt(v)}</text>`;
+      s+=`<rect x="${x-1}" y="${mt}" width="${bw+2}" height="${ph}" fill="transparent" data-tip="${esc(`<div class=n>${se.name}</div><div class=k>${g.label}</div><div><b>${fmt(v)}</b></div>`)}"/>`;});
+    s+=`<text class="pl" x="${cx}" y="${base+18}" text-anchor="middle" style="font-size:12px">${g.label}</text>${g.sub?`<text x="${cx}" y="${base+33}" text-anchor="middle">${g.sub}</text>`:""}`;});
+  if(opts.ref!=null)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(opts.ref)}" y2="${Y(opts.ref)}" stroke="var(--ref)" stroke-dasharray="5 4" stroke-width="1.5"/>${opts.refLabel?`<text x="${W-mr}" y="${Y(opts.ref)-6}" text-anchor="end">${opts.refLabel}</text>`:""}`;
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${base}" y2="${base}" stroke="var(--rule)"/>`;
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+
+
+const MODELS=[
+  {name:"claude-opus-5-5",label:"Claude Opus 5.5",lab:"Anthropic",color:"#dba08b",ink:"#5a2a17",setting:"Claude Code, default"},
+  {name:"gpt-6.3-astra",label:"GPT-6.3 Astra",lab:"OpenAI",color:"#4d4d4d",ink:"#ffffff",setting:"Codex CLI, medium reasoning"}
+];
+const pct=x=>(x*100).toFixed(2)+"%", pct1=x=>(x*100).toFixed(1)+"%", usd=x=>"$"+x.toFixed(2), kfmt=x=>x>=1000?(x/1000).toFixed(x>=1e5?0:1)+"k":Math.round(x)+"";
+const se=(p,n)=>Math.sqrt(p*(1-p)/n);
+const FAM=["G2","M3","C4","T5"], FAMN={G2:"Auction bids",M3:"Dynamic discounting",C4:"Insurance selection",T5:"Tax incidence"};
+for(const m of MODELS){
+  const a=MACRO.filter(r=>r.m===m.name), u=MICRO.filter(r=>r.m===m.name), reps=a.flatMap(r=>r.reps);
+  const main=mean(a.map(r=>r.pack)), v=mean(reps), vsd=Math.sqrt(mean(reps.map(x=>(x-v)**2)));
+  m.macroMain=main; m.macroMainN=sum(a.map(r=>r.pack)); m.macroVar=v; m.macroVarN=sum(reps); m.nRep=reps.length; m.nMacro=a.length;
+  m.macro=(main+v)/2; m.macroSE=0.5*Math.sqrt(se(main,a.length)**2+(vsd/Math.sqrt(reps.length))**2);
+  m.fam={}; for(const f of FAM){const rr=u.filter(r=>r.f===f);m.fam[f]=mean(rr.map(r=>+(r.i===1&&r.wr<=3)));}
+  m.micro=mean(FAM.map(f=>m.fam[f])); m.microSE=Math.sqrt(sum(FAM.map(f=>se(m.fam[f],10)**2)))/4;
+  m.index=(m.macro+m.micro)/2; m.indexSE=0.5*Math.sqrt(m.macroSE**2+m.microSE**2);
+  const ut=u.filter(r=>!r.trunc);
+  m.costMacro=sum(a.map(r=>r.c)); m.costMicro=sum(u.map(r=>r.c)); m.cost=m.costMacro+m.costMicro; m.nTasks=a.length+u.length;
+  m.out=sum(a.map(r=>r.to))+sum(ut.map(r=>r.to)); m.lat=med(a.map(r=>r.s).concat(ut.map(r=>r.s)));
+}
+const BY=[...MODELS].sort((a,b)=>b.index-a.index);
+const rankOf=(k,m)=>[...MODELS].sort((a,b)=>b[k]-a[k]).indexOf(m)+1;
+
+// ---------- index chart ----------
+const VIEWS={
+  score:{v:m=>m.index,f:pct,lab:"Business Bench Index",sort:-1},
+  cost:{v:m=>m.cost,f:usd,lab:"Total cost, all tasks (USD)",sort:1},
+  lat:{v:m=>m.lat,f:v=>Math.round(v)+" s",lab:"Median time per task",sort:1},
+  tok:{v:m=>m.out,f:v=>kfmt(v),lab:"Output tokens, all tasks",sort:1}
+};
+let view="score";
+function drawIndex(){
+  const svg=document.getElementById("ixc"),W=1124,H=560,mt=20,mb=0,ph=H-mt-mb,colW=150;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  let s=`<defs><pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--dot)"/></pattern><pattern id="dd" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#00000018"/></pattern></defs><rect x="0" y="0" width="${W}" height="${H}" fill="url(#d)"/>`;
+  const tip=document.getElementById("ixtip");
+  if(view==="brk"){
+    const series=[{k:"macro",n:"Macroeconomics Bench",se:"macroSE"},{k:"micro",n:"Microeconomics Bench · under review",se:"microSE"}];
+    const gw=W/BY.length, bw=Math.min(130,(gw-80)/2);
+    BY.forEach((m,i)=>{const x0=i*gw+40;
+      series.forEach((sr,j)=>{const v=m[sr.k],h=v*(ph-60),x=x0+j*(bw+8),y=H-h;
+        s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${m.color}" ${j===1?'opacity=".55"':''} stroke="#00000033"/><rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="url(#dd)"/>`;
+        s+=`<text x="${x+10}" y="${y+24}" style="font-size:15px;fill:${m.ink}">${pct(v)}</text><text x="${x+10}" y="${H-34}" style="font-size:12px;fill:${m.ink};letter-spacing:.06em">${j===0?"MACRO":"MICRO"}</text>`;
+        s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="transparent" data-tip="${esc(`<div class=n>${m.label}</div><div class=k>${sr.n}</div><div><b>${pct(v)}</b> ± ${(m[sr.se]*100).toFixed(2)}</div>`)}"/>`;});
+      s+=`<text x="${x0}" y="${H-Math.max(m.macro,m.micro)*(ph-60)-14}" style="font-size:13px;fill:var(--ink);letter-spacing:.06em">${m.label.toUpperCase()} · INDEX ${pct(m.index)}</text>`;});
+  }else{
+    const V=VIEWS[view], arr=[...MODELS].sort((a,b)=>V.sort*(V.v(a)-V.v(b))), max=view==="score"?1:Math.max(...arr.map(V.v))*1.25;
+    arr.forEach((m,i)=>{const v=V.v(m),h=v/max*ph,x=i*colW,y=H-h;
+      s+=`<rect x="${x}" y="${y}" width="${colW}" height="${h}" fill="${m.color}" stroke="#00000033"/><rect x="${x}" y="${y}" width="${colW}" height="${h}" fill="url(#dd)"/>`;
+      s+=`<text x="${x+12}" y="${y+28}" style="font-size:17px;fill:${m.ink}">${V.f(v)}</text>`;
+      s+=`<text x="${x+12}" y="${H-38}" style="font-size:13px;fill:${m.ink};letter-spacing:.06em">${m.label.split(" ").slice(0,2).join(" ").toUpperCase()}</text><text x="${x+12}" y="${H-20}" style="font-size:13px;fill:${m.ink};letter-spacing:.06em">${m.label.split(" ").slice(2).join(" ").toUpperCase()}</text>`;
+      s+=`<rect x="${x}" y="${y}" width="${colW}" height="${h}" fill="transparent" data-tip="${esc(`<div class=n>${m.label}</div><div class=k>${m.lab} · ${m.setting}</div><div>${V.lab}: <b>${V.f(v)}</b>${view==="score"?` ± ${(m.indexSE*100).toFixed(2)}`:""}</div><div class=k>Macro ${pct1(m.macro)} · Micro ${pct1(m.micro)} · ${m.nTasks} tasks</div>`)}"/>`;});
+  }
+  svg.innerHTML=s; bindTips(svg,tip);
+  document.getElementById("ixnote").textContent= view==="score"?"ⓘ Showing every model evaluated so far. Includes the Microeconomics Bench, whose answer keys are under review.":
+    view==="brk"?"ⓘ Macroeconomics: average of main-task pass rate and hidden-variant score. Microeconomics: pass rate over four task families (under review).":
+    view==="cost"?"ⓘ All 58 tasks (18 macro + 40 micro), at published API prices. Lower is better.":
+    view==="lat"?"ⓘ Median wall-clock time of one agent session. Two micro runs with truncated logs are left out. Lower is better.":
+    "ⓘ Output tokens across all tasks, including reasoning. Two micro runs with truncated logs are left out.";
+}
+document.querySelectorAll("#ixTabs .tab").forEach(b=>b.onclick=()=>{document.querySelectorAll("#ixTabs .tab").forEach(x=>x.setAttribute("aria-selected","false"));b.setAttribute("aria-selected","true");view=b.dataset.k;drawIndex();});
+drawIndex();
+
+// ---------- bench cards ----------
+const lead=k=>[...MODELS].sort((a,b)=>b[k]-a[k]);
+document.getElementById("benchCards").innerHTML=`
+<a class="bench" href="macro/"><span class="st"><i style="background:#3f8f4a"></i>Live · ${MODELS.length} models</span><h3>Macroeconomics Bench</h3>
+<p>Eighteen statistical-agency tasks on real releases — GDP revisions, the payroll benchmark, CPI seasonal factors, euro-area HICP, fiscal and flow-of-funds accounts, policy rules — each rerun on 65 hidden variants. Leader: <b>${lead("macro")[0].label}</b> (${pct1(lead("macro")[0].macro)}).</p>
+<div class="meta">18 tasks · 65 hidden variants · View leaderboard →</div></a>
+<a class="bench" href="micro/"><span class="st"><i style="background:#9a4a3c"></i>Under review · ${MODELS.length} models</span><h3>Microeconomics Bench</h3>
+<p>Structural inference with a hidden data-generating process: auctions, dynamic discounting, insurance selection, tax incidence. An audit found some tasks do not pin the answer down as labelled; scores may change. Leader on current keys: <b>${lead("micro")[0].label}</b> (${pct1(lead("micro")[0].micro)}).</p>
+<div class="meta">40 tasks · View results →</div></a>`;
+
+// ---------- reports ----------
+const REPORTS=BY.map(m=>({m}));
+function drawReport(m){
+  const r1=rankOf("index",m), N=MODELS.length;
+  const head=r1===1?`${m.lab}’s ${m.label} is #1 on the Business Bench Index`:`${m.lab}’s ${m.label} on the Business Bench Index`;
+  const rows=[
+    {n:"Business Bench Index",v:m.index,se:m.indexSE,r:r1,icon:"◆"},
+    {n:"Macroeconomics Bench",v:m.macro,se:m.macroSE,r:rankOf("macro",m),icon:"▦"},
+    {n:"Main tasks passed",v:m.macroMain,se:se(m.macroMain,m.nMacro),r:rankOf("macroMain",m),sub:1,note:`${m.macroMainN}/${m.nMacro}`},
+    {n:"Hidden-variant score",v:m.macroVar,se:null,r:rankOf("macroVar",m),sub:1,note:`${m.macroVarN}/${m.nRep}`},
+    {n:"Microeconomics Bench",v:m.micro,se:m.microSE,r:rankOf("micro",m),icon:"▤",tag:"under review"},
+    ...FAM.map(f=>({n:`${f} · ${FAMN[f]}`,v:m.fam[f],se:se(m.fam[f],10),r:[...MODELS].sort((a,b)=>b.fam[f]-a.fam[f]).indexOf(m)+1,sub:1}))
+  ];
+  const bar=v=>{const w=Math.round(v*100);return `<svg viewBox="0 0 400 22" preserveAspectRatio="none" style="height:22px"><rect x="0" y="3" width="${w*4}" height="16" fill="#c4766c"/><line x1="${w*4}" x2="${w*4}" y1="0" y2="22" stroke="#9a3a2c" stroke-width="2"/>${Array.from({length:Math.max(0,Math.floor((400-w*4-6)/7))},(_,i)=>`<line x1="${w*4+6+i*7}" x2="${w*4+6+i*7}" y1="3" y2="19" stroke="#e6c6c0"/>`).join("")}</svg>`;};
+  const best=["index","macro","micro"].filter(k=>rankOf(k,m)===1);
+  const bl=[];
+  bl.push(`<li><b>${r1===1?"#1":"#"+r1} on the Business Bench Index</b> (${pct(m.index)}), at ${usd(m.cost)} for all ${m.nTasks} tasks.</li>`);
+  bl.push(`<li><b>${rankOf("macro",m)===1?"#1":"#"+rankOf("macro",m)} on the <a href="macro/">Macroeconomics Bench</a></b> (${pct(m.macro)}): ${m.macroMainN} of ${m.nMacro} main tasks passed and ${m.macroVarN} of ${m.nRep} hidden-variant points.</li>`);
+  bl.push(`<li><b>${rankOf("micro",m)===1?"#1":"#"+rankOf("micro",m)} on the <a href="micro/">Microeconomics Bench</a></b> (${pct(m.micro)}, under review), strongest on ${FAM.slice().sort((a,b)=>m.fam[b]-m.fam[a])[0]} · ${FAMN[FAM.slice().sort((a,b)=>m.fam[b]-m.fam[a])[0]]} (${pct1(Math.max(...FAM.map(f=>m.fam[f])))}).</li>`);
+  bl.push(`<li>Median ${Math.round(m.lat)} s and ${kfmt(m.out)} output tokens across the runs, via ${m.setting}.</li>`);
+  document.getElementById("rep").innerHTML=`<div class="rep-date">Dec 15, 2026</div><h3>${head}</h3>
+  <div class="rcard"><div class="hd"><span><i style="background:#c4766c"></i>Business Bench benchmarks</span><span class="b">Business Bench</span></div>
+  <table class="rtab"><thead><tr><th class="l">Benchmarks</th><th class="l"></th><th>Accuracy</th><th>Rankings</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="${r.sub?"sub":""}"><td class="l">${r.icon?`<span style="display:inline-block;width:24px;color:var(--ink2)">${r.icon}</span>`:""}${r.n}${r.tag?`<span class="tag">${r.tag}</span>`:""}${r.note?` <span class="note">(${r.note})</span>`:""}</td><td class="l barcell">${bar(r.v)}</td><td class="num">${pct1(r.v)} ${r.se!=null?`<span>±${(r.se*100).toFixed(2)}</span>`:""}</td><td class="num">${r.r}/${N}</td></tr>`).join("")}
+  </tbody></table>
+  <div class="ft"><span>ⓘ Showing summary of ${m.label}’s results on Business Bench. ± is one standard error.</span><a href="macro/">View model results ↗</a></div></div>
+  <ul class="bullets">${bl.join("")}</ul>`;
+}
+document.getElementById("repTabs").innerHTML=REPORTS.map((r,i)=>`<button class="rep-tab" data-i="${i}" aria-selected="${i===0}">${r.m.label}</button>`).join("");
+document.querySelectorAll(".rep-tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".rep-tab").forEach(x=>x.setAttribute("aria-selected","false"));b.setAttribute("aria-selected","true");drawReport(REPORTS[+b.dataset.i].m);});
+drawReport(REPORTS[0].m);
 </script>
 </body>
 </html>
