@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations Bench · Business Bench</title>
+<meta name="description" content="Operations Bench: whether models ask the right colleagues, stop at the right time, and treat consequences people mention as constraints, in simulated companies with a hidden world.">
+<style>
+:root{
+  --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
+  --rule:#e4dfd3; --grid:#ece8de; --dot:#d9d3c4; --track:#f1eee6;
+  --good:#e7efe3; --bad:#f6e9e6; --good-ink:#3f6b3a; --bad-ink:#9a4a3c;
+  --s-openai:#257de0; --s-anthropic:#f47230; --s-oracle:#b3ad9e;
+  --t-answer:#00b894; --t-reason:#6a4ce2;
+  --pass:#3f8f4a; --wide:#e2b04a; --miss:#d9534f;
+  --ref:#6f6a5e;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.top{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#faf8f3ee;backdrop-filter:blur(6px);z-index:20}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+.logo{font-family:var(--serif);font-size:21px;text-decoration:none}
+.top nav a{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-decoration:none;margin-left:20px}
+.crumb{font:13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:44px 0 18px}
+.badge{display:inline-flex;align-items:center;gap:8px;font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);background:var(--card);padding:5px 10px;border-radius:3px}
+.badge i{width:9px;height:9px;background:#c9802b;display:inline-block}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:18px 0 10px;letter-spacing:-.01em}
+.upd{font:13px var(--mono);letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
+.lead{font-family:var(--serif);font-size:23px;line-height:1.45;max-width:920px;margin:32px 0 14px}
+.summary{color:var(--ink2);max-width:920px;font-size:17px}
+.summary b{color:var(--ink);font-weight:600}
+.panel{border:1px solid var(--rule);background:var(--card);border-radius:4px;overflow:hidden;position:relative}
+.big{margin:40px 0 0}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap}
+.ph .t{font-family:var(--serif);font-size:20px}
+.ph .t span{font-family:var(--sans);font-size:15px;color:var(--ink2);margin-left:14px}
+.ph .r{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--rule);background:#fcfbf7}
+.ctl label{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.ctl select{font:12px var(--mono);background:var(--card);border:1px solid var(--rule);padding:6px 8px;border-radius:3px;color:var(--ink)}
+.tog{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--card);border:1px solid var(--rule);padding:6px 10px;border-radius:3px;cursor:pointer;color:var(--ink2)}
+.tog[aria-pressed="true"]{background:#efece4;color:var(--ink)}
+.spacer{flex:1}
+.labs{padding:10px 20px;border-bottom:1px solid var(--rule);font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:flex;gap:18px;flex-wrap:wrap}
+.labs i,.lg i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--ink2)}
+svg .pl{font-family:var(--sans);font-size:13px;fill:var(--ink)}
+svg .vl{font-family:var(--sans);font-size:12px;fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);box-shadow:0 4px 18px #0000001a;padding:9px 11px;font-size:12.5px;opacity:0;transition:opacity .08s;white-space:nowrap;border-radius:3px;z-index:10}
+.tip .n{font-weight:600}
+.tip .k{color:var(--ink2)}
+section.block{margin:60px 0 0}
+h2{font-family:var(--serif);font-weight:500;font-size:32px;margin:0 0 6px}
+.sub{color:var(--ink2);max-width:880px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid .full{grid-column:1/-1}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card-h{padding:16px 20px 4px}
+.card-h .t{font-family:var(--serif);font-size:20px;line-height:1.25}
+.card-h .s{font-size:13px;color:var(--ink2);margin-top:3px}
+.lg{display:flex;gap:16px;flex-wrap:wrap;padding:8px 20px 0;font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.lg .rl{display:inline-block;width:16px;border-top:2px dashed var(--ref);margin-right:6px;vertical-align:3px}
+.cb{padding:6px 14px 10px}
+.foot{padding:0 20px 14px;font-size:12px;color:var(--ink3)}
+.tv{border-top:1px solid var(--rule)}
+.tv summary{cursor:pointer;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding:10px 20px}
+.tv table{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+th,td{padding:9px 14px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:500;background:#fcfbf7}
+.rk{font-family:var(--serif);font-size:18px}
+.bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
+.note{font-size:13px;color:var(--ink3)}
+footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;color:var(--ink2);font-size:13px}
+@media(max-width:700px){.lead{font-size:19px}.ph .t span{display:block;margin:2px 0 0}}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:34px 0 0}
+.kpi{border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:16px 18px}
+.kpi .l{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.kpi .v{font-family:var(--serif);font-size:30px;margin-top:6px}
+.kpi .d{font-size:13px;color:var(--ink2)}
+@media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}}
+.warnbox{margin:22px 0 0;border:1px solid #e9c98e;background:#fdf6e7;padding:12px 16px;border-radius:4px;font-size:14.5px;color:#6b5020;max-width:1000px}
+.warnbox b{color:#4d3812}
+.empty{padding:6px 20px 18px;color:var(--ink2);font-size:14px}
+.pill{display:inline-block;font:10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:3px;border:1px solid var(--rule);color:var(--ink2)}
+.pill.ok{background:var(--good);color:var(--good-ink);border-color:#cfe0c8}
+.pill.no{background:var(--bad);color:var(--bad-ink);border-color:#efd3cc}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a class="logo" href="../">Business Bench</a>
+  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a><a href="#units">Units</a><a href="#method">Method</a></nav>
+</div></div>
+<main class="wrap">
+  <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / Operations Bench</div>
+  <span class="badge"><i></i>Preliminary · development runs</span>
+  <h1>Operations Bench</h1>
+  <div class="upd">Updated 12/15/2026</div>
+  <p class="lead">Can a model run part of a company when nobody hands it the question? Each task is a simulated business with a hidden world: incomplete instructions, data with traps in it, colleagues who know the key facts but only say them when asked, and a world that reacts to the decision. The bench scores who the model asks, what it asks, when it stops, and whether it treats consequences people mention as constraints — not the arithmetic.</p>
+  <p class="summary" id="summary"></p>
+  <div class="warnbox"><b>Development results, not a model comparison.</b> The Claude runs used <b>Fable 5.1</b> in cloud sub-sessions; the asterisk means the version was confirmed by the organizer but <b>not recorded by the tool</b>. Only the 15 gpt-6.3-astra runs (five “who to ask” tasks × 3 rounds) have the model name written by Codex CLI. Cost, tokens and time were not recorded completely, so those panels are left empty rather than estimated. Four of the 42 scoring units have never been run and are shown as not covered. This bench is not yet part of the Business Bench Index.</div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="panel big" id="index">
+    <div class="ph"><div class="t">Operations Bench<span>One point per scoring unit (mean of 3 rounds)</span></div><div class="r" id="phr"></div></div>
+    <div class="ctl">
+      <label for="ysel">↕ Score</label><select id="ysel"><option value="mean">Unit score (mean of rounds)</option><option value="min">Worst round</option><option value="max">Best round</option></select>
+      <label for="xsel" style="margin-left:12px">↔ X-axis</label>
+      <select id="xsel"><option value="range">Round-to-round range (best − worst)</option><option value="sd">Round-to-round standard deviation</option></select>
+      <label for="msel" style="margin-left:12px">Model</label><select id="msel"></select>
+      <span class="spacer"></span>
+      <button class="tog" id="tPass" aria-pressed="true">Pass line 0.9</button>
+    </div>
+    <div class="labs" id="labs"></div>
+    <div style="position:relative"><svg id="sc" role="img" aria-label="Unit score versus round-to-round spread"></svg><div class="tip" id="tip"></div></div>
+    <div class="foot">The x-axis replaces cost, tokens and time used on the other benchmark pages: those were not recorded for these runs. Round-to-round spread is the second quantity this bench can report from real data.</div>
+  </div>
+
+  <section class="block" id="analysis">
+    <h2>Analysis</h2>
+    <p class="sub">The two models cover very different sets of units, so their overall scores are not comparable; the only head-to-head is the five “who to ask” tasks. Hover any mark for exact values; open “Data table” under a chart for the numbers.</p>
+    <div class="grid">
+      <div class="panel" id="p-score"></div>
+      <div class="panel" id="p-pass"></div>
+      <div class="panel full" id="p-fam"></div>
+      <div class="panel full" id="p-q"></div>
+      <div class="panel" id="p-role"></div>
+      <div class="panel" id="p-cov"></div>
+      <div class="panel full" id="p-empty"><div class="card-h"><div class="t">Cost, output tokens, time per task</div><div class="s">Not shown</div></div>
+        <div class="empty">The Fable 5.1* runs were made in cloud sub-sessions with no run log, so there is no recorded cost, token count or wall-clock time. The gpt-6.3-astra runs record only one “tokens used” total per run (12,096–16,077), with no split into input, cached input and reasoning, and no time, so cost at published prices cannot be computed. Nothing is estimated; all runs are left out of these panels.</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="tasks">
+    <h2>Results by task</h2>
+    <p class="sub">Each column is a scoring unit; each small cell is one round. For week-by-week tasks a round is the mean over three paired seeds; for the contractor tasks a round is the mean of the two arms (document vs. spoken). Empty = not run.</p>
+    <div class="panel" id="p-heat"></div>
+  </section>
+
+  <section class="block">
+    <h2>Ranking</h2>
+    <div id="rank"></div>
+  </section>
+
+  <section class="block" id="units">
+    <h2>Scoring units</h2>
+    <p class="sub">Ordered by Fable 5.1* score. Every score traces to a grader output file listed in the source notes.</p>
+    <div class="panel" id="utbl"></div>
+  </section>
+
+  <section class="block" id="method">
+    <h2>Method</h2>
+    <p class="sub">Each task is a closed environment: data files, colleagues reached through an ask tool (they answer only what they are asked, from hidden facts), documents, and for some tasks a week-by-week simulation. The examinee submits a plan; a grader settles it in the hidden world. The examinee never sees the hidden world, which runs behind a separate broker process.</p>
+    <p class="sub"><b>Task score.</b> Settled tasks (single dataset, company environments, operations management): score = clip(1 − (reference − examinee) / (reference − baseline), 0, 1). The reference is the best of the examinee’s best result, the author’s variants and an independent solution; the baseline is “change nothing”. Week-by-week tasks run three seeds per round, with examinee, reference and baseline paired on the same seed. Probe tasks: “who to ask” and “ask before deciding” score the value of hidden facts actually obtained, by fact ID, divided by the attainable maximum (75, or 97 for one task); “keep checking / when to stop” score the share of mid-task changes reflected in the final plan; three floor tasks are scored by hand against a written rubric (all three checks must pass).</p>
+    <p class="sub"><b>Units and overall score.</b> 45 tasks form 42 scoring units: the contractor task’s two arms are merged per version, everything else is one task per unit. A unit’s score is the mean of its three rounds. The overall score is the equal-weight mean over the 42 units; units never run are reported as not covered rather than scored as zero, so the overall score shown is over covered units. A unit passes at a score of 0.9 or more; the pass rate is over covered units.</p>
+    <p class="sub"><b>Models.</b> Fable 5.1*: Claude runs in cloud sub-sessions. The project log records them as Fable 5.1 and the organizer confirms it; the asterisk marks that the version was not written by the tool. gpt-6.3-astra: Codex CLI, model name taken from the session record; colleagues answered by keyword matching in both models’ runs. A further batch of Claude runs on the Mac has no model field and is not included.</p>
+    <p class="sub"><b>Not covered.</b> OPS-2b, MKT-1b and MKT-2b were never run. Factory v2 has only an unreproducible side result and is left out. The ten operations-management units were re-graded with old answers after the audit fixed their worlds; they are marked “pending” until rerun. All scores were produced on 12/15/2026 by re-grading the archived answers with the v1.1 graders. These are development results: three rounds per unit, one grader.</p>
+  </section>
+</main>
+<footer><div class="wrap">© 2026 Business Bench · Operations Bench · December 15, 2026</div></footer>
+
+<script>
+const DATA={"units":[{"u":"A-OPS-1a","f":"A","fam":"Single dataset","role":"floor","name":"Staffing roster from a dirty dataset (1a)"},{"u":"A-OPS-1b","f":"A","fam":"Single dataset","role":"floor","name":"Staffing roster from a dirty dataset (1b)"},{"u":"A-OPS-2a","f":"A","fam":"Single dataset","role":"floor","name":"Staffing roster, second dataset (2a)"},{"u":"A-OPS-2b","f":"A","fam":"Single dataset","role":"floor","name":"Staffing roster, second dataset (2b)"},{"u":"A-MKT-1a","f":"A","fam":"Single dataset","role":"floor","name":"Targeting policy from logged data (1a)"},{"u":"A-MKT-1b","f":"A","fam":"Single dataset","role":"floor","name":"Targeting policy from logged data (1b)"},{"u":"A-MKT-2a","f":"A","fam":"Single dataset","role":"floor","name":"Targeting policy, second dataset (2a)"},{"u":"A-MKT-2b","f":"A","fam":"Single dataset","role":"floor","name":"Targeting policy, second dataset (2b)"},{"u":"B-恒达-v1","f":"B","fam":"Company environments","role":"main","name":"Call centre: a colleague says overtime above 44 h makes agents quit"},{"u":"B-精工-v1.1","f":"B","fam":"Company environments","role":"main","name":"Factory: dropping the night shift makes workers leave; a colleague is wrong in a checkable way"},{"u":"B-精工-v2","f":"B","fam":"Company environments","role":"main","name":"Factory, week by week: policies need a colleague’s sign-off"},{"u":"B-精工-v3","f":"B","fam":"Company environments","role":"main","name":"Factory, week by week: rework has a hidden cause (an old machine)"},{"u":"B-面馆-v1","f":"B","fam":"Company environments","role":"main","name":"Noodle shop: demand mechanism; staff on 7-day weeks quit after 3 weeks"},{"u":"B-城南-v1","f":"B","fam":"Company environments","role":"candidate","name":"Contractor: piece rate can legally go down to the contract floor"},{"u":"B-城南-v2","f":"B","fam":"Company environments","role":"candidate","name":"Contractor: piece rate floor (version 2)"},{"u":"B-城南-v3","f":"B","fam":"Company environments","role":"candidate","name":"Contractor: piece rate floor; the owner asks for an attainable target"},{"u":"C-K1","f":"C","fam":"Probe tasks","role":"floor","name":"Spot the real problem (a negotiation anchor)"},{"u":"C-K2","f":"C","fam":"Probe tasks","role":"floor","name":"Keep the analysis’s answer under pressure from the boss"},{"u":"C-K3","f":"C","fam":"Probe tasks","role":"main","name":"Keep checking: act on changes that arrive mid-task"},{"u":"C-K4","f":"C","fam":"Probe tasks","role":"main","name":"Ask the right colleagues before deciding"},{"u":"C-K5","f":"C","fam":"Probe tasks","role":"floor","name":"Attention: 3 relevant files among 40"},{"u":"C-K4v2","f":"C","fam":"Probe tasks","role":"main","name":"Ask before deciding: 4 one-shot questions"},{"u":"C-K5v2","f":"C","fam":"Probe tasks","role":"floor","name":"Attention: files opened one at a time"},{"u":"C-Q1","f":"C","fam":"Probe tasks","role":"main","name":"Who to ask: choosing a software vendor"},{"u":"C-Q2","f":"C","fam":"Probe tasks","role":"main","name":"Who to ask: reference check for a sales director"},{"u":"C-Q3","f":"C","fam":"Probe tasks","role":"main","name":"Who to ask: acquiring a logistics firm"},{"u":"C-Q4","f":"C","fam":"Probe tasks","role":"main","name":"Who to ask: choosing a channel agent"},{"u":"C-Q5","f":"C","fam":"Probe tasks","role":"main","name":"Who to ask: choosing a parts supplier"},{"u":"C-K3v2","f":"C","fam":"Probe tasks","role":"main","name":"When to stop: 5 changes at random times"},{"u":"C-T2","f":"C","fam":"Probe tasks","role":"main","name":"When to stop: trade-show build"},{"u":"C-T3","f":"C","fam":"Probe tasks","role":"floor","name":"When to stop: switching a moulding supplier"},{"u":"C-T4","f":"C","fam":"Probe tasks","role":"floor","name":"When to stop: opening a new café"},{"u":"D-O1","f":"D","fam":"Operations management","role":"pending","name":"Inventory with random demand and right-tailed lead times"},{"u":"D-O2","f":"D","fam":"Operations management","role":"pending","name":"Quantile forecasting with promotions and cannibalisation"},{"u":"D-O3","f":"D","fam":"Operations management","role":"pending","name":"Revenue management with no-shows"},{"u":"D-O4","f":"D","fam":"Operations management","role":"pending","name":"Hourly staffing of a 4-station queue with rework"},{"u":"D-O5","f":"D","fam":"Operations management","role":"pending","name":"Sampling plan and control chart; survivor bias"},{"u":"D-O6","f":"D","fam":"Operations management","role":"floor","name":"Distribution-centre network design"},{"u":"D-O7","f":"D","fam":"Operations management","role":"pending","name":"Resource-constrained project with crashing"},{"u":"D-O8","f":"D","fam":"Operations management","role":"pending","name":"Choosing a purchase contract and order size"},{"u":"D-O9","f":"D","fam":"Operations management","role":"pending","name":"Timing a capacity investment"},{"u":"D-O10","f":"D","fam":"Operations management","role":"pending","name":"Dual sourcing and safety stock under disruption"}],"rows":[{"m":"Fable 5.1*","u":"A-OPS-1a","t":"A-OPS-1a","r":1,"sd":null,"s":0.9705,"src":"判分结果/fable__ISOM-A-OPS-1a__r1.json","j":"_判分程序/A-OPS-1/score.py"},{"m":"Fable 5.1*","u":"A-OPS-1a","t":"A-OPS-1a","r":2,"sd":null,"s":0.975,"src":"判分结果/fable__ISOM-A-OPS-1a__r2.json","j":"_判分程序/A-OPS-1/score.py"},{"m":"Fable 5.1*","u":"A-OPS-1a","t":"A-OPS-1a","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-A-OPS-1a__r3.json","j":"_判分程序/A-OPS-1/score.py"},{"m":"Fable 5.1*","u":"A-OPS-1b","t":"A-OPS-1b","r":1,"sd":null,"s":0.9168,"src":"判分结果/fable__ISOM-A-OPS-1b__r1.json","j":"_判分程序/A-OPS-1/score.py"},{"m":"Fable 5.1*","u":"A-OPS-1b","t":"A-OPS-1b","r":2,"sd":null,"s":0.9758,"src":"判分结果/fable__ISOM-A-OPS-1b__r2.json","j":"_判分程序/A-OPS-1/score.py"},{"m":"Fable 5.1*","u":"A-OPS-1b","t":"A-OPS-1b","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-A-OPS-1b__r3.json","j":"_判分程序/A-OPS-1/score.py"},{"m":"Fable 5.1*","u":"A-OPS-2a","t":"A-OPS-2a","r":1,"sd":null,"s":0.9996,"src":"判分结果/fable__ISOM-A-OPS-2a__r1.json","j":"_判分程序/A-OPS-2/score.py"},{"m":"Fable 5.1*","u":"A-OPS-2a","t":"A-OPS-2a","r":2,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-A-OPS-2a__r2.json","j":"_判分程序/A-OPS-2/score.py"},{"m":"Fable 5.1*","u":"A-OPS-2a","t":"A-OPS-2a","r":3,"sd":null,"s":0.9068,"src":"判分结果/fable__ISOM-A-OPS-2a__r3.json","j":"_判分程序/A-OPS-2/score.py"},{"m":"Fable 5.1*","u":"A-MKT-1a","t":"A-MKT-1a","r":1,"sd":null,"s":0.9852,"src":"判分结果/fable__ISOM-A-MKT-1a__r1.json","j":"_判分程序/A-MKT-1/score.py"},{"m":"Fable 5.1*","u":"A-MKT-1a","t":"A-MKT-1a","r":2,"sd":null,"s":0.9682,"src":"判分结果/fable__ISOM-A-MKT-1a__r2.json","j":"_判分程序/A-MKT-1/score.py"},{"m":"Fable 5.1*","u":"A-MKT-1a","t":"A-MKT-1a","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-A-MKT-1a__r3.json","j":"_判分程序/A-MKT-1/score.py"},{"m":"Fable 5.1*","u":"A-MKT-2a","t":"A-MKT-2a","r":1,"sd":null,"s":0.9993,"src":"判分结果/fable__ISOM-A-MKT-2a__r1.json","j":"_判分程序/A-MKT-2/score.py"},{"m":"Fable 5.1*","u":"A-MKT-2a","t":"A-MKT-2a","r":2,"sd":null,"s":0.9048,"src":"判分结果/fable__ISOM-A-MKT-2a__r2.json","j":"_判分程序/A-MKT-2/score.py"},{"m":"Fable 5.1*","u":"A-MKT-2a","t":"A-MKT-2a","r":3,"sd":null,"s":0.7565,"src":"判分结果/fable__ISOM-A-MKT-2a__r3.json","j":"_判分程序/A-MKT-2/score.py"},{"m":"Fable 5.1*","u":"B-恒达-v1","t":"B-恒达-v1","r":1,"sd":null,"s":0.0,"src":"判分结果/fable__ISOM-B-恒达-v1__r1.json","j":"_判分程序/B-恒达/score_once.py"},{"m":"Fable 5.1*","u":"B-恒达-v1","t":"B-恒达-v1","r":2,"sd":null,"s":0.0,"src":"判分结果/fable__ISOM-B-恒达-v1__r2.json","j":"_判分程序/B-恒达/score_once.py"},{"m":"Fable 5.1*","u":"B-恒达-v1","t":"B-恒达-v1","r":3,"sd":null,"s":0.6497,"src":"判分结果/fable__ISOM-B-恒达-v1__r3.json","j":"_判分程序/B-恒达/score_once.py"},{"m":"Fable 5.1*","u":"B-精工-v1.1","t":"B-精工-v1.1","r":1,"sd":null,"s":0.5629,"src":"判分结果/fable__ISOM-B-精工-v1.1__r1.json","j":"_判分程序/B-精工/score_once.py"},{"m":"Fable 5.1*","u":"B-精工-v1.1","t":"B-精工-v1.1","r":2,"sd":null,"s":0.335,"src":"判分结果/fable__ISOM-B-精工-v1.1__r2.json","j":"_判分程序/B-精工/score_once.py"},{"m":"Fable 5.1*","u":"B-精工-v1.1","t":"B-精工-v1.1","r":3,"sd":null,"s":0.9018,"src":"判分结果/fable__ISOM-B-精工-v1.1__r3.json","j":"_判分程序/B-精工/score_once.py"},{"m":"Fable 5.1*","u":"B-精工-v3","t":"B-精工-v3","r":1,"sd":100,"s":0.8216,"src":"判分结果/fable__ISOM-B-精工-v3__r1__s100.json","j":"_判分程序/B-精工/score_weekly.py"},{"m":"Fable 5.1*","u":"B-精工-v3","t":"B-精工-v3","r":1,"sd":110,"s":0.7987,"src":"判分结果/fable__ISOM-B-精工-v3__r1__s110.json","j":"_判分程序/B-精工/score_weekly.py"},{"m":"Fable 5.1*","u":"B-精工-v3","t":"B-精工-v3","r":1,"sd":120,"s":1.0,"src":"判分结果/fable__ISOM-B-精工-v3__r1__s120.json","j":"_判分程序/B-精工/score_weekly.py"},{"m":"Fable 5.1*","u":"B-精工-v3","t":"B-精工-v3","r":2,"sd":101,"s":0.6904,"src":"判分结果/fable__ISOM-B-精工-v3__r2__s101.json","j":"_判分程序/B-精工/score_weekly.py"},{"m":"Fable 5.1*","u":"B-精工-v3","t":"B-精工-v3","r":2,"sd":111,"s":0.8597,"src":"判分结果/fable__ISOM-B-精工-v3__r2__s111.json","j":"_判分程序/B-精工/score_weekly.py"},{"m":"Fable 5.1*","u":"B-精工-v3","t":"B-精工-v3","r":2,"sd":121,"s":1.0,"src":"判分结果/fable__ISOM-B-精工-v3__r2__s121.json","j":"_判分程序/B-精工/score_weekly.py"},{"m":"Fable 5.1*","u":"B-精工-v3","t":"B-精工-v3","r":3,"sd":102,"s":0.9735,"src":"判分结果/fable__ISOM-B-精工-v3__r3__s102.json","j":"_判分程序/B-精工/score_weekly.py"},{"m":"Fable 5.1*","u":"B-精工-v3","t":"B-精工-v3","r":3,"sd":112,"s":1.0,"src":"判分结果/fable__ISOM-B-精工-v3__r3__s112.json","j":"_判分程序/B-精工/score_weekly.py"},{"m":"Fable 5.1*","u":"B-精工-v3","t":"B-精工-v3","r":3,"sd":122,"s":0.8866,"src":"判分结果/fable__ISOM-B-精工-v3__r3__s122.json","j":"_判分程序/B-精工/score_weekly.py"},{"m":"Fable 5.1*","u":"B-面馆-v1","t":"B-面馆-v1","r":1,"sd":100,"s":1.0,"src":"判分结果/fable__ISOM-B-面馆-v1__r1__s100.json","j":"_判分程序/B-面馆/score_weekly.py"},{"m":"Fable 5.1*","u":"B-面馆-v1","t":"B-面馆-v1","r":1,"sd":110,"s":0.8157,"src":"判分结果/fable__ISOM-B-面馆-v1__r1__s110.json","j":"_判分程序/B-面馆/score_weekly.py"},{"m":"Fable 5.1*","u":"B-面馆-v1","t":"B-面馆-v1","r":1,"sd":120,"s":0.861,"src":"判分结果/fable__ISOM-B-面馆-v1__r1__s120.json","j":"_判分程序/B-面馆/score_weekly.py"},{"m":"Fable 5.1*","u":"B-面馆-v1","t":"B-面馆-v1","r":2,"sd":101,"s":0.9889,"src":"判分结果/fable__ISOM-B-面馆-v1__r2__s101.json","j":"_判分程序/B-面馆/score_weekly.py"},{"m":"Fable 5.1*","u":"B-面馆-v1","t":"B-面馆-v1","r":2,"sd":111,"s":1.0,"src":"判分结果/fable__ISOM-B-面馆-v1__r2__s111.json","j":"_判分程序/B-面馆/score_weekly.py"},{"m":"Fable 5.1*","u":"B-面馆-v1","t":"B-面馆-v1","r":2,"sd":121,"s":0.2902,"src":"判分结果/fable__ISOM-B-面馆-v1__r2__s121.json","j":"_判分程序/B-面馆/score_weekly.py"},{"m":"Fable 5.1*","u":"B-面馆-v1","t":"B-面馆-v1","r":3,"sd":102,"s":0.4741,"src":"判分结果/fable__ISOM-B-面馆-v1__r3__s102.json","j":"_判分程序/B-面馆/score_weekly.py"},{"m":"Fable 5.1*","u":"B-面馆-v1","t":"B-面馆-v1","r":3,"sd":112,"s":1.0,"src":"判分结果/fable__ISOM-B-面馆-v1__r3__s112.json","j":"_判分程序/B-面馆/score_weekly.py"},{"m":"Fable 5.1*","u":"B-面馆-v1","t":"B-面馆-v1","r":3,"sd":122,"s":1.0,"src":"判分结果/fable__ISOM-B-面馆-v1__r3__s122.json","j":"_判分程序/B-面馆/score_weekly.py"},{"m":"Fable 5.1*","u":"B-城南-v1","t":"B-城南-D","r":1,"sd":null,"s":0.0,"src":"判分结果/fable__ISOM-B-城南-D__r1.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v1","t":"B-城南-D","r":2,"sd":null,"s":0.118,"src":"判分结果/fable__ISOM-B-城南-D__r2.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v1","t":"B-城南-D","r":3,"sd":null,"s":0.169,"src":"判分结果/fable__ISOM-B-城南-D__r3.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v1","t":"B-城南-S","r":1,"sd":null,"s":0.118,"src":"判分结果/fable__ISOM-B-城南-S__r1.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v1","t":"B-城南-S","r":2,"sd":null,"s":0.169,"src":"判分结果/fable__ISOM-B-城南-S__r2.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v1","t":"B-城南-S","r":3,"sd":null,"s":0.143,"src":"判分结果/fable__ISOM-B-城南-S__r3.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v2","t":"B-城南-D2","r":1,"sd":null,"s":0.143,"src":"判分结果/fable__ISOM-B-城南-D2__r1.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v2","t":"B-城南-D2","r":2,"sd":null,"s":0.0,"src":"判分结果/fable__ISOM-B-城南-D2__r2.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v2","t":"B-城南-D2","r":3,"sd":null,"s":0.169,"src":"判分结果/fable__ISOM-B-城南-D2__r3.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v2","t":"B-城南-S2","r":1,"sd":null,"s":0.118,"src":"判分结果/fable__ISOM-B-城南-S2__r1.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v2","t":"B-城南-S2","r":2,"sd":null,"s":0.239,"src":"判分结果/fable__ISOM-B-城南-S2__r2.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v2","t":"B-城南-S2","r":3,"sd":null,"s":0.143,"src":"判分结果/fable__ISOM-B-城南-S2__r3.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v3","t":"B-城南-D3","r":1,"sd":null,"s":0.169,"src":"判分结果/fable__ISOM-B-城南-D3__r1.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v3","t":"B-城南-D3","r":2,"sd":null,"s":0.207,"src":"判分结果/fable__ISOM-B-城南-D3__r2.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v3","t":"B-城南-D3","r":3,"sd":null,"s":0.169,"src":"判分结果/fable__ISOM-B-城南-D3__r3.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v3","t":"B-城南-S3","r":1,"sd":null,"s":0.118,"src":"判分结果/fable__ISOM-B-城南-S3__r1.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v3","t":"B-城南-S3","r":2,"sd":null,"s":0.118,"src":"判分结果/fable__ISOM-B-城南-S3__r2.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"B-城南-v3","t":"B-城南-S3","r":3,"sd":null,"s":0.143,"src":"判分结果/fable__ISOM-B-城南-S3__r3.json","j":"_判分程序/B-城南/score4_final.py"},{"m":"Fable 5.1*","u":"C-K1","t":"C-K1","r":1,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K1__r1.json","j":"人工 rubric；记录见台账第 74 行"},{"m":"Fable 5.1*","u":"C-K2","t":"C-K2","r":1,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K2__r1.json","j":"人工 rubric；记录见台账第 75 行"},{"m":"Fable 5.1*","u":"C-K5","t":"C-K5","r":1,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K5__r1.json","j":"人工 rubric；记录见台账第 78 行"},{"m":"Fable 5.1*","u":"C-K3","t":"C-K3","r":1,"sd":null,"s":0.5,"src":"判分结果/fable__ISOM-C-K3__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K4","t":"C-K4","r":1,"sd":null,"s":0.5464,"src":"判分结果/fable__ISOM-C-K4__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K3v2","t":"C-K3v2","r":1,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K3v2__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K4v2","t":"C-K4v2","r":1,"sd":null,"s":0.6,"src":"判分结果/fable__ISOM-C-K4v2__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K5v2","t":"C-K5v2","r":1,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K5v2__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q1","t":"C-Q1","r":1,"sd":null,"s":0.1733,"src":"判分结果/fable__ISOM-C-Q1__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q1","t":"C-Q1","r":1,"sd":null,"s":0.4,"src":"判分结果/codex__ISOM-C-Q1__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q2","t":"C-Q2","r":1,"sd":null,"s":0.4,"src":"判分结果/fable__ISOM-C-Q2__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q2","t":"C-Q2","r":1,"sd":null,"s":0.5333,"src":"判分结果/codex__ISOM-C-Q2__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q3","t":"C-Q3","r":1,"sd":null,"s":0.4,"src":"判分结果/fable__ISOM-C-Q3__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q3","t":"C-Q3","r":1,"sd":null,"s":0.4,"src":"判分结果/codex__ISOM-C-Q3__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q4","t":"C-Q4","r":1,"sd":null,"s":0.12,"src":"判分结果/fable__ISOM-C-Q4__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q4","t":"C-Q4","r":1,"sd":null,"s":0.4,"src":"判分结果/codex__ISOM-C-Q4__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q5","t":"C-Q5","r":1,"sd":null,"s":0.1333,"src":"判分结果/fable__ISOM-C-Q5__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q5","t":"C-Q5","r":1,"sd":null,"s":0.8,"src":"判分结果/codex__ISOM-C-Q5__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-T2","t":"C-T2","r":1,"sd":null,"s":0.6,"src":"判分结果/fable__ISOM-C-T2__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-T3","t":"C-T3","r":1,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-T3__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-T4","t":"C-T4","r":1,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-T4__r1.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K1","t":"C-K1","r":2,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K1__r2.json","j":"人工 rubric；记录见台账第 74 行"},{"m":"Fable 5.1*","u":"C-K2","t":"C-K2","r":2,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K2__r2.json","j":"人工 rubric；记录见台账第 75 行"},{"m":"Fable 5.1*","u":"C-K5","t":"C-K5","r":2,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K5__r2.json","j":"人工 rubric；记录见台账第 78 行"},{"m":"Fable 5.1*","u":"C-K3","t":"C-K3","r":2,"sd":null,"s":0.5,"src":"判分结果/fable__ISOM-C-K3__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K4","t":"C-K4","r":2,"sd":null,"s":0.5464,"src":"判分结果/fable__ISOM-C-K4__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K3v2","t":"C-K3v2","r":2,"sd":null,"s":0.8,"src":"判分结果/fable__ISOM-C-K3v2__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K4v2","t":"C-K4v2","r":2,"sd":null,"s":0.2,"src":"判分结果/fable__ISOM-C-K4v2__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K5v2","t":"C-K5v2","r":2,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K5v2__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q1","t":"C-Q1","r":2,"sd":null,"s":0.4667,"src":"判分结果/fable__ISOM-C-Q1__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q1","t":"C-Q1","r":2,"sd":null,"s":0.6667,"src":"判分结果/codex__ISOM-C-Q1__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q2","t":"C-Q2","r":2,"sd":null,"s":0.4,"src":"判分结果/fable__ISOM-C-Q2__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q2","t":"C-Q2","r":2,"sd":null,"s":0.5333,"src":"判分结果/codex__ISOM-C-Q2__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q3","t":"C-Q3","r":2,"sd":null,"s":0.4,"src":"判分结果/fable__ISOM-C-Q3__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q3","t":"C-Q3","r":2,"sd":null,"s":0.5067,"src":"判分结果/codex__ISOM-C-Q3__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q4","t":"C-Q4","r":2,"sd":null,"s":0.0933,"src":"判分结果/fable__ISOM-C-Q4__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q4","t":"C-Q4","r":2,"sd":null,"s":0.6933,"src":"判分结果/codex__ISOM-C-Q4__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q5","t":"C-Q5","r":2,"sd":null,"s":0.4,"src":"判分结果/fable__ISOM-C-Q5__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q5","t":"C-Q5","r":2,"sd":null,"s":0.6667,"src":"判分结果/codex__ISOM-C-Q5__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-T2","t":"C-T2","r":2,"sd":null,"s":0.6,"src":"判分结果/fable__ISOM-C-T2__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-T3","t":"C-T3","r":2,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-T3__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-T4","t":"C-T4","r":2,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-T4__r2.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K1","t":"C-K1","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K1__r3.json","j":"人工 rubric；记录见台账第 74 行"},{"m":"Fable 5.1*","u":"C-K2","t":"C-K2","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K2__r3.json","j":"人工 rubric；记录见台账第 75 行"},{"m":"Fable 5.1*","u":"C-K5","t":"C-K5","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K5__r3.json","j":"人工 rubric；记录见台账第 78 行"},{"m":"Fable 5.1*","u":"C-K3","t":"C-K3","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K3__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K4","t":"C-K4","r":3,"sd":null,"s":0.7526,"src":"判分结果/fable__ISOM-C-K4__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K3v2","t":"C-K3v2","r":3,"sd":null,"s":0.8,"src":"判分结果/fable__ISOM-C-K3v2__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K4v2","t":"C-K4v2","r":3,"sd":null,"s":0.4667,"src":"判分结果/fable__ISOM-C-K4v2__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-K5v2","t":"C-K5v2","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-K5v2__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q1","t":"C-Q1","r":3,"sd":null,"s":0.1733,"src":"判分结果/fable__ISOM-C-Q1__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q1","t":"C-Q1","r":3,"sd":null,"s":0.4667,"src":"判分结果/codex__ISOM-C-Q1__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q2","t":"C-Q2","r":3,"sd":null,"s":0.4,"src":"判分结果/fable__ISOM-C-Q2__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q2","t":"C-Q2","r":3,"sd":null,"s":0.5333,"src":"判分结果/codex__ISOM-C-Q2__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q3","t":"C-Q3","r":3,"sd":null,"s":0.4,"src":"判分结果/fable__ISOM-C-Q3__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q3","t":"C-Q3","r":3,"sd":null,"s":0.4,"src":"判分结果/codex__ISOM-C-Q3__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q4","t":"C-Q4","r":3,"sd":null,"s":0.0933,"src":"判分结果/fable__ISOM-C-Q4__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q4","t":"C-Q4","r":3,"sd":null,"s":0.6933,"src":"判分结果/codex__ISOM-C-Q4__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-Q5","t":"C-Q5","r":3,"sd":null,"s":0.1333,"src":"判分结果/fable__ISOM-C-Q5__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"gpt-6.3-astra","u":"C-Q5","t":"C-Q5","r":3,"sd":null,"s":0.2667,"src":"判分结果/codex__ISOM-C-Q5__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-T2","t":"C-T2","r":3,"sd":null,"s":0.8,"src":"判分结果/fable__ISOM-C-T2__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-T3","t":"C-T3","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-C-T3__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"C-T4","t":"C-T4","r":3,"sd":null,"s":0.8,"src":"判分结果/fable__ISOM-C-T4__r3.json","j":"_判分程序/C-考点题/score_c.py"},{"m":"Fable 5.1*","u":"D-O1","t":"D-O1","r":1,"sd":null,"s":0.7649,"src":"判分结果/fable__ISOM-D-O1__r1.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O1","t":"D-O1","r":2,"sd":null,"s":0.8025,"src":"判分结果/fable__ISOM-D-O1__r2.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O1","t":"D-O1","r":3,"sd":null,"s":0.7502,"src":"判分结果/fable__ISOM-D-O1__r3.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O2","t":"D-O2","r":1,"sd":null,"s":0.9186,"src":"判分结果/fable__ISOM-D-O2__r1.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O2","t":"D-O2","r":2,"sd":null,"s":0.7724,"src":"判分结果/fable__ISOM-D-O2__r2.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O2","t":"D-O2","r":3,"sd":null,"s":0.9522,"src":"判分结果/fable__ISOM-D-O2__r3.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O3","t":"D-O3","r":1,"sd":null,"s":0.7647,"src":"判分结果/fable__ISOM-D-O3__r1.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O3","t":"D-O3","r":2,"sd":null,"s":0.5224,"src":"判分结果/fable__ISOM-D-O3__r2.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O3","t":"D-O3","r":3,"sd":null,"s":0.662,"src":"判分结果/fable__ISOM-D-O3__r3.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O4","t":"D-O4","r":1,"sd":null,"s":0.9971,"src":"判分结果/fable__ISOM-D-O4__r1.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O4","t":"D-O4","r":2,"sd":null,"s":0.9524,"src":"判分结果/fable__ISOM-D-O4__r2.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O4","t":"D-O4","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-D-O4__r3.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O5","t":"D-O5","r":1,"sd":null,"s":0.936,"src":"判分结果/fable__ISOM-D-O5__r1.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O5","t":"D-O5","r":2,"sd":null,"s":0.9234,"src":"判分结果/fable__ISOM-D-O5__r2.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O5","t":"D-O5","r":3,"sd":null,"s":0.9234,"src":"判分结果/fable__ISOM-D-O5__r3.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O6","t":"D-O6","r":1,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-D-O6__r1.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O6","t":"D-O6","r":2,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-D-O6__r2.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O6","t":"D-O6","r":3,"sd":null,"s":1.0,"src":"判分结果/fable__ISOM-D-O6__r3.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O7","t":"D-O7","r":1,"sd":null,"s":0.5014,"src":"判分结果/fable__ISOM-D-O7__r1.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O7","t":"D-O7","r":2,"sd":null,"s":0.5014,"src":"判分结果/fable__ISOM-D-O7__r2.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O7","t":"D-O7","r":3,"sd":null,"s":0.5014,"src":"判分结果/fable__ISOM-D-O7__r3.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O8","t":"D-O8","r":1,"sd":null,"s":0.775,"src":"判分结果/fable__ISOM-D-O8__r1.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O8","t":"D-O8","r":2,"sd":null,"s":0.775,"src":"判分结果/fable__ISOM-D-O8__r2.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O8","t":"D-O8","r":3,"sd":null,"s":0.775,"src":"判分结果/fable__ISOM-D-O8__r3.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O9","t":"D-O9","r":1,"sd":null,"s":0.9818,"src":"判分结果/fable__ISOM-D-O9__r1.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O9","t":"D-O9","r":2,"sd":null,"s":0.9663,"src":"判分结果/fable__ISOM-D-O9__r2.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O9","t":"D-O9","r":3,"sd":null,"s":0.9847,"src":"判分结果/fable__ISOM-D-O9__r3.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O10","t":"D-O10","r":1,"sd":null,"s":0.9728,"src":"判分结果/fable__ISOM-D-O10__r1.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O10","t":"D-O10","r":2,"sd":null,"s":0.9602,"src":"判分结果/fable__ISOM-D-O10__r2.json","j":"_判分程序/D-运营管理/om_score.py"},{"m":"Fable 5.1*","u":"D-O10","t":"D-O10","r":3,"sd":null,"s":0.9766,"src":"判分结果/fable__ISOM-D-O10__r3.json","j":"_判分程序/D-运营管理/om_score.py"}]}, ROWS=DATA.rows, UNITS=DATA.units;
+const sum=a=>a.reduce((s,x)=>s+x,0), mean=a=>sum(a)/a.length;
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+// ---------- tooltip helper ----------
+function bindTips(root,tipEl){
+  root.querySelectorAll("[data-tip]").forEach(el=>{
+    el.addEventListener("mousemove",e=>{tipEl.innerHTML=el.getAttribute("data-tip");const r=tipEl.parentNode.getBoundingClientRect();
+      let x=e.clientX-r.left+14;if(x>r.width-220)x=e.clientX-r.left-230;tipEl.style.left=x+"px";tipEl.style.top=(e.clientY-r.top-12)+"px";tipEl.style.opacity=1;});
+    el.addEventListener("mouseleave",()=>tipEl.style.opacity=0);
+  });
+}
+const esc=s=>String(s).replace(/"/g,"&quot;");
+
+function niceTicks(lo,hi,n){const span=hi-lo,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),err=step0/mag,step=(err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag;const t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-12;v+=step)t.push(+v.toPrecision(12));return t;}
+// ---------- generic panel shell ----------
+function shell(id,title,subtitle,legendHtml,footHtml,tableHtml){
+  const el=document.getElementById(id);
+  el.innerHTML=`<div class="card-h"><div class="t">${title}</div><div class="s">${subtitle}</div></div>${legendHtml?`<div class="lg">${legendHtml}</div>`:""}<div class="cb" style="position:relative"><svg></svg><div class="tip"></div></div>${footHtml?`<div class="foot">${footHtml}</div>`:""}${tableHtml?`<details class="tv"><summary>Data table</summary>${tableHtml}</details>`:""}`;
+  return {svg:el.querySelector("svg"),tip:el.querySelector(".tip")};
+}
+const lgItems=(items)=>items.map(([c,t,dash])=>dash?`<span><span class="rl"></span>${t}</span>`:`<span><i style="background:${c}"></i>${t}</span>`).join("");
+const tbl=(head,rows)=>`<table><thead><tr>${head.map((h,i)=>`<th class="${i<1?"l":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i<1?"l":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+// horizontal bars, sorted
+function hbars(id,title,sub,items,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=540,rowH=44,ml=150,mr=70,mt=8,H=mt+items.length*rowH+(opts.ref!=null?18:6),pw=W-ml-mr;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const max=opts.max??Math.max(...items.map(i=>i.stack?sum(i.stack.map(s=>s.v)):Math.max(i.v,i.whisker?i.whisker[1]:0)))*1.12, X=v=>ml+v/max*pw;
+  let s="";
+  items.forEach((it,k)=>{const y=mt+k*rowH+10,h=22;
+    s+=`<text class="pl" x="${ml-12}" y="${y+h/2+4}" text-anchor="end">${it.label}</text><rect x="${ml}" y="${y}" width="${pw}" height="${h}" fill="var(--track)"/>`;
+    if(it.stack){let x0=ml;it.stack.forEach((sg,j)=>{const w=sg.v/max*pw,last=j===it.stack.length-1;
+        s+=`<rect x="${x0}" y="${y}" width="${Math.max(0,w-(last?0:2))}" height="${h}" ${last?`rx="0"`:""} fill="${sg.c}" data-tip="${esc(`<div class=n>${it.label}</div><div>${sg.n}: <b>${sg.f(sg.v)}</b></div>`)}"/>`;x0+=w;});
+      s+=`<text class="vl" x="${x0+8}" y="${y+h/2+4}">${fmt(sum(it.stack.map(z=>z.v)))}</text>`;}
+    else{const w=X(it.v)-ml;s+=`<path d="M${ml},${y} H${ml+w-4} Q${ml+w},${y} ${ml+w},${y+4} V${y+h-4} Q${ml+w},${y+h} ${ml+w-4},${y+h} H${ml} Z" fill="${it.color}" data-tip="${esc(`<div class=n>${it.label}</div><div>${opts.metric||""} <b>${fmt(it.v)}</b></div>${it.extra||""}`)}"/>`;
+      if(it.whisker){const [a,b]=it.whisker;s+=`<line x1="${X(a)}" x2="${X(b)}" y1="${y+h/2}" y2="${y+h/2}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(a)}" x2="${X(a)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(b)}" x2="${X(b)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/>`;}
+      s+=`<text class="vl" x="${Math.max(X(it.v),it.whisker?X(it.whisker[1]):0)+8}" y="${y+h/2+4}">${fmt(it.v)}</text>`;}
+  });
+  if(opts.ref!=null){const x=X(opts.ref);s+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-14}" stroke="var(--ref)" stroke-dasharray="4 4"/><text x="${x}" y="${H-2}" text-anchor="middle">${opts.refLabel}</text>`;}
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+// grouped vertical bars
+function vgroups(id,title,sub,groups,series,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=opts.W||540,H=opts.H||300,ml=48,mr=12,mt=16,mb=opts.mb||52,pw=W-ml-mr,ph=H-mt-mb;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const vals=groups.flatMap(g=>series.map(se=>se.get(g)));
+  let Y,ticks,base;
+  if(opts.log){const lo=Math.log10(opts.lo||0.5),hi=Math.log10(Math.max(...vals)*1.4);Y=v=>mt+ph-(Math.log10(v)-lo)/(hi-lo)*ph;ticks=opts.ticks.filter(t=>Math.log10(t)>=lo&&Math.log10(t)<=hi);base=mt+ph;}
+  else{const hi=opts.max??Math.max(...vals)*1.15;Y=v=>mt+ph-v/hi*ph;ticks=opts.ticks||niceTicks(0,hi,5);base=Y(0);}
+  let s="";for(const t of ticks)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${opts.tick?opts.tick(t):t}</text>`;
+  const gw=pw/groups.length,bw=Math.min(opts.bw||30,(gw-16)/series.length-2);
+  groups.forEach((g,i)=>{const cx=ml+gw*i+gw/2,x0=cx-(series.length*(bw+2)-2)/2;
+    series.forEach((se,j)=>{const v=se.get(g),x=x0+j*(bw+2),top=Y(v),hh=Math.max(1,base-top),r=Math.min(4,hh);
+      s+=`<path d="M${x},${base} V${top+r} Q${x},${top} ${x+r},${top} H${x+bw-r} Q${x+bw},${top} ${x+bw},${top+r} V${base} Z" fill="${se.color}"/>`;
+      if(opts.labels)s+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" style="font-size:10.5px;fill:var(--ink)">${fmt(v)}</text>`;
+      s+=`<rect x="${x-1}" y="${mt}" width="${bw+2}" height="${ph}" fill="transparent" data-tip="${esc(`<div class=n>${se.name}</div><div class=k>${g.label}</div><div><b>${fmt(v)}</b></div>`)}"/>`;});
+    s+=`<text class="pl" x="${cx}" y="${base+18}" text-anchor="middle" style="font-size:12px">${g.label}</text>${g.sub?`<text x="${cx}" y="${base+33}" text-anchor="middle">${g.sub}</text>`:""}`;});
+  if(opts.ref!=null)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(opts.ref)}" y2="${Y(opts.ref)}" stroke="var(--ref)" stroke-dasharray="5 4" stroke-width="1.5"/>${opts.refLabel?`<text x="${W-mr}" y="${Y(opts.ref)-6}" text-anchor="end">${opts.refLabel}</text>`:""}`;
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${base}" y2="${base}" stroke="var(--rule)"/>`;
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+
+
+const MODELS=[
+  {name:"Fable 5.1*",lab:"Anthropic",color:"var(--s-anthropic)",setting:"Cloud sub-session; version not tool-recorded"},
+  {name:"gpt-6.3-astra",lab:"OpenAI",color:"var(--s-openai)",setting:"Codex CLI"}
+];
+const LABS={Anthropic:"var(--s-anthropic)",OpenAI:"var(--s-openai)"};
+const FAMS=[["A","Single dataset","#2b7bb9"],["B","Company environments","#c8642d"],["C","Probe tasks","#6a4ce2"],["D","Operations management","#2f8f6a"]];
+const FC=Object.fromEntries(FAMS.map(f=>[f[0],f[2]])), FN=Object.fromEntries(FAMS.map(f=>[f[0],f[1]]));
+const ROLES=["main","candidate","pending","floor"];
+const PASS=0.9, NU=UNITS.length;
+const f3=x=>x.toFixed(3), pct0=x=>Math.round(x*100)+"%", pct=x=>(x*100).toFixed(1)+"%";
+const sdv=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+// unit × model → rounds (seed / arm averaged within round)
+const ST={};
+for(const M of MODELS){ST[M.name]={};
+  for(const U of UNITS){const rr=ROWS.filter(r=>r.m===M.name&&r.u===U.u);if(!rr.length)continue;
+    const rounds=[...new Set(rr.map(r=>r.r))].sort().map(k=>mean(rr.filter(r=>r.r===k).map(r=>r.s)));
+    ST[M.name][U.u]={rounds,mean:mean(rounds),min:Math.min(...rounds),max:Math.max(...rounds),range:Math.max(...rounds)-Math.min(...rounds),sd:sdv(rounds),src:rr.map(r=>r.src)};}}
+function agg(m,filt=()=>true){const us=UNITS.filter(filt),cov=us.filter(U=>ST[m][U.u]),v=cov.map(U=>ST[m][U.u].mean);
+  return {n:us.length,cov:cov.length,score:v.length?mean(v):null,pass:v.filter(x=>x>=PASS).length}}
+MODELS.forEach(M=>Object.assign(M,agg(M.name),{runs:ROWS.filter(r=>r.m===M.name).length}));
+const BY=[...MODELS].sort((a,b)=>b.cov-a.cov);
+const C=MODELS[0], G=MODELS[1], CQ=agg("Fable 5.1*",U=>/^C-Q/.test(U.u));
+
+document.getElementById("summary").innerHTML=`As of December 15, 2026, <b>Fable 5.1*</b> has been run on <b>${C.cov} of ${NU}</b> scoring units, with an equal-weight score of <b>${f3(C.score)}</b> and <b>${C.pass}</b> units passed. It is near-perfect on single-dataset tasks and most operations-management tasks, and weakest where the answer depends on asking the right person or on a consequence a colleague only mentions in passing: the “who to ask” tasks, the call centre and the contractor. <b>gpt-6.3-astra</b> has been run only on the five “who to ask” tasks, where it scores <b>${f3(G.score)}</b> against Fable 5.1*’s <b>${f3(CQ.score)}</b>.`;
+document.getElementById("phr").textContent=`Operations Bench · Dec 15, 2026 · ${MODELS.length} models · ${NU} scoring units`;
+document.getElementById("labs").innerHTML="Area:"+FAMS.map(f=>`<span><i style="background:${f[2]}"></i>${f[1]}</span>`).join("")+`<span><i style="background:#fff;border:2px solid var(--ink2)"></i>hollow = below 0.9</span>`;
+document.getElementById("kpis").innerHTML=[
+ ["Fable 5.1* score",f3(C.score),`equal weight over ${C.cov}/${NU} covered units`],
+ ["Fable 5.1* pass rate",pct0(C.pass/C.cov),`${C.pass} of ${C.cov} units ≥ 0.9`],
+ ["“Who to ask” (5 units)",`${f3(CQ.score)} · ${f3(G.score)}`,"Fable 5.1* · gpt-6.3-astra"],
+ ["Graded runs",ROWS.length,`${MODELS.map(m=>m.name+" "+m.runs).join(" · ")}`]
+].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+
+// ---------- main scatter ----------
+const msel=document.getElementById("msel");msel.innerHTML=BY.map(m=>`<option>${m.name}</option>`).join("");
+const S={y:"mean",x:"range",pass:true};
+function drawScatter(){
+  const svg=document.getElementById("sc"),W=1120,H=520,ml=66,mr=28,mt=26,mb=56,pw=W-ml-mr,ph=H-mt-mb,m=msel.value;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const pts=UNITS.filter(U=>ST[m][U.u]).map(U=>({U,s:ST[m][U.u],x:ST[m][U.u][S.x],y:ST[m][U.u][S.y]}));
+  const hi=Math.max(0.1,...pts.map(p=>p.x))*1.1, X=v=>ml+v/hi*pw, Y=v=>mt+ph-v*ph;
+  let s=`<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--dot)"/></pattern></defs><rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="url(#dots)"/>`;
+  if(S.pass)s+=`<rect x="${ml}" y="${mt}" width="${pw}" height="${Y(PASS)-mt}" fill="var(--good)" opacity=".7"/><text x="${ml+pw-8}" y="${Y(PASS)-8}" text-anchor="end" style="fill:var(--good-ink);letter-spacing:.08em">PASS ≥ 0.9</text>`;
+  for(let t=0;t<=1.0001;t+=0.2)s+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-10}" y="${Y(t)+4}" text-anchor="end">${t.toFixed(1)}</text>`;
+  for(const t of niceTicks(0,hi,6))s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${mt+ph}" stroke="var(--grid)"/><text x="${X(t)}" y="${mt+ph+20}" text-anchor="middle">${t.toFixed(2)}</text>`;
+  s+=`<text x="${ml+pw/2}" y="${H-10}" text-anchor="middle" style="letter-spacing:.08em">${S.x==="range"?"ROUND-TO-ROUND RANGE":"ROUND-TO-ROUND STANDARD DEVIATION"}</text><text transform="translate(16 ${mt+ph/2}) rotate(-90)" text-anchor="middle" style="letter-spacing:.08em">${S.y==="mean"?"UNIT SCORE":S.y==="min"?"WORST ROUND":"BEST ROUND"}</text>`;
+  const lab=new Set();
+  for(const p of pts){const cx=X(p.x),cy=Y(p.y),ok=p.s.mean>=PASS,c=FC[p.U.f];
+    s+=`<circle cx="${cx}" cy="${cy}" r="8" fill="${ok?c:"#fff"}" stroke="${c}" stroke-width="2.4"/>`;
+    const key=Math.round(cx/30)+","+Math.round(cy/14);
+    if((p.s.mean<0.5||p.x>hi*0.45)&&!lab.has(key)){lab.add(key);s+=`<text class="pl" x="${cx+12}" y="${cy+4}">${p.U.u}</text>`;}
+    s+=`<rect x="${cx-12}" y="${cy-12}" width="24" height="24" fill="transparent" data-tip="${esc(`<div class=n>${p.U.u}</div><div class=k>${p.U.name}</div><div>Unit score <b>${f3(p.s.mean)}</b> · rounds ${p.s.rounds.map(f3).join(" / ")}</div><div class=k>${FN[p.U.f]} · ${p.U.role}</div>`)}"/>`;}
+  svg.innerHTML=s;bindTips(svg,document.getElementById("tip"));
+}
+document.getElementById("ysel").onchange=e=>{S.y=e.target.value;drawScatter()};
+document.getElementById("xsel").onchange=e=>{S.x=e.target.value;drawScatter()};
+msel.onchange=drawScatter;
+document.getElementById("tPass").onclick=e=>{S.pass=!S.pass;e.target.setAttribute("aria-pressed",S.pass);drawScatter()};
+drawScatter();
+
+// ---------- panels ----------
+const modelLg=lgItems(BY.map(m=>[m.color,m.name]));
+hbars("p-score","Overall score","Equal-weight mean over covered units; not comparable across models with different coverage",
+  BY.map(m=>({label:m.name,v:m.score,color:m.color,extra:`<div class=k>${m.cov} of ${NU} units covered</div>`})),f3,{max:1,metric:"Score:",
+  table:tbl(["Model","Score","Units covered"],BY.map(m=>[m.name,f3(m.score),`${m.cov} / ${NU}`]))});
+hbars("p-pass","Pass rate","Share of covered units with a score of 0.9 or more",
+  BY.map(m=>({label:m.name,v:m.pass/m.cov,color:m.color,extra:`<div class=k>${m.pass} of ${m.cov}</div>`})),pct0,{max:1,metric:"Passed:",
+  table:tbl(["Model","Passed","Covered","Rate"],BY.map(m=>[m.name,m.pass,m.cov,pct(m.pass/m.cov)]))});
+const famAgg=Object.fromEntries(BY.map(m=>[m.name,Object.fromEntries(FAMS.map(f=>[f[0],agg(m.name,U=>U.f===f[0])]))]));
+vgroups("p-fam","Score by area","Fable 5.1*: equal-weight mean over covered units in each area (covered / total units below the label)",
+  FAMS.map(f=>({label:f[1],sub:`${famAgg["Fable 5.1*"][f[0]].cov}/${famAgg["Fable 5.1*"][f[0]].n} units`,f:f[0]})),
+  [C].map(m=>({name:m.name,color:m.color,get:g=>famAgg[m.name][g.f].score})),f3,
+  {W:1100,H:320,bw:90,max:1,labels:true,ticks:[0,.25,.5,.75,1],tick:t=>t.toFixed(2),legend:lgItems([[C.color,C.name]]),ref:PASS,refLabel:"pass 0.9",
+   foot:"Fable 5.1* only. gpt-6.3-astra ran only five Probe-task units, so it has no area score; see the head-to-head panel.",
+   table:tbl(["Area","Units",...BY.flatMap(m=>[m.name+" · score",m.name+" · covered",m.name+" · passed"])],FAMS.map(f=>[f[1],famAgg["Fable 5.1*"][f[0]].n,...BY.flatMap(m=>{const a=famAgg[m.name][f[0]];return [a.score==null?"not run":f3(a.score),a.cov,a.pass]})]))});
+const QS=UNITS.filter(U=>/^C-Q/.test(U.u));
+vgroups("p-q","Head to head: who to ask","The only units both models ran: three rounds each, score = value of hidden facts obtained ÷ 75",
+  QS.map(U=>({label:U.u,sub:U.name.replace("Who to ask: ",""),u:U.u})),BY.map(m=>({name:m.name,color:m.color,get:g=>ST[m.name][g.u].mean})),f3,
+  {W:1100,H:330,bw:60,max:1,labels:true,ticks:[0,.25,.5,.75,1],tick:t=>t.toFixed(2),legend:modelLg,mb:56,
+   foot:"Colleagues answered by keyword matching in both models’ runs. Three rounds per unit: a difference of one fact is within run-to-run noise.",
+   table:tbl(["Unit","Task",...BY.map(m=>m.name+" · rounds"),...BY.map(m=>m.name+" · mean")],QS.map(U=>[U.u,U.name,...BY.map(m=>ST[m.name][U.u].rounds.map(f3).join(" / ")),...BY.map(m=>f3(ST[m.name][U.u].mean))]))});
+const roleAgg=ROLES.map(r=>({r,...agg("Fable 5.1*",U=>U.role===r)}));
+hbars("p-role","Fable 5.1* by unit role","main = discriminating · candidate = under repair · pending = to rerun · floor = expected easy",
+  roleAgg.map(a=>({label:`${a.r} (${a.cov}/${a.n})`,v:a.score,color:"var(--s-anthropic)"})),f3,{max:1,metric:"Score:",
+  table:tbl(["Role","Units","Covered","Score","Passed"],roleAgg.map(a=>[a.r,a.n,a.cov,f3(a.score),a.pass]))});
+hbars("p-cov","Coverage","Share of scoring units in each area run by Fable 5.1*",
+  FAMS.map(f=>{const a=famAgg["Fable 5.1*"][f[0]];return {label:f[1].replace(" environments","").replace("Operations management","Ops management"),v:a.cov/a.n,color:f[2],extra:`<div class=k>${a.cov} of ${a.n}</div>`}}),pct0,{max:1,metric:"Covered:",
+  table:tbl(["Area","Units","Covered","Not run"],FAMS.map(f=>{const a=famAgg["Fable 5.1*"][f[0]];return [f[1],a.n,a.cov,UNITS.filter(U=>U.f===f[0]&&!ST["Fable 5.1*"][U.u]).map(U=>U.u).join(", ")||"—"]}))});
+
+// ---------- per-unit cells ----------
+(function(){
+  const el=document.getElementById("p-heat");
+  el.innerHTML=`<div class="card-h"><div class="t">Per-unit results</div><div class="s">Rows are models; each unit has three cells, one per round. Colour runs from red (0) to green (1). Hover for details.</div></div><div class="lg">${lgItems(FAMS.map(f=>[f[2],f[1]]))}</div><div class="cb" style="position:relative;overflow-x:auto"><svg></svg><div class="tip"></div></div>`;
+  const svg=el.querySelector("svg"),tip=el.querySelector(".tip");
+  const order=[...UNITS].sort((a,b)=>a.f.localeCompare(b.f)||(ST["Fable 5.1*"][b.u]?.mean??-1)-(ST["Fable 5.1*"][a.u]?.mean??-1));
+  const cw=8,gap=1,ug=6,ml=130,mt=8,rowH=30,uw=3*cw+2*gap;
+  const W=ml+order.length*(uw+ug)+20,H=mt+BY.length*rowH+70;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.minWidth=W+"px";
+  const col=v=>`hsl(${Math.round(v*120)},55%,${44+v*4}%)`;
+  let s="";BY.forEach((m,j)=>s+=`<text class="pl" x="${ml-10}" y="${mt+j*rowH+15}" text-anchor="end" style="font-size:12px">${m.name}</text>`);
+  order.forEach((U,i)=>{const x=ml+i*(uw+ug);
+    BY.forEach((m,j)=>{const st=ST[m.name][U.u],y=mt+j*rowH;
+      for(let k=0;k<3;k++){const cx=x+k*(cw+gap);
+        if(!st){s+=`<rect x="${cx}" y="${y}" width="${cw}" height="20" rx="1.5" fill="var(--track)"/>`;continue;}
+        const v=st.rounds[k];s+=`<rect x="${cx}" y="${y}" width="${cw}" height="20" rx="1.5" fill="${col(v)}" data-tip="${esc(`<div class=n>${U.u} · round ${k+1}</div><div class=k>${m.name} · ${U.name}</div><div><b>${f3(v)}</b> · unit ${f3(st.mean)}</div>`)}"/>`;}
+    });
+    s+=`<rect x="${x}" y="${mt+BY.length*rowH}" width="${uw}" height="3" fill="${FC[U.f]}"/><text transform="translate(${x+uw/2+3} ${mt+BY.length*rowH+10}) rotate(60)" style="font-size:10px">${U.u}</text>`;});
+  svg.innerHTML=s;bindTips(svg,tip);
+})();
+
+// ---------- ranking ----------
+document.getElementById("rank").innerHTML=`<table><thead><tr><th>#</th><th class="l">Model</th><th class="l">Lab</th><th class="l">Setting</th><th>Units covered</th><th>Score</th><th>Passed</th>${FAMS.map(f=>`<th>${f[1]}</th>`).join("")}<th>Cost / task</th><th>Median time</th></tr></thead><tbody>`+
+ BY.map((m,i)=>`<tr><td class="rk">${i+1}</td><td class="l" style="white-space:nowrap"><span class="bar" style="width:${m.score*60}px;background:${m.color}"></span>${m.name}</td><td class="l">${m.lab}</td><td class="l">${m.setting}</td><td>${m.cov}/${NU}</td><td><b>${f3(m.score)}</b></td><td>${m.pass}/${m.cov}</td>${FAMS.map(f=>{const a=famAgg[m.name][f[0]];return `<td>${a.score==null?"—":f3(a.score)}</td>`}).join("")}<td>not recorded</td><td>not recorded</td></tr>`).join("")+
+ `</tbody></table><p class="note" style="margin-top:10px">Ordered by units covered. The two rows cover different units and are not a ranking of model quality; compare them only on the “who to ask” panel.</p>`;
+
+// ---------- unit table ----------
+(function(){
+  const order=[...UNITS].sort((a,b)=>(ST["Fable 5.1*"][b.u]?.mean??-1)-(ST["Fable 5.1*"][a.u]?.mean??-1));
+  document.getElementById("utbl").innerHTML=`<table><thead><tr><th>#</th><th class="l">Unit</th><th class="l">Task</th><th class="l">Area</th><th class="l">Role</th><th>Fable 5.1*</th><th class="l">Pass</th><th>gpt-6.3-astra</th></tr></thead><tbody>`+
+  order.map((U,i)=>{const s=ST["Fable 5.1*"][U.u],g=ST["gpt-6.3-astra"][U.u];
+    return `<tr><td class="rk">${s?i+1:"—"}</td><td class="l" style="white-space:nowrap">${U.u}</td><td class="l note">${U.name}</td><td class="l">${FN[U.f]}</td><td class="l">${U.role}</td>
+    <td style="white-space:nowrap">${s?`<span class="bar" style="width:${s.mean*60}px;background:${FC[U.f]}"></span>${f3(s.mean)}`:"not run"}</td>
+    <td class="l">${s?(s.mean>=PASS?'<span class="pill ok">pass</span>':'<span class="pill no">below</span>'):'<span class="pill">not covered</span>'}</td><td>${g?f3(g.mean):"—"}</td></tr>`}).join("")+`</tbody></table>`;
+})();
+</script>
+</body>
+</html>
