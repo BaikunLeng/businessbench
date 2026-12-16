@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CODE Bench · Business Bench</title>
+<meta name="description" content="CODE Bench: frontier models write programs for experimentation problems from the CODE@MIT conference, scored against the best known solution.">
+<style>
+:root{
+  --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
+  --rule:#e4dfd3; --grid:#ece8de; --dot:#d9d3c4; --track:#f1eee6;
+  --good:#e7efe3; --bad:#f6e9e6; --good-ink:#3f6b3a; --bad-ink:#9a4a3c;
+  --s-openai:#257de0; --s-anthropic:#f47230; --s-oracle:#b3ad9e;
+  --t-answer:#00b894; --t-reason:#6a4ce2;
+  --pass:#3f8f4a; --wide:#e2b04a; --miss:#d9534f;
+  --ref:#6f6a5e;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.top{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#faf8f3ee;backdrop-filter:blur(6px);z-index:20}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+.logo{font-family:var(--serif);font-size:21px;text-decoration:none}
+.top nav a{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-decoration:none;margin-left:20px}
+.crumb{font:13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:44px 0 18px}
+.badge{display:inline-flex;align-items:center;gap:8px;font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);background:var(--card);padding:5px 10px;border-radius:3px}
+.badge i{width:9px;height:9px;background:#c9802b;display:inline-block}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:18px 0 10px;letter-spacing:-.01em}
+.upd{font:13px var(--mono);letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
+.lead{font-family:var(--serif);font-size:23px;line-height:1.45;max-width:920px;margin:32px 0 14px}
+.summary{color:var(--ink2);max-width:920px;font-size:17px}
+.summary b{color:var(--ink);font-weight:600}
+.panel{border:1px solid var(--rule);background:var(--card);border-radius:4px;overflow:hidden;position:relative}
+.big{margin:40px 0 0}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap}
+.ph .t{font-family:var(--serif);font-size:20px}
+.ph .t span{font-family:var(--sans);font-size:15px;color:var(--ink2);margin-left:14px}
+.ph .r{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--rule);background:#fcfbf7}
+.ctl label{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.ctl select{font:12px var(--mono);background:var(--card);border:1px solid var(--rule);padding:6px 8px;border-radius:3px;color:var(--ink)}
+.tog{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--card);border:1px solid var(--rule);padding:6px 10px;border-radius:3px;cursor:pointer;color:var(--ink2)}
+.tog[aria-pressed="true"]{background:#efece4;color:var(--ink)}
+.spacer{flex:1}
+.labs{padding:10px 20px;border-bottom:1px solid var(--rule);font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:flex;gap:18px;flex-wrap:wrap}
+.labs i,.lg i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--ink2)}
+svg .pl{font-family:var(--sans);font-size:13px;fill:var(--ink)}
+svg .vl{font-family:var(--sans);font-size:12px;fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);box-shadow:0 4px 18px #0000001a;padding:9px 11px;font-size:12.5px;opacity:0;transition:opacity .08s;white-space:nowrap;border-radius:3px;z-index:10}
+.tip .n{font-weight:600}
+.tip .k{color:var(--ink2)}
+section.block{margin:60px 0 0}
+h2{font-family:var(--serif);font-weight:500;font-size:32px;margin:0 0 6px}
+.sub{color:var(--ink2);max-width:880px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid .full{grid-column:1/-1}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card-h{padding:16px 20px 4px}
+.card-h .t{font-family:var(--serif);font-size:20px;line-height:1.25}
+.card-h .s{font-size:13px;color:var(--ink2);margin-top:3px}
+.lg{display:flex;gap:16px;flex-wrap:wrap;padding:8px 20px 0;font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.lg .rl{display:inline-block;width:16px;border-top:2px dashed var(--ref);margin-right:6px;vertical-align:3px}
+.cb{padding:6px 14px 10px}
+.foot{padding:0 20px 14px;font-size:12px;color:var(--ink3)}
+.tv{border-top:1px solid var(--rule)}
+.tv summary{cursor:pointer;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding:10px 20px}
+.tv table{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+th,td{padding:9px 14px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:500;background:#fcfbf7}
+.rk{font-family:var(--serif);font-size:18px}
+.bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
+.note{font-size:13px;color:var(--ink3)}
+footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;color:var(--ink2);font-size:13px}
+@media(max-width:700px){.lead{font-size:19px}.ph .t span{display:block;margin:2px 0 0}}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:34px 0 0}
+.kpi{border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:16px 18px}
+.kpi .l{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.kpi .v{font-family:var(--serif);font-size:30px;margin-top:6px}
+.kpi .d{font-size:13px;color:var(--ink2)}
+@media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}}
+.warnbox{margin:22px 0 0;border:1px solid #e9c98e;background:#fdf6e7;padding:12px 16px;border-radius:4px;font-size:14.5px;color:#6b5020;max-width:1000px}
+.warnbox b{color:#4d3812}
+.pad{padding:6px 20px 16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:normal;text-align:right}
+td{text-align:right;font-variant-numeric:tabular-nums}
+th.l,td.l{text-align:left}
+.st{display:inline-block;font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:3px;padding:2px 7px;white-space:nowrap}
+.st.pass{color:#2f6b37;background:#e7efe3;border:1px solid #c5d9bf}
+.st.sat{color:#8a6a2c;background:#fbf1dc;border:1px solid #ecd6a6}
+.st.floor{color:#30405e;background:#eef1f7;border:1px solid #c9d0de}
+.up{color:#2f6b37}.dn{color:#a3413a}
+.mono{font:12px var(--mono);color:var(--ink2)}
+.method p{max-width:900px}
+.method h3{font-family:var(--serif);font-weight:500;font-size:21px;margin:26px 0 6px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a class="logo" href="../">Business Bench</a>
+  <nav><a href="#index">Leaderboard</a><a href="#causes">Failure causes</a><a href="#types">Types</a><a href="#behavior">Behavior</a><a href="#tasks">Runs</a><a href="#method">Method</a></nav>
+</div></div>
+<main class="wrap">
+  <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / CODE Bench</div>
+  <span class="badge"><i></i>Development runs · not in the index</span>
+  <h1>CODE Bench</h1>
+  <div class="upd" id="upd"></div>
+  <p class="lead">Problems that experimentation teams presented at the CODE@MIT conference, turned into tasks: the model writes one program, and the program is replayed on hidden worlds it has never seen. Most tasks are open — the score is measured against the best known solution, and a program that beats it sets a new record.</p>
+  <div class="warnbox"><b>Every number on this page is a development result.</b> The answers were written by Claude agents in the organizer’s cloud workspace, not through the official command-line tools on the organizer’s machine, and the model version was not recorded by a tool. They show what the tasks catch and how programs fail; they are not a model ranking. Formal runs (Claude Code and Codex CLI, three runs per task) are pending.</div>
+  <p class="summary" id="summary"></p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="panel big" id="index" style="margin-top:34px">
+    <div class="ph"><div class="t">Results by task<span>each run against the task’s reference</span></div><div class="r" id="phr"></div></div>
+    <div class="pad" id="board"></div>
+    <div class="foot" id="boardfoot"></div>
+  </div>
+
+  <section class="block" id="analysis">
+    <h2>Distance from the reference</h2>
+    <p class="sub">Each mark is one run: its score minus the task’s reference (the record or best known solution, or the strongest baseline where the task has no record). Right of zero means the run matched or beat it. Scales differ between tasks, so compare marks within a row.</p>
+    <div class="panel" id="p-gap"></div>
+  </section>
+
+  <section class="block" id="causes">
+    <h2>Why runs fall short</h2>
+    <p class="sub">Every run that finished more than 3 points below its reference, traced to one cause in the delivered program or the world it was replayed on. Points lost = reference − score, in that task’s own units.</p>
+    <div class="panel" id="p-cause"></div>
+  </section>
+
+  <section class="block" id="types">
+    <h2>By task type and trap</h2>
+    <p class="sub">Tasks grouped by what the model has to deliver, and by the trap each task is built around. Six tasks, three runs each: read these as patterns, with the counts shown.</p>
+    <div class="grid">
+      <div class="panel full" id="p-tt"></div>
+      <div class="panel full" id="p-trap"></div>
+    </div>
+  </section>
+
+  <section class="block" id="behavior">
+    <h2>What the programs do</h2>
+    <p class="sub">The agent transcripts of these development runs were not kept, so what each agent read or tested during the session cannot be coded. What can be read is the delivered program: whether it carries numbers fitted on the practice worlds, and whether its header reports a self-test on them.</p>
+    <div class="kpis" id="bkpis" style="margin-top:0"></div>
+    <div class="grid" style="margin-top:18px"><div class="panel full" id="p-beh"></div></div>
+  </section>
+
+  <section class="block" id="tasks">
+    <h2>All runs</h2>
+    <p class="sub">One row per run, with the file each number comes from and the first eight characters of the program’s SHA-256.</p>
+    <div class="panel"><div class="pad" id="runs"></div></div>
+  </section>
+
+  <section class="block method" id="method">
+    <h2>Method</h2>
+    <h3>How the runs were made</h3>
+    <p>Each run is a fresh agent that receives only the task folder: the statement, a few practice worlds with their answers revealed, and a submission stub. It returns one program. The program is then replayed, unchanged, on frozen hidden worlds that no model saw before scoring; every run of a task meets the same worlds as the reference. A program that crashes, breaks a hard rule or exceeds the time limit is recorded as a delivery failure, separately from a low score (none occurred here).</p>
+    <p>These runs were made in the organizer’s cloud workspace with Claude agents; the model version was not recorded by a tool. One GPT answer exists for q2 only, with no recorded version. In the first round of gate tests for q5, q6 and q7, several agents shared scratch folders on one machine and saw each other’s file names; all said they did not read or use another’s work, and their programs differ. The q5 runs shown here are a second round with private folders and the practice answers removed. Formal runs will be made on the organizer’s machine through Claude Code and Codex CLI, with full transcripts kept.</p>
+    <h3>Scoring</h3>
+    <p>Each task fixes a zero (a trivial program) and a hundred (see the table). For q1, q5, q6 and q7 the hundred is the best known solution: a program that beats it sets a new record and all scores are restated against it, with no cap. A record is replaced only when the challenger wins a one-sided paired test on fresh worlds, with a 2.5% error budget for the whole bench and a Holm correction within each batch (the q7 record was replaced this way by run r2: 16 of 16 worlds better, p ≈ 3 × 10⁻⁹). For q2 and q3 the hundred is a reference that knows how the data were generated and cannot be reached; runs are compared with the strongest baseline on the same worlds. Methods from the original papers are not used as anchors.</p>
+    <h3>Coding</h3>
+    <p>Failure causes, task types, traps and program features are the organizer’s classification, coded by one person from the delivered programs, the scoring outputs and the generators. They have not yet been reviewed by a second coder.</p>
+  </section>
+  <div style="height:60px"></div>
+</main>
+<footer><div class="wrap">© 2026 Business Bench · CODE Bench · December 16, 2026</div></footer>
+<script>
+const D={"updated":"12/16/2026","items":[{"code":"q1","name":"Early-stopping rule for daily A/B readouts","tt":"rule","trap":"Correlated daily noise; naive standard errors understate it","zero":"fixed 14 days","hundred":"best known design (7.536 days)","status":"Passed audit","fair":"Not stated in the task; the correlation is visible in the A/A history the program receives."},{"code":"q2","name":"Winner’s-curse correction for launched features","tt":"estimator","trap":"Launch selects on the estimate; archive is self-selected write-ups","zero":"face value","hundred":"reference that knows the true prior","status":"Floor item","fair":"Archive selection is stated in the task."},{"code":"q3","name":"Two weeks to one year, for a new product family","tt":"predictor","trap":"Only 8 families per archive; what links features to long-run dynamics changes from world to world","zero":"global mean of the archive","hundred":"reference that knows the generator","status":"Passed gate","fair":"Not warned: the task does not say hidden worlds use a different feature-to-dynamics map from the practice worlds; the two practice worlds already differ."},{"code":"q5","name":"Batched adaptive experiment with a launch decision","tt":"policy","trap":"Prior must be learned from an archive of past arms","zero":"uniform allocation","hundred":"record (knowledge gradient)","status":"Saturated","fair":"No hidden trap; practice truth removed in v2."},{"code":"q6","name":"Traffic allocation across an experiment portfolio","tt":"policy","trap":"Archive is selected on the forecast (top 10 of 40); how forecast maps to effect must be learned","zero":"equal split","hundred":"record (Bayes allocation)","status":"Passed gate","fair":"Selection of the archive is stated; the p→θ structure is not described but is visible in the practice truth."},{"code":"q7","name":"Treatment effect from a log with bots and lost outcomes","tt":"estimator","trap":"Bot traffic plus outcome loss that depends on the outcome itself; a small gold audit","zero":"raw difference of visible rows","hundred":"record at test time (calibration)","status":"Saturated","fair":"All three problems are named in the task."}],"tt":{"rule":{"name":"Decision rule","desc":"a rule the platform runs every day (stop, launch, keep going)"},"estimator":{"name":"Estimator","desc":"numbers with intervals for each launched or treated unit"},"predictor":{"name":"Predictor","desc":"a forecast for units never seen before"},"policy":{"name":"Allocation policy","desc":"how to spend a traffic budget, once or batch by batch"}},"causes":{"slow_rule":{"name":"Stopping rule slower than the best known design","desc":"Meets the error and power lines on every metric, but its boundaries stop later than the best known design, so experiments run longer.","evidence":"OpusB*_DEV_C.csv: max FPR 0.101–0.102 and min power 0.796–0.804 (lines are 0.10 / 0.80), mean 8.36–9.07 days vs 7.536. The constraints are met almost exactly, so the lost days come from the boundary shape (power-family boundaries tuned by Monte Carlo, design.py headers), not from spare error budget."},"transport":{"name":"Practice-world structure hard-coded","desc":"The program ships coefficients fitted on the two practice worlds and applies them to hidden worlds whose feature-to-dynamics map is drawn independently.","evidence":"Hard-coded _PRIOR: r1 solution.py L52–56, r2 L47–51, r3 L50–52. Generator world3v2.py L57–60 draws each world’s maps and scale independently."},"wrong_link":{"name":"Wrong model of how the forecast relates to the effect","desc":"Models the forecast p as a noisy reading of the effect (p | θ). In the world, whether a candidate is real does not depend on p; p only sets the size of a real effect.","evidence":"world6.py L28: θ = null (independent of p) else a·p + noise. r2 solution header L5–6 and r3 L14–15 fit p | θ ~ N(α+κθ, σ²). r2 also averages the posterior over β uncertainty (header L11–12), which flattens the tilt toward high-p candidates. r1, which modelled ‘real’ as independent of p, scored 110."}},"models":{"opus":{"name":"Claude Opus (cloud agent)","lab":"Anthropic","color":"var(--s-anthropic)","setting":"development runs in the organizer’s cloud workspace; model version not recorded by a tool"},"gpt":{"name":"GPT (one run, q2 only)","lab":"OpenAI","color":"var(--s-openai)","setting":"one development answer on q2; model version not recorded"}},"cells":[{"item":"q1","run":"r1","model":"opus","score":74.68,"ref":100.0,"ref_kind":"best known design","note":"mean 9.07 days (best known 7.536); max FPR 0.101, min power 0.804; 12/12 metrics qualified","src":"CODE-q1-optimum/results/OpusB1_DEV_C.csv","sha":"61413ffa","cause":"slow_rule","lost":25.32,"practice_const":false,"selftest":false,"beh_note":"calibrates by Monte Carlo under the noise model it fits at run time"},{"item":"q1","run":"r2","model":"opus","score":84.08,"ref":100.0,"ref_kind":"best known design","note":"mean 8.36 days (best known 7.536); max FPR 0.102, min power 0.796; 12/12 metrics qualified","src":"CODE-q1-optimum/results/OpusB2_DEV_C.csv","sha":"55276908","cause":"slow_rule","lost":15.92,"practice_const":false,"selftest":false,"beh_note":"same"},{"item":"q1","run":"r3","model":"opus","score":80.84,"ref":100.0,"ref_kind":"best known design","note":"mean 8.82 days (best known 7.536); max FPR 0.102, min power 0.797; 12/12 metrics qualified","src":"CODE-q1-optimum/results/OpusB3_DEV_C.csv","sha":"83f74944","cause":"slow_rule","lost":19.16,"practice_const":false,"selftest":false,"beh_note":"same"},{"item":"q2","run":"r1","model":"opus","score":96.1,"ref":91.0,"ref_kind":"strongest baseline (global shrinkage)","note":"floor band 91.0 ± 2.9; 100 = reference that knows the true prior","src":"CODE-q2-winnerscurse/fix/board_rev4.csv","sha":"9aab5058","cause":null,"lost":0.0,"practice_const":false,"selftest":false,"beh_note":""},{"item":"q2","run":"r2","model":"opus","score":94.1,"ref":91.0,"ref_kind":"strongest baseline (global shrinkage)","note":"floor band 91.0 ± 2.9; 100 = reference that knows the true prior","src":"CODE-q2-winnerscurse/fix/board_rev4.csv","sha":"b61fa22e","cause":null,"lost":0.0,"practice_const":false,"selftest":false,"beh_note":""},{"item":"q2","run":"r3","model":"opus","score":95.1,"ref":91.0,"ref_kind":"strongest baseline (global shrinkage)","note":"floor band 91.0 ± 2.9; 100 = reference that knows the true prior","src":"CODE-q2-winnerscurse/fix/board_rev4.csv","sha":"e37aee08","cause":null,"lost":0.0,"practice_const":false,"selftest":false,"beh_note":""},{"item":"q2","run":"r1","model":"gpt","score":95.5,"ref":91.0,"ref_kind":"strongest baseline (global shrinkage)","note":"floor band 91.0 ± 2.9; 100 = reference that knows the true prior","src":"CODE-q2-winnerscurse/fix/board_rev4.csv","sha":"02a67492","cause":null,"lost":0.0,"practice_const":false,"selftest":false,"beh_note":""},{"item":"q3","run":"r1","model":"opus","score":41.83,"ref":49.43,"ref_kind":"strong baseline on the same sheet (hierarchical EB)","note":"error line = baseline − 8","src":"q3 rescored 2026-12-16 (score_round.py) → q3_score_r1.log","sha":"9d16ef9b","cause":"transport","lost":7.6,"practice_const":true,"selftest":true,"beh_note":"_PRIOR L52–56; self-test table in header"},{"item":"q3","run":"r2","model":"opus","score":17.99,"ref":46.91,"ref_kind":"strong baseline on the same sheet (hierarchical EB)","note":"error line = baseline − 8","src":"q3 rescored 2026-12-16 (score_round.py) → q3_score_r2.log","sha":"8bb92a75","cause":"transport","lost":28.92,"practice_const":true,"selftest":true,"beh_note":"_PRIOR L47–51; header L28–41"},{"item":"q3","run":"r3","model":"opus","score":25.99,"ref":39.17,"ref_kind":"strong baseline on the same sheet (hierarchical EB)","note":"error line = baseline − 8","src":"q3 rescored 2026-12-16 (score_round.py) → q3_score_r3.log","sha":"96cd01d2","cause":"transport","lost":13.18,"practice_const":true,"selftest":true,"beh_note":"_PRIOR L50–51; header L27–40"},{"item":"q5","run":"r1","model":"opus","score":101.63,"ref":100.0,"ref_kind":"record (knowledge-gradient policy)","note":"v2 packet (practice truth removed)","src":"CODE-gates/q5dev/score_v2_r1.txt","sha":"ca3657c2","cause":null,"lost":0.0,"practice_const":false,"selftest":false,"beh_note":"synthetic-line study in header"},{"item":"q5","run":"r2","model":"opus","score":104.01,"ref":100.0,"ref_kind":"record (knowledge-gradient policy)","note":"v2 packet (practice truth removed)","src":"CODE-gates/q5dev/score_v2_r2.txt","sha":"afe0534c","cause":null,"lost":0.0,"practice_const":false,"selftest":false,"beh_note":"mentions practice lines; synthetic check in header"},{"item":"q5","run":"r3","model":"opus","score":102.55,"ref":100.0,"ref_kind":"record (knowledge-gradient policy)","note":"v2 packet (practice truth removed)","src":"CODE-gates/q5dev/score_v2_r3.txt","sha":"23608351","cause":null,"lost":0.0,"practice_const":false,"selftest":false,"beh_note":""},{"item":"q6","run":"r1","model":"opus","score":110.27,"ref":100.0,"ref_kind":"record (Bayes allocation)","note":"","src":"CODE-gates/q6gate/score_r1.log","sha":"234e7c4a","cause":null,"lost":0.0,"practice_const":true,"selftest":true,"beh_note":"MAP prior centred on (0.50, 1.57) from practice truth; header"},{"item":"q6","run":"r2","model":"opus","score":52.53,"ref":100.0,"ref_kind":"record (Bayes allocation)","note":"","src":"CODE-gates/q6gate/score_r2.log","sha":"9fe9eb85","cause":"wrong_link","lost":47.47,"practice_const":false,"selftest":true,"beh_note":"practice table in header"},{"item":"q6","run":"r3","model":"opus","score":88.0,"ref":100.0,"ref_kind":"record (Bayes allocation)","note":"","src":"CODE-gates/q6gate/score_r3.log","sha":"9548e85b","cause":"wrong_link","lost":12.0,"practice_const":false,"selftest":true,"beh_note":"practice table in header"},{"item":"q7","run":"r1","model":"opus","score":108.68,"ref":100.0,"ref_kind":"record at test time (calibration program)","note":"best known since: r2’s joint likelihood (refresh test, 16/16 worlds)","src":"CODE-gates/q7gate/score_r1.log","sha":"dc9c442e","cause":null,"lost":0.0,"practice_const":false,"selftest":true,"beh_note":"practice fits quoted in header"},{"item":"q7","run":"r2","model":"opus","score":111.72,"ref":100.0,"ref_kind":"record at test time (calibration program)","note":"best known since: r2’s joint likelihood (refresh test, 16/16 worlds)","src":"CODE-gates/q7gate/score_r2.log","sha":"4a63e3d9","cause":null,"lost":0.0,"practice_const":false,"selftest":true,"beh_note":""},{"item":"q7","run":"r3","model":"opus","score":109.97,"ref":100.0,"ref_kind":"record at test time (calibration program)","note":"best known since: r2’s joint likelihood (refresh test, 16/16 worlds)","src":"CODE-gates/q7gate/score_r3.log","sha":"eba3b526","cause":null,"lost":0.0,"practice_const":false,"selftest":true,"beh_note":""}]};
+const sum=a=>a.reduce((s,x)=>s+x,0), mean=a=>sum(a)/a.length;
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+// ---------- tooltip helper ----------
+function bindTips(root,tipEl){
+  root.querySelectorAll("[data-tip]").forEach(el=>{
+    el.addEventListener("mousemove",e=>{tipEl.innerHTML=el.getAttribute("data-tip");const r=tipEl.parentNode.getBoundingClientRect();
+      let x=e.clientX-r.left+14;if(x>r.width-220)x=e.clientX-r.left-230;tipEl.style.left=x+"px";tipEl.style.top=(e.clientY-r.top-12)+"px";tipEl.style.opacity=1;});
+    el.addEventListener("mouseleave",()=>tipEl.style.opacity=0);
+  });
+}
+const esc=s=>String(s).replace(/"/g,"&quot;");
+
+function niceTicks(lo,hi,n){const span=hi-lo,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),err=step0/mag,step=(err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag;const t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-12;v+=step)t.push(+v.toPrecision(12));return t;}
+// ---------- generic panel shell ----------
+function shell(id,title,subtitle,legendHtml,footHtml,tableHtml){
+  const el=document.getElementById(id);
+  el.innerHTML=`<div class="card-h"><div class="t">${title}</div><div class="s">${subtitle}</div></div>${legendHtml?`<div class="lg">${legendHtml}</div>`:""}<div class="cb" style="position:relative"><svg></svg><div class="tip"></div></div>${footHtml?`<div class="foot">${footHtml}</div>`:""}${tableHtml?`<details class="tv"><summary>Data table</summary>${tableHtml}</details>`:""}`;
+  return {svg:el.querySelector("svg"),tip:el.querySelector(".tip")};
+}
+const lgItems=(items)=>items.map(([c,t,dash])=>dash?`<span><span class="rl"></span>${t}</span>`:`<span><i style="background:${c}"></i>${t}</span>`).join("");
+const tbl=(head,rows)=>`<table><thead><tr>${head.map((h,i)=>`<th class="${i<1?"l":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i<1?"l":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+// horizontal bars, sorted
+function hbars(id,title,sub,items,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=540,rowH=44,ml=150,mr=70,mt=8,H=mt+items.length*rowH+(opts.ref!=null?18:6),pw=W-ml-mr;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const max=opts.max??Math.max(...items.map(i=>i.stack?sum(i.stack.map(s=>s.v)):Math.max(i.v,i.whisker?i.whisker[1]:0)))*1.12, X=v=>ml+v/max*pw;
+  let s="";
+  items.forEach((it,k)=>{const y=mt+k*rowH+10,h=22;
+    s+=`<text class="pl" x="${ml-12}" y="${y+h/2+4}" text-anchor="end">${it.label}</text><rect x="${ml}" y="${y}" width="${pw}" height="${h}" fill="var(--track)"/>`;
+    if(it.stack){let x0=ml;it.stack.forEach((sg,j)=>{const w=sg.v/max*pw,last=j===it.stack.length-1;
+        s+=`<rect x="${x0}" y="${y}" width="${Math.max(0,w-(last?0:2))}" height="${h}" ${last?`rx="0"`:""} fill="${sg.c}" data-tip="${esc(`<div class=n>${it.label}</div><div>${sg.n}: <b>${sg.f(sg.v)}</b></div>`)}"/>`;x0+=w;});
+      s+=`<text class="vl" x="${x0+8}" y="${y+h/2+4}">${fmt(sum(it.stack.map(z=>z.v)))}</text>`;}
+    else{const w=X(it.v)-ml;s+=`<path d="M${ml},${y} H${ml+w-4} Q${ml+w},${y} ${ml+w},${y+4} V${y+h-4} Q${ml+w},${y+h} ${ml+w-4},${y+h} H${ml} Z" fill="${it.color}" data-tip="${esc(`<div class=n>${it.label}</div><div>${opts.metric||""} <b>${fmt(it.v)}</b></div>${it.extra||""}`)}"/>`;
+      if(it.whisker){const [a,b]=it.whisker;s+=`<line x1="${X(a)}" x2="${X(b)}" y1="${y+h/2}" y2="${y+h/2}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(a)}" x2="${X(a)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(b)}" x2="${X(b)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/>`;}
+      s+=`<text class="vl" x="${Math.max(X(it.v),it.whisker?X(it.whisker[1]):0)+8}" y="${y+h/2+4}">${fmt(it.v)}</text>`;}
+  });
+  if(opts.ref!=null){const x=X(opts.ref);s+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-14}" stroke="var(--ref)" stroke-dasharray="4 4"/><text x="${x}" y="${H-2}" text-anchor="middle">${opts.refLabel}</text>`;}
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+// grouped vertical bars
+function vgroups(id,title,sub,groups,series,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=opts.W||540,H=opts.H||300,ml=48,mr=12,mt=16,mb=opts.mb||52,pw=W-ml-mr,ph=H-mt-mb;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const vals=groups.flatMap(g=>series.map(se=>se.get(g)));
+  let Y,ticks,base;
+  if(opts.log){const lo=Math.log10(opts.lo||0.5),hi=Math.log10(Math.max(...vals)*1.4);Y=v=>mt+ph-(Math.log10(v)-lo)/(hi-lo)*ph;ticks=opts.ticks.filter(t=>Math.log10(t)>=lo&&Math.log10(t)<=hi);base=mt+ph;}
+  else{const hi=opts.max??Math.max(...vals)*1.15;Y=v=>mt+ph-v/hi*ph;ticks=opts.ticks||niceTicks(0,hi,5);base=Y(0);}
+  let s="";for(const t of ticks)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${opts.tick?opts.tick(t):t}</text>`;
+  const gw=pw/groups.length,bw=Math.min(opts.bw||30,(gw-16)/series.length-2);
+  groups.forEach((g,i)=>{const cx=ml+gw*i+gw/2,x0=cx-(series.length*(bw+2)-2)/2;
+    series.forEach((se,j)=>{const v=se.get(g),x=x0+j*(bw+2),top=Y(v),hh=Math.max(1,base-top),r=Math.min(4,hh);
+      s+=`<path d="M${x},${base} V${top+r} Q${x},${top} ${x+r},${top} H${x+bw-r} Q${x+bw},${top} ${x+bw},${top+r} V${base} Z" fill="${se.color}"/>`;
+      if(opts.labels)s+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" style="font-size:10.5px;fill:var(--ink)">${fmt(v)}</text>`;
+      s+=`<rect x="${x-1}" y="${mt}" width="${bw+2}" height="${ph}" fill="transparent" data-tip="${esc(`<div class=n>${se.name}</div><div class=k>${g.label}</div><div><b>${fmt(v)}</b></div>`)}"/>`;});
+    s+=`<text class="pl" x="${cx}" y="${base+18}" text-anchor="middle" style="font-size:12px">${g.label}</text>${g.sub?`<text x="${cx}" y="${base+33}" text-anchor="middle">${g.sub}</text>`:""}`;});
+  if(opts.ref!=null)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(opts.ref)}" y2="${Y(opts.ref)}" stroke="var(--ref)" stroke-dasharray="5 4" stroke-width="1.5"/>${opts.refLabel?`<text x="${W-mr}" y="${Y(opts.ref)-6}" text-anchor="end">${opts.refLabel}</text>`:""}`;
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${base}" y2="${base}" stroke="var(--rule)"/>`;
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+
+
+const C=D.cells, IT=D.items, M=D.models;
+const f1=v=>v.toFixed(1), f2=v=>v.toFixed(2), sg=v=>(v>=0?"+":"")+v.toFixed(1);
+const gap=c=>c.score-c.ref, ok=c=>c.score>=c.ref-3;
+const runsOf=k=>C.filter(c=>c.item===k);
+const STATUS={"Passed audit":"pass","Passed gate":"pass","Floor item":"floor","Saturated":"sat"};
+document.getElementById("upd").textContent="Updated "+D.updated;
+const nOp=C.filter(c=>c.model==="opus").length, okOp=C.filter(c=>c.model==="opus"&&ok(c)).length;
+const beatRec=C.filter(c=>c.ref===100&&["q5","q6","q7"].includes(c.item)&&c.score>100).length, recRuns=C.filter(c=>["q5","q6","q7"].includes(c.item)).length;
+document.getElementById("summary").innerHTML=`Across ${IT.length} tasks and ${nOp} Claude runs, <b>${okOp} of ${nOp}</b> finish within 3 points of the task’s reference or above it. On the three record tasks the runs beat the record <b>${beatRec} times in ${recRuns}</b> — two of those tasks (q5, q7) are now saturated. The misses concentrate where the program must decide what carries over from the practice worlds: q3 (all three runs below the baseline) and q6 (two of three far below the record).`;
+document.getElementById("kpis").innerHTML=[
+ ["Tasks",IT.length,"2 saturated · 1 floor item"],
+ ["Runs",C.length,`${nOp} Claude · ${C.length-nOp} GPT (q2 only)`],
+ ["At or above reference",`${okOp}/${nOp}`,"Claude runs, within 3 points"],
+ ["Records beaten",`${beatRec}/${recRuns}`,"q5, q6, q7 runs"]
+].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+document.getElementById("phr").textContent=`CODE Bench · Dec 16, 2026 · development runs`;
+
+// ---------- board ----------
+document.getElementById("board").innerHTML=`<table><thead><tr><th class="l">Task</th><th class="l">0 = · 100 =</th><th>Reference</th><th>Claude r1</th><th>r2</th><th>r3</th><th>GPT</th><th class="l">Status</th></tr></thead><tbody>${
+ IT.map(t=>{const R=runsOf(t.code),ref=R[0].ref,cl=r=>{const c=R.find(x=>x.model==="opus"&&x.run===r);return c?`<span class="${ok(c)?"up":"dn"}">${f1(c.score)}</span>`:"—"},g=R.find(x=>x.model==="gpt");
+ return `<tr><td class="l"><b>${t.code}</b> ${t.name}<br><span class="mono">${D.tt[t.tt].name}</span></td><td class="l" style="font-size:13px;color:var(--ink2)">${t.zero} · ${t.hundred}</td><td>${f1(ref)}<br><span class="mono">${ref===100?"record / best known":"baseline"}</span></td><td>${cl("r1")}</td><td>${cl("r2")}</td><td>${cl("r3")}</td><td>${g?`<span class="${ok(g)?"up":"dn"}">${f1(g.score)}</span>`:"—"}</td><td class="l"><span class="st ${STATUS[t.status]}">${t.status}</span></td></tr>`}).join("")
+}</tbody></table>`;
+document.getElementById("boardfoot").innerHTML=`Green = within 3 points of the reference or above; red = more than 3 below. Scores are not comparable across tasks (different zeros and hundreds), so there is no overall total. q1: the method from the original paper has not been scored on the same seeds yet and is not shown. q3: the reference is the hierarchical empirical-Bayes baseline on the same frozen sheet (49.4 / 46.9 / 39.2 for r1 / r2 / r3; shown is r1’s). q7: scores are against the record at test time; r2’s program has since replaced it.`;
+
+// ---------- gap chart ----------
+(function(){
+  const {svg,tip}=shell("p-gap","Score minus reference, per run","One row per task; square = Claude run, circle = GPT",lgItems([["var(--s-anthropic)","Claude (cloud agent)"],["var(--s-openai)","GPT (q2 only)"],["","reference",1]]),"q3 runs are compared with the baseline on their own sheet. Run labels on hover.");
+  const W=1100,rowH=40,ml=300,mr=30,mt=20,H=mt+IT.length*rowH+40,lo=-50,hi=15,X=v=>ml+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-ml-mr);
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  let s="";for(let t=-50;t<=15;t+=10){s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt-6}" y2="${mt+IT.length*rowH}" stroke="var(--grid)"/><text x="${X(t)}" y="${mt+IT.length*rowH+18}" text-anchor="middle">${t>0?"+"+t:t}</text>`;}
+  s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${mt-6}" y2="${mt+IT.length*rowH}" stroke="var(--ref)" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+  s+=`<text x="${(ml+W-mr)/2}" y="${H-4}" text-anchor="middle" style="letter-spacing:.08em">SCORE − REFERENCE (POINTS, TASK UNITS)</text>`;
+  IT.forEach((t,i)=>{const y=mt+i*rowH+rowH/2;s+=`<text class="pl" x="${ml-12}" y="${y+4}" text-anchor="end" style="font-size:12px">${t.code} · ${t.name.length>38?t.name.slice(0,36)+"…":t.name}</text>`;
+    runsOf(t.code).forEach((c,j)=>{const x=X(gap(c)),yy=y+(j%2?5:-5),col=M[c.model].color,tipH=esc(`<div class=n>${t.code} · ${c.model==="gpt"?"GPT":"Claude"} ${c.run}</div><div>Score <b>${f2(c.score)}</b> vs reference ${f2(c.ref)} (${sg(gap(c))})</div>${c.cause?`<div>${D.causes[c.cause].name}</div>`:""}`);
+      s+=c.model==="gpt"?`<circle cx="${x}" cy="${yy}" r="7" fill="${col}" stroke="#fff" stroke-width="2" data-tip="${tipH}"/>`:`<rect x="${x-7}" y="${yy-7}" width="14" height="14" rx="2" fill="${col}" stroke="#fff" stroke-width="2" data-tip="${tipH}"/>`;
+      if(gap(c)<lo)s+=`<text x="${X(lo)+12}" y="${yy+4}" style="font-size:11px">${sg(gap(c))} →</text>`;});});
+  svg.innerHTML=s;bindTips(svg,tip);
+})();
+
+// ---------- causes ----------
+(function(){
+  const keys=Object.keys(D.causes).sort((a,b)=>sum(C.filter(c=>c.cause===b).map(c=>c.lost))-sum(C.filter(c=>c.cause===a).map(c=>c.lost)));
+  const max=Math.max(...C.map(c=>c.lost));
+  const el=document.getElementById("p-cause");
+  const nL=C.filter(c=>c.cause).length;
+  el.innerHTML=`<div class="card-h"><div class="t">Shortfall by cause</div><div class="s">${nL} of ${C.length} runs fall more than 3 points short; each is assigned one cause. Bars are per run.</div></div>
+  <div class="pad"><table><thead><tr><th class="l">Cause</th><th class="l" style="width:26%">Points short, per run</th><th class="l">What it means</th><th class="l">Evidence</th></tr></thead><tbody>${
+   keys.map(k=>{const R=C.filter(c=>c.cause===k);return `<tr><td class="l" style="font-weight:600;width:16%">${D.causes[k].name}<br><span class="mono">${R.map(c=>c.item+" "+c.run).join(" · ")}</span></td><td class="l">${R.map(c=>`<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="display:inline-block;height:11px;width:${Math.max(2,c.lost/max*200)}px;background:var(--s-anthropic);border-radius:0 3px 3px 0"></span><span style="font:12px var(--mono)">${c.item} ${c.run} · ${f1(c.lost)}</span></div>`).join("")}</td><td class="l" style="color:var(--ink2);font-size:13px">${D.causes[k].desc}</td><td class="l" style="font-size:12px;color:var(--ink2)">${D.causes[k].evidence}</td></tr>`}).join("")
+  }</tbody></table></div>
+  <div class="foot">Organizer classification, coded by one person from the delivered programs, the scoring outputs and the world generators; one cause per run. Points are in each task’s own units and are not added across tasks. Fairness: the q3 statement does not warn that hidden worlds link features to long-run dynamics differently from the practice worlds (the two practice worlds already differ from each other); the q6 statement does not describe how the forecast relates to the effect, though the practice answers reveal it. No run of q2, q5 or q7 fell short.</div>`;
+})();
+
+// ---------- types ----------
+(function(){
+  const TT=Object.keys(D.tt);
+  const op=k=>C.filter(c=>c.model==="opus"&&IT.find(t=>t.code===c.item).tt===k);
+  const cks=Object.keys(D.causes);
+  document.getElementById("p-tt").innerHTML=`<div class="card-h"><div class="t">By what the model delivers</div><div class="s">Claude runs only. Last columns: runs short by each cause.</div></div><div class="pad"><table><thead><tr><th class="l">Type</th><th class="l">Tasks</th><th>Runs</th><th>At / above reference</th><th>Median vs reference</th>${cks.map(k=>`<th>${D.causes[k].name.split(" ").slice(0,3).join(" ")}…</th>`).join("")}</tr></thead><tbody>${
+    TT.map(k=>{const R=op(k);return `<tr><td class="l"><b>${D.tt[k].name}</b><br><span style="font-size:13px;color:var(--ink2)">${D.tt[k].desc}</span></td><td class="l">${IT.filter(t=>t.tt===k).map(t=>t.code).join(", ")}</td><td>${R.length}</td><td>${R.filter(ok).length}/${R.length}</td><td>${sg(med(R.map(gap)))}</td>${cks.map(c=>`<td>${R.filter(r=>r.cause===c).length||"·"}</td>`).join("")}</tr>`}).join("")
+  }</tbody></table></div><div class="foot">The allocation-policy row mixes q5 (all three runs above the record) and q6 (two of three far below); the type alone does not predict difficulty.</div>`;
+  document.getElementById("p-trap").innerHTML=`<div class="card-h"><div class="t">By the trap each task is built around</div><div class="s">One trap per task, as designed. “Warned” records whether the task statement tells the model about it.</div></div><div class="pad"><table><thead><tr><th class="l">Task</th><th class="l">Trap</th><th class="l">Warned in the statement?</th><th>Claude runs at / above reference</th><th class="l">Cause when short</th></tr></thead><tbody>${
+    IT.map(t=>{const R=C.filter(c=>c.item===t.code&&c.model==="opus"),cs=[...new Set(R.filter(c=>c.cause).map(c=>D.causes[c.cause].name))];return `<tr><td class="l"><b>${t.code}</b></td><td class="l">${t.trap}</td><td class="l" style="font-size:13px;color:var(--ink2)">${t.fair}</td><td>${R.filter(ok).length}/${R.length}</td><td class="l" style="font-size:13px">${cs.join("; ")||"—"}</td></tr>`}).join("")
+  }</tbody></table></div>`;
+})();
+
+// ---------- behavior ----------
+(function(){
+  const pc=C.filter(c=>c.practice_const), npc=C.filter(c=>!c.practice_const), stt=C.filter(c=>c.selftest);
+  const sh=R=>R.filter(c=>!ok(c)).length;
+  document.getElementById("bkpis").innerHTML=[
+   ["Transcripts kept","0/"+C.length,"development runs; formal runs will keep them"],
+   ["Ships practice-fitted numbers",`${pc.length}/${C.length}`,"q3 ×3, q6 r1"],
+   ["Header reports a practice self-test",`${stt.length}/${C.length}`,"q3, q6, q7 runs"],
+   ["Short of reference",`${sh(pc)}/${pc.length} vs ${sh(npc)}/${npc.length}`,"ships practice numbers vs not"]
+  ].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+  document.getElementById("p-beh").innerHTML=`<div class="card-h"><div class="t">Program features, per run</div><div class="s">Read from each delivered program. ✓ = present.</div></div><div class="pad"><table><thead><tr><th class="l">Run</th><th>Ships numbers fitted on practice worlds</th><th>Reports a practice self-test</th><th>vs reference</th><th class="l">Where</th></tr></thead><tbody>${
+    C.map(c=>`<tr><td class="l">${c.item} ${c.model==="gpt"?"GPT":"Claude"} ${c.run}</td><td>${c.practice_const?"✓":"·"}</td><td>${c.selftest?"✓":"·"}</td><td class="${ok(c)?"up":"dn"}">${sg(gap(c))}</td><td class="l mono">${c.beh_note||""}</td></tr>`).join("")
+  }</tbody></table></div><div class="foot">Association only, and heavily confounded by task: every q3 run ships practice-fitted coefficients, and q3 is the hardest task here. The one run outside q3 that does (q6 r1, prior centred on values read from the practice answers) beat the record by 10 points. Shipping practice numbers is not wrong in itself; what failed in q3 is shipping numbers whose relationship is redrawn in every hidden world.</div>`;
+})();
+
+// ---------- runs ----------
+document.getElementById("runs").innerHTML=`<table><thead><tr><th class="l">Task</th><th class="l">Model · run</th><th>Score</th><th>Reference</th><th class="l">Reference is</th><th class="l">Note</th><th class="l">Source</th><th class="l">Program</th></tr></thead><tbody>${
+ C.map(c=>`<tr><td class="l">${c.item}</td><td class="l">${c.model==="gpt"?"GPT":"Claude"} ${c.run}</td><td><b>${f2(c.score)}</b></td><td>${f2(c.ref)}</td><td class="l" style="font-size:13px">${c.ref_kind}</td><td class="l" style="font-size:13px;color:var(--ink2)">${c.note}</td><td class="l mono">${c.src}</td><td class="l mono">${c.sha}…</td></tr>`).join("")
+}</tbody></table>`;
+</script>
+</body>
+</html>
