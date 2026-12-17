@@ -117,6 +117,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="pad" id="lb"></div>
   </div>
 
+  <section class="block" id="e2e">
+    <h2>End-to-end studies · first run</h2>
+    <p class="sub">24 simulated studies, one run each. 1.0 = as good as the expert policy; 0 = the trivial policy.</p>
+    <div class="panel" id="p-e2e"></div>
+  </section>
+
   <section class="block" id="tasks">
     <h2>What the bench covers</h2>
     <p class="sub">Scoring units by track. Twin tasks (two versions of one problem that need different answers) count as one unit and score only if both are right.</p>
@@ -199,7 +205,7 @@ function vgroups(id,title,sub,groups,series,fmt,opts={}){
 }
 
 
-const D={"updated":"12/16/2026","version":"D1.1","n_units":386,"weight_total":366.0,"groups":[{"name":"Decisions under uncertainty","units":66,"weight":46.0,"how":"Consultant tasks: read a brief and platform exports, recommend a launch, pilot or redesign decision. Scored by decision regret against the same-information optimum, settled on the hidden truth (0–1).","tasks":"A/B testing decisions, ramp-ups, interference, long-term effects, world-kernel decisions"},{"name":"Causal estimation and identification","units":296,"weight":296.0,"how":"Agent tasks with data (Python, offline) and reasoning tasks without data. Scored pass/fail on the identification verdict and the estimate within tolerance; paired twin tasks must both pass; many units must pass three independent runs.","tasks":"Confounding, IV, DiD, RD, synthetic control, mediation, survival, heterogeneity, multiple testing, adaptive experiments"},{"name":"End-to-end studies","units":24,"weight":24.0,"how":"Design, run and analyse a study inside a simulated environment generated at run time. Scored by a normalised outcome score (0–1).","tasks":"Full experiment lifecycle"}],"models":[{"name":"Claude Opus 5.5","setting":"Claude Code CLI · default effort","status":"Formal run not started"},{"name":"GPT-6.3-astra","setting":"Codex CLI · medium effort","status":"Formal run not started"},{"name":"Gemini 4 Neon","setting":"Antigravity CLI · medium","status":"Formal run not started"}],"rows":[]};
+const D={"updated":"12/17/2026","version":"D1.1","n_units":386,"weight_total":366.0,"groups":[{"name":"Decisions under uncertainty","units":66,"weight":46.0,"how":"Consultant tasks: read a brief and platform exports, recommend a launch, pilot or redesign decision. Scored by decision regret against the same-information optimum, settled on the hidden truth (0–1).","tasks":"A/B testing decisions, ramp-ups, interference, long-term effects, world-kernel decisions"},{"name":"Causal estimation and identification","units":296,"weight":296.0,"how":"Agent tasks with data (Python, offline) and reasoning tasks without data. Scored pass/fail on the identification verdict and the estimate within tolerance; paired twin tasks must both pass; many units must pass three independent runs.","tasks":"Confounding, IV, DiD, RD, synthetic control, mediation, survival, heterogeneity, multiple testing, adaptive experiments"},{"name":"End-to-end studies","units":24,"weight":24.0,"how":"Design, run and analyse a study inside a simulated environment generated at run time. Scored by a normalised outcome score (0–1).","tasks":"Full experiment lifecycle"}],"models":[{"name":"Claude Opus 5.5","setting":"Claude Code CLI · default effort","status":"Formal run not started"},{"name":"GPT-6.3-astra","setting":"Codex CLI · medium effort","status":"Formal run not started"},{"name":"Gemini 4 Neon","setting":"Antigravity CLI · medium","status":"Formal run not started"}],"rows":[],"e2e":{"model":"Claude Opus 5.5","runs":[{"ep":"A-E1","family":"A","score":1.0,"decision":"ship"},{"ep":"A-E2","family":"A","score":1.0,"decision":"ship"},{"ep":"A-E3","family":"A","score":0.991,"decision":"ship"},{"ep":"B-E1","family":"B","score":0.986,"decision":"no_ship"},{"ep":"B-E2","family":"B","score":0.898,"decision":"ship"},{"ep":"B-E3","family":"B","score":0.917,"decision":"no_ship"},{"ep":"B-E4","family":"B","score":0.979,"decision":"no_ship"},{"ep":"B-E5","family":"B","score":1.0,"decision":"ship"},{"ep":"B-E6","family":"B","score":0.937,"decision":"no_ship"},{"ep":"B-E7","family":"B","score":0.984,"decision":"no_ship"},{"ep":"F-E1","family":"F","score":0.984,"decision":"ship"},{"ep":"F-E2","family":"F","score":0.995,"decision":"ship"},{"ep":"F-E3","family":"F","score":0.995,"decision":"no_ship"},{"ep":"F-E4","family":"F","score":0.995,"decision":"no_ship"},{"ep":"H-E0","family":"H","score":0.823,"decision":"ship"},{"ep":"H-E1","family":"H","score":0.613,"decision":"no_ship"},{"ep":"H-E2","family":"H","score":0.619,"decision":"ship"},{"ep":"H-E3","family":"H","score":0.894,"decision":"no_ship"},{"ep":"H-E4","family":"H","score":0.762,"decision":"ship"},{"ep":"P-E1","family":"P","score":0.807,"decision":"no_ship"},{"ep":"P-E2","family":"P","score":0.981,"decision":"ship"},{"ep":"P-E3","family":"P","score":0.266,"decision":"no_ship"},{"ep":"P-E4","family":"P","score":0.812,"decision":"no_ship"},{"ep":"P-E5","family":"P","score":null,"decision":"ship"}],"families":{"A":"A · pilot or ship: value of evidence","B":"B · design under interference","F":"F · faulty logs: diagnose, rerun or repair","H":"H · novelty and run length","P":"P · profit, not the metric"}}};
 document.getElementById("upd").textContent="Bank "+D.version+" · updated "+D.updated;
 const scored=D.rows.length;
 document.getElementById("kpis").innerHTML=[["Scoring units",D.n_units,"weighted total "+D.weight_total.toFixed(0)],["Tracks",D.groups.length,"decision · estimation · end-to-end"],["Models",D.models.length,scored?scored+" scored":"formal runs pending"],["Runs per repeated unit",3,"all must pass"]].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
@@ -211,6 +217,24 @@ if(scored){
   document.getElementById("lbr").textContent="formal runs pending";
   document.getElementById("lb").innerHTML=`<p class="sub" style="margin:8px 0 14px">No scores yet. Development runs were used to build and audit the tasks; the board will show only formal runs from the organizer’s machine.</p>`+tbl(["Model","Setting","Status"],D.models.map(m=>[m.name,m.setting,`<span class="pend">${m.status}</span>`]));
 }
+// ---------- e2e ----------
+(function(){
+  const E=D.e2e; if(!E) return; const el=document.getElementById("p-e2e");
+  const R=E.runs, sc=R.filter(r=>r.score!=null), mean=sc.reduce((s,r)=>s+r.score,0)/sc.length;
+  const fams=Object.keys(E.families);
+  const W=1100,rowH=38,ml=300,mr=30,mt=14,H=mt+fams.length*rowH+36,X=v=>ml+v*(W-ml-mr);
+  let s="";
+  for(let v=0;v<=1.0001;v+=0.2)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${mt+fams.length*rowH}" stroke="var(--grid)"/><text x="${X(v)}" y="${mt+fams.length*rowH+16}" text-anchor="middle" style="font-size:10px">${v.toFixed(1)}</text>`;
+  s+=`<line x1="${X(1)}" x2="${X(1)}" y1="${mt}" y2="${mt+fams.length*rowH}" stroke="var(--ref)" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+  fams.forEach((f,i)=>{const Rf=R.filter(r=>r.family===f),y=mt+i*rowH+rowH/2,n=Rf.filter(r=>r.score!=null);
+    s+=`<text x="${ml-12}" y="${y+4}" text-anchor="end" style="font-size:12px;font-family:var(--sans)">${E.families[f]} <tspan style="fill:var(--ink2)">· ${n.length} runs</tspan></text>`;
+    Rf.forEach((r,j)=>{if(r.score==null)return;const x=X(Math.max(0,Math.min(1,r.score))),yy=y+((j%3)-1)*5,col=r.score>=0.9?"#4f9a5c":r.score>=0.7?"#d9822b":"#c2443a";
+      s+=`<circle cx="${x}" cy="${yy}" r="5.5" fill="${col}" fill-opacity=".9" stroke="#fff" stroke-width="1.5" data-tip="${esc(`<div class=n>${r.ep}</div><div>Score <b>${r.score.toFixed(3)}</b></div><div style="color:var(--ink2)">Decision: ${r.decision}</div>`)}"/>`;});});
+  el.innerHTML=`<div class="kpis" style="margin:0;padding:18px 18px 0;grid-template-columns:repeat(4,1fr)"><div class="kpi"><div class="l">Model</div><div class="v" style="font-size:22px">${E.model}</div></div><div class="kpi"><div class="l">Studies scored</div><div class="v">${sc.length}/${R.length}</div></div><div class="kpi"><div class="l">Mean score</div><div class="v">${mean.toFixed(2)}</div></div><div class="kpi"><div class="l">At or above 0.9</div><div class="v">${sc.filter(r=>r.score>=0.9).length}/${sc.length}</div></div></div>
+  <div class="cb" style="position:relative"><svg viewBox="0 0 ${W} ${H}">${s}</svg><div class="tip"></div></div>
+  <div class="foot">Each dot is one study. Green ≥ 0.9, orange 0.7–0.9, red below 0.7. One study (P-E5) has no score: its expert policy scores below the always-ship policy, so the scale is undefined there.</div>`;
+  bindTips(el.querySelector("svg"),el.querySelector(".tip"));
+})();
 document.getElementById("groups").innerHTML=`<table><thead><tr><th>Track</th><th>Units</th><th>Share of score</th><th>What the model does and how it is scored</th></tr></thead><tbody>${D.groups.map(g=>`<tr><td><b>${g.name}</b><br><span style="color:var(--ink2);font-size:13px">${g.tasks}</span></td><td class="n">${g.units}</td><td class="n">${(100*g.weight/D.weight_total).toFixed(0)}%</td><td>${g.how}</td></tr>`).join("")}</tbody></table>`;
 </script>
 </body>
