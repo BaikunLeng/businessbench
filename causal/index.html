@@ -150,7 +150,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
   <div class="summary" id="summary"></div>
 
   <div class="panel big" id="index">
-    <div class="ph"><div class="t">Causal Experiment Bench<span>First round</span></div><div class="r" id="phr"></div></div>
+    <div class="ph"><div class="t">Causal Experiment Bench<span>First round</span></div></div>
     <div class="ctl">
       <label for="ysel">↕ Score</label><select id="ysel"></select>
       <label for="xsel" style="margin-left:12px">↔ X-axis</label>
@@ -169,7 +169,6 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 
   <section class="block" id="analysis">
     <h2>Analysis</h2>
-    <p class="sub" id="ansub"></p>
     <div class="grid">
       <div class="panel" id="p-main"></div>
       <div class="panel" id="p-unit"></div>
@@ -188,7 +187,6 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
     <p class="sub">Every failed task, attributed to the check that failed. For tasks where the model delivers a program, the program was rerun on the hidden data and the error or the deviation on each copy was read; for the others, the grader’s per-check record was used. One cause per failed task.</p>
     <div class="panel" id="p-cause"></div>
     <div style="height:18px"></div>
-    <div class="panel" id="p-overlap"></div>
   </section>
 
   <section class="block" id="areas">
@@ -214,10 +212,6 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
     <div class="panel" id="p-heat"></div>
   </section>
 
-  <section class="block">
-    <h2>Ranking</h2>
-    <div id="rank"></div>
-  </section>
 
   <section class="block" id="tasks2">
     <h2>What the bench covers</h2>
@@ -321,9 +315,7 @@ const modelLg=lgItems(BY.map(m=>[m.color,m.name]));
 const fails=(m,I)=>(I||ALL).filter(i=>C(m,i)[0]<1);
 
 document.getElementById("ftr").textContent="© 2026 Business Bench · Causal Experiment Bench · "+D.updated_long;
-document.getElementById("phr").textContent=`Causal Experiment Bench · ${D.updated_short} · ${MODELS.length} models · ${ALL.length} tasks`;
 document.getElementById("labs").innerHTML="Lab:"+Object.entries(LABS).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join("");
-document.getElementById("ansub").textContent=`All charts use the same ${ALL.length} first-round tasks per model: ${EST.length} estimation and identification tasks, scored pass or fail, and ${KW.length} decision tasks, scored 0–1. Hover any mark for exact values; open “Data table” under a chart for the numbers.`;
 
 // ---------- causes (computed first; the summary uses them) ----------
 const lost={},exm={};
@@ -443,15 +435,8 @@ hbars("p-eff","Cost per task passed","Total cost ÷ tasks passed, estimation and
   const uniq=a=>[...new Set(a)];
   document.getElementById("p-cause").innerHTML=`<div class="card-h"><div class="t">Lost points by cause</div><div class="s">${BY.map(m=>`${m.name} loses ${lostTot(m).toFixed(1)} points`).join("; ")} over ${ALL.length} tasks. The two largest causes — ${ckeys.slice(0,2).map(k=>CAUSES[k].name.toLowerCase()).join(" and ")} — account for ${BY.map(m=>pct0(ckeys.slice(0,2).reduce((s,k)=>s+(lost[m.k][k]||0),0)/lostTot(m))).join(", ")} of them.</div></div>
   <div class="lg">${modelLg}</div>
-  <div style="padding:6px 20px 14px"><table style="background:transparent"><thead><tr><th class="l">Cause</th><th class="l" style="width:26%">Points lost</th><th class="l">What it means</th><th class="l" style="width:26%">Where</th></tr></thead><tbody>${
-   ckeys.map(k=>`<tr><td class="l" style="font-weight:600">${CAUSES[k].name}</td><td class="l">${BY.map(m=>{const v=lost[m.k][k]||0;return `<div class="barc"><span class="b" style="width:${Math.max(2,v/max*170)}px;background:${m.color}"></span><span class="n">${fmtN(+v.toFixed(1))}</span></div>`}).join("")}</td><td class="l" style="color:var(--ink2);font-size:13px">${CAUSES[k].desc}</td><td class="l" style="font:11px var(--mono);color:var(--ink2)">${uniq(exm[k]).join(" · ")}</td></tr>`).join("")
-  }</tbody></table></div>
-  <div class="foot">${D.cause_foot}</div>`;
-  const rowsO=[[3,"No model passes"],[2,"Two models fail"],[1,"One model fails"]];
-  const who=k=>{const o={};ALL.forEach(i=>{if(nf[i]===k)MODELS.forEach(m=>{if(C(m,i)[0]<1)o[m.k]=(o[m.k]||0)+1})});return o};
-  document.getElementById("p-overlap").innerHTML=`<div class="card-h"><div class="t">Do the models fail the same tasks?</div><div class="s">${ALL.length-cnt(0)} tasks are failed by at least one model. ${cnt(1)} of them are failed by exactly one, so most failures are specific to a model rather than to the task.</div></div>
-  <div style="padding:6px 20px 14px"><table style="background:transparent"><thead><tr><th class="l"></th><th>Tasks</th>${BY.map(m=>`<th>${m.name}</th>`).join("")}<th class="l" style="width:48%">Which</th></tr></thead><tbody>${
-   rowsO.map(([k,l])=>`<tr><td class="l" style="font-weight:600;white-space:nowrap">${l}</td><td>${cnt(k)}</td>${BY.map(m=>`<td>${who(k)[m.k]||0}</td>`).join("")}<td class="l" style="font:11px var(--mono);color:var(--ink2)">${k>1?ALL.filter(i=>nf[i]===k).map(i=>T[i].i).join(" · "):"—"}</td></tr>`).join("")
+  <div style="padding:6px 20px 14px"><table style="background:transparent"><thead><tr><th class="l">Cause</th><th class="l" style="width:26%">Points lost</th><th class="l">What it means</th></tr></thead><tbody>${
+   ckeys.map(k=>`<tr><td class="l" style="font-weight:600">${CAUSES[k].name}</td><td class="l">${BY.map(m=>{const v=lost[m.k][k]||0;return `<div class="barc"><span class="b" style="width:${Math.max(2,v/max*170)}px;background:${m.color}"></span><span class="n">${fmtN(+v.toFixed(1))}</span></div>`}).join("")}</td><td class="l" style="color:var(--ink2);font-size:13px">${CAUSES[k].desc}</td></tr>`).join("")
   }</tbody></table></div>`;
 })();
 
@@ -505,8 +490,6 @@ hbars("p-eff","Cost per task passed","Total cost ÷ tasks passed, estimation and
 })();
 
 // ---------- ranking ----------
-document.getElementById("rank").innerHTML=tbl(["#","Model","Setting","Estimation tasks","Decision units","Units cleared","Cost","Median time"],
-  BY.map((m,i)=>[`<span class="rk">${i+1}</span>`,`<b>${m.name}</b>`,m.setting,`${fmtN(m.estN)} / ${EST.length} · ${pct(m.est)}`,`${m.kwU.toFixed(2)} / ${D.kw_units}`,`${m.unitS.toFixed(1)} / ${m.unitN}`,usd(m.costTot),Math.round(m.sec)+" s"]));
 document.getElementById("groups").innerHTML=`<table style="background:transparent"><thead><tr><th class="l">Track</th><th>Units</th><th>Share of score</th><th class="l">What the model does and how it is scored</th></tr></thead><tbody>${D.tracks.map(g=>`<tr><td class="l"><b>${g.name}</b><br><span style="color:var(--ink2);font-size:13px">${g.tasks}</span></td><td>${g.units}</td><td>${(100*g.weight/D.weight_total).toFixed(0)}%</td><td class="l">${g.how}</td></tr>`).join("")}</tbody></table>`;
 </script>
 </body>
