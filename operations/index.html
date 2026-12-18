@@ -124,7 +124,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="../">Business Bench</a>
-  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a><a href="#units">Units</a></nav>
+  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a><a href="#units">All tasks</a></nav>
 </div></div>
 <main class="wrap">
   <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / Operations Bench</div>
@@ -138,8 +138,8 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
       <label for="ysel">↕ Score</label><select id="ysel"></select>
       <label for="xsel" style="margin-left:12px">↔ X-axis</label>
       <select id="xsel">
-        <option value="cost">Cost per unit-round (USD)</option>
-        <option value="tok">Output tokens per unit-round</option>
+        <option value="cost">Cost per task run (USD)</option>
+        <option value="tok">Output tokens per task run</option>
         <option value="sec">Median time per session (s)</option>
       </select>
       <span class="spacer"></span>
@@ -166,12 +166,12 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 
   <section class="block" id="tasks">
     <h2>Results by task</h2>
-    <p class="sub">Each column is a scoring unit; each small cell is one round. For week-by-week tasks a round is the mean over three paired seeds; for the contractor tasks a round is the mean of the two arms (document vs. spoken). Grey = not run yet.</p>
+    <p class="sub">Each column is a task; each small cell is one round. For week-by-week tasks a round is the mean over three paired seeds; for the contractor tasks a round is the mean of the two arms (document vs. spoken). Grey = not run yet.</p>
     <div class="panel" id="p-heat"></div>
   </section>
 
   <section class="block" id="units">
-    <h2>Scoring units</h2>
+    <h2>All tasks</h2>
     <p class="sub">All 42 tasks. Scores are means over three rounds.</p>
     <div class="panel" id="utbl"></div>
   </section>
@@ -281,9 +281,9 @@ document.getElementById("labs").innerHTML="Lab:"+Object.entries(LABS).map(([k,c]
 
 // ---------- main scatter ----------
 const ysel=document.getElementById("ysel");
-ysel.innerHTML=`<option value="score">Overall score</option><option value="passRate">Pass rate (unit ≥ 0.9)</option>`+FAMS.map(f=>`<option value="f_${f[0]}">Area · ${f[1]}</option>`).join("");
+ysel.innerHTML=`<option value="score">Overall score</option><option value="passRate">Pass rate (task ≥ 0.9)</option>`+FAMS.map(f=>`<option value="f_${f[0]}">Area · ${f[1]}</option>`).join("");
 const S={y:"score",x:"cost",front:true,log:false};
-const XL={cost:["COST PER UNIT-ROUND (USD)",v=>"$"+v.toFixed(2),"Cost per unit-round",usd],tok:["OUTPUT TOKENS PER UNIT-ROUND",v=>kfmt(v),"Output tokens per unit-round",v=>Math.round(v).toLocaleString()],sec:["MEDIAN TIME PER SESSION (S)",v=>Math.round(v)+"s","Median time per session",v=>v.toFixed(0)+" s"]};
+const XL={cost:["COST PER TASK RUN (USD)",v=>"$"+v.toFixed(2),"Cost per task run",usd],tok:["OUTPUT TOKENS PER TASK RUN",v=>kfmt(v),"Output tokens per task run",v=>Math.round(v).toLocaleString()],sec:["MEDIAN TIME PER SESSION (S)",v=>Math.round(v)+"s","Median time per session",v=>v.toFixed(0)+" s"]};
 const yv=m=>S.y.startsWith("f_")?(m.fam[S.y.slice(2)]?.score??null):m[S.y];
 const ylabel=()=>S.y==="score"?"OVERALL SCORE":S.y==="passRate"?"PASS RATE":"AREA · "+FN[S.y.slice(2)].toUpperCase();
 const xv=m=>m[S.x];
@@ -291,7 +291,7 @@ function drawScatter(){
   const svg=document.getElementById("sc"),W=1120,H=520,ml=66,mr=28,mt=26,mb=56,pw=W-ml-mr,ph=H-mt-mb;
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
   const MM=MODELS.filter(m=>xv(m)!=null&&yv(m)!=null);
-  if(!MM.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No unit finished by both models yet for this view.</text>`;return}
+  if(!MM.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No task finished by both models yet for this view.</text>`;return}
   const xs=MM.map(xv); let lo,hi,X;
   if(S.log){lo=Math.min(...xs)/2.5;hi=Math.max(...xs)*2.5;X=v=>ml+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*pw;}
   else{lo=0;hi=Math.max(...xs)*1.6;X=v=>ml+(v-lo)/(hi-lo)*pw;}
@@ -309,7 +309,7 @@ function drawScatter(){
   const LB=[];
   for(const m of MM){const cx=X(xv(m)),cy=Y(yv(m));
     s+=`<rect x="${cx-11}" y="${cy-11}" width="22" height="22" rx="3" fill="${m.color}" stroke="#fff" stroke-width="2"/>`;LB.push({cx,cy,name:m.name});
-    s+=`<rect x="${cx-24}" y="${cy-24}" width="48" height="48" fill="transparent" data-tip="${esc(`<div class=n>${m.name}</div><div class=k>${m.lab} · ${m.setting}</div><div>Score: <b>${pct(yv(m))}</b> (n = ${S.y.startsWith("f_")?m.fam[S.y.slice(2)].n:m.n} units)</div><div>${XL[S.x][2]}: <b>${XL[S.x][3](xv(m))}</b></div>`)}"/>`;}
+    s+=`<rect x="${cx-24}" y="${cy-24}" width="48" height="48" fill="transparent" data-tip="${esc(`<div class=n>${m.name}</div><div class=k>${m.lab} · ${m.setting}</div><div>Score: <b>${pct(yv(m))}</b> (n = ${S.y.startsWith("f_")?m.fam[S.y.slice(2)].n:m.n} tasks)</div><div>${XL[S.x][2]}: <b>${XL[S.x][3](xv(m))}</b></div>`)}"/>`;}
   {const placed=[];for(const l of LB.sort((p,q)=>p.cx-q.cx)){const w=l.name.length*7.4+8,a0=l.cx<ml+70?"start":l.cx>ml+pw-70?"end":"middle",t0=a0==="start"?l.cx-11:a0==="end"?l.cx+11:l.cx;
     const box=c=>c.anc==="start"?c.tx:c.anc==="end"?c.tx-w:c.tx-w/2;
     const hit=c=>{const x0=box(c),y=c.y;return y-14<2||y>mt+ph-2||x0<2||x0+w>ml+pw+mr-2||placed.some(q=>Math.abs(q.y-y)<16&&x0<q.x1&&q.x0<x0+w)||LB.some(o=>o!==l&&Math.abs(o.cy-(y-4))<16&&x0<o.cx+12&&o.cx-12<x0+w);};
@@ -326,27 +326,27 @@ drawScatter();
 // ---------- panels ----------
 if(nm){
 const modelLg=lgItems(BY.map(m=>[m.color,m.name]));
-hbars("p-score","Overall score",`Equal-weight mean over the ${nm} units both models finished`,
-  BY.map(m=>({label:m.name,v:m.score,color:m.color,extra:`<div class=k>n = ${m.n} units</div>`})),f3,{max:1,metric:"Score:",
-  table:tbl(["Model","Score","Units"],BY.map(m=>[m.name,f3(m.score),m.n]))});
-hbars("p-pass","Pass rate","Share of those units with a score of 0.9 or more",
+hbars("p-score","Overall score",`Equal-weight mean over the ${nm} tasks both models finished`,
+  BY.map(m=>({label:m.name,v:m.score,color:m.color,extra:`<div class=k>n = ${m.n} tasks</div>`})),f3,{max:1,metric:"Score:",
+  table:tbl(["Model","Score","Tasks"],BY.map(m=>[m.name,f3(m.score),m.n]))});
+hbars("p-pass","Pass rate","Share of those tasks with a score of 0.9 or more",
   BY.map(m=>({label:m.name,v:m.passRate,color:m.color,extra:`<div class=k>${m.pass} of ${m.n}</div>`})),pct0,{max:1,metric:"Passed:",
-  table:tbl(["Model","Passed","Units","Rate"],BY.map(m=>[m.name,m.pass,m.n,pct(m.passRate)]))});
+  table:tbl(["Model","Passed","Tasks","Rate"],BY.map(m=>[m.name,m.pass,m.n,pct(m.passRate)]))});
 const fg=FAMS.filter(f=>BY.every(m=>m.fam[f[0]]));
-if(fg.length)vgroups("p-fam","Score by area","Equal-weight mean over compared units in each area (n units below the label)",
-  fg.map(f=>({label:f[1],sub:`n = ${BY[0].fam[f[0]].n} units`,f:f[0]})),BY.map(m=>({name:m.name,color:m.color,get:g=>m.fam[g.f].score})),f3,
+if(fg.length)vgroups("p-fam","Score by area","Equal-weight mean over compared tasks in each area (n tasks below the label)",
+  fg.map(f=>({label:f[1],sub:`n = ${BY[0].fam[f[0]].n} tasks`,f:f[0]})),BY.map(m=>({name:m.name,color:m.color,get:g=>m.fam[g.f].score})),f3,
   {W:1100,H:320,bw:60,max:1,labels:true,ticks:[0,.25,.5,.75,1],tick:t=>t.toFixed(2),legend:modelLg,ref:PASS,refLabel:"pass 0.9",
-   foot:"Areas with few units finished are examples, not area-level estimates.",
-   table:tbl(["Area","Units",...BY.map(m=>m.name)],fg.map(f=>[f[1],BY[0].fam[f[0]].n,...BY.map(m=>f3(m.fam[f[0]].score))]))});
+   foot:"Areas with few tasks finished are examples, not area-level estimates.",
+   table:tbl(["Area","Tasks",...BY.map(m=>m.name)],fg.map(f=>[f[1],BY[0].fam[f[0]].n,...BY.map(m=>f3(m.fam[f[0]].score))]))});
 else document.getElementById("p-fam").style.display="none";
 const okc=BY.every(m=>m.costTot!=null);
-if(okc){hbars("p-cost","Cost to run these units",`Total USD across ${BY[0].nur} unit-rounds, at published standard API prices`,
-  BY.map(m=>({label:m.name,v:m.costTot,color:m.color,extra:`<div class=k>${usd(m.cost)} per unit-round</div>`})),usd,{metric:"Total:",
-  table:tbl(["Model","Total","Per unit-round","Unit-rounds"],BY.map(m=>[m.name,usd(m.costTot),usd(m.cost),m.nur]))});
- hbars("p-eff","Cost per unit passed","Total cost ÷ units passed (lower is better)",
-  BY.map(m=>({label:m.name,v:m.pass?m.costTot/m.pass:0,color:m.color,extra:m.pass?"":"<div class=k>no unit passed</div>"})),usd,{metric:"Per pass:",
+if(okc){hbars("p-cost","Cost to run these tasks",`Total USD across ${BY[0].nur} task runs, at published standard API prices`,
+  BY.map(m=>({label:m.name,v:m.costTot,color:m.color,extra:`<div class=k>${usd(m.cost)} per task run</div>`})),usd,{metric:"Total:",
+  table:tbl(["Model","Total","Per task run","Task runs"],BY.map(m=>[m.name,usd(m.costTot),usd(m.cost),m.nur]))});
+ hbars("p-eff","Cost per task passed","Total cost ÷ tasks passed (lower is better)",
+  BY.map(m=>({label:m.name,v:m.pass?m.costTot/m.pass:0,color:m.color,extra:m.pass?"":"<div class=k>no task passed</div>"})),usd,{metric:"Per pass:",
   table:tbl(["Model","Total cost","Passed","Cost per pass"],BY.map(m=>[m.name,usd(m.costTot),m.pass,m.pass?usd(m.costTot/m.pass):"—"]))});}
-if(BY.every(m=>m.outTot!=null))hbars("p-tok","Output tokens used","Total output tokens across the compared unit-rounds",
+if(BY.every(m=>m.outTot!=null))hbars("p-tok","Output tokens used","Total output tokens across the compared task runs",
   BY.map(m=>m.reasonTot==null?({label:m.name,v:m.outTot,color:m.color}):({label:m.name,stack:[{n:"Reasoning",v:m.reasonTot,c:"var(--t-reason)",f:v=>Math.round(v).toLocaleString()},{n:"Answer & tool calls",v:m.outTot-m.reasonTot,c:"var(--t-answer)",f:v=>Math.round(v).toLocaleString()}]})),
   v=>kfmt(v),{metric:"Output:",legend:lgItems([["var(--t-reason)","Reasoning"],["var(--t-answer)","Answer & tool calls"]]),
   table:tbl(["Model","Output tokens","Of which reasoning"],BY.map(m=>[m.name,m.outTot.toLocaleString(),m.reasonTot==null?"not reported":m.reasonTot.toLocaleString()]))});
@@ -356,17 +356,18 @@ if(BY.every(m=>m.sec!=null))hbars("p-time","Time per session","Median wall-clock
 // per-unit dots (score vs. round spread), now a panel
 (function(){
   const el=document.getElementById("p-dots");
-  el.innerHTML=`<div class="card-h"><div class="t">Unit score and round-to-round spread</div><div class="s">One point per unit and model (compared units, compared rounds). Hollow = below 0.9. Spread needs at least two rounds.</div></div><div class="lg">${lgItems(BY.map(m=>[m.color,m.name]))}</div><div class="cb" style="position:relative"><svg></svg><div class="tip"></div></div>`;
+  const sw=m=>MATCH.filter(U=>{const s=stat(m.name,U.u,common(U.u));return s&&s.range>=0.4}).length;
+  el.innerHTML=`<div class="card-h"><div class="t">Most tasks score the same every round; a few swing widely</div><div class="s">Each point is one task for one model: its mean score over the rounds, against the gap between its best and worst round. Tasks that swing by 0.4 or more: ${BY.map(m=>m.name+" "+sw(m)).join(", ")}.</div></div><div class="lg">${lgItems(BY.map(m=>[m.color,m.name]))}<span><i style="background:var(--ink3);border-radius:50%"></i>passed (0.9 or more)</span><span><i style="background:none;border:1.6px solid var(--ink3);border-radius:50%;box-sizing:border-box"></i>not passed</span></div><div class="cb" style="position:relative"><svg></svg><div class="tip"></div></div>`;
   const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),W=1100,H=380,ml=56,mr=20,mt=14,mb=44,pw=W-ml-mr,ph=H-mt-mb;
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
   const pts=BY.flatMap(m=>MATCH.map(U=>({m,U,s:stat(m.name,U.u,common(U.u))})));
-  if(!MATCH.some(U=>common(U.u).length>1)){el.querySelector(".cb").innerHTML=`<div class="note" style="padding:8px 6px 14px">Shown once both models have finished a second round of at least one unit.</div>`;return}const hi=Math.max(0.1,...pts.map(p=>p.s.range))*1.1,X=v=>ml+v/hi*pw,Y=v=>mt+ph-v*ph;
+  if(!MATCH.some(U=>common(U.u).length>1)){el.querySelector(".cb").innerHTML=`<div class="note" style="padding:8px 6px 14px">Shown once both models have finished a second round of at least one task.</div>`;return}const hi=Math.max(0.1,...pts.map(p=>p.s.range))*1.1,X=v=>ml+v/hi*pw,Y=v=>mt+ph-v*ph;
   let s=`<rect x="${ml}" y="${mt}" width="${pw}" height="${Y(PASS)-mt}" fill="var(--good)" opacity=".6"/>`;
   for(let t=0;t<=1.0001;t+=0.2)s+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${t.toFixed(1)}</text>`;
-  for(const t of niceTicks(0,hi,6))s+=`<text x="${X(t)}" y="${mt+ph+18}" text-anchor="middle">${t.toFixed(2)}</text>`;
-  s+=`<text x="${ml+pw/2}" y="${H-6}" text-anchor="middle" style="letter-spacing:.08em">ROUND-TO-ROUND RANGE (BEST − WORST)</text>`;
+  for(const t of niceTicks(0,hi,6))s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${mt+ph}" stroke="var(--grid)"/><text x="${X(t)}" y="${mt+ph+18}" text-anchor="middle">${t.toFixed(2)}</text>`;
+  s+=`<text x="${ml+pw/2}" y="${H-6}" text-anchor="middle" style="letter-spacing:.08em">GAP BETWEEN BEST AND WORST ROUND</text>`;
   for(const p of pts){const cx=X(p.s.range),cy=Y(p.s.mean),ok=p.s.mean>=PASS;
-    s+=`<circle cx="${cx}" cy="${cy}" r="7" fill="${ok?p.m.color:"#fff"}" stroke="${p.m.color}" stroke-width="2.2"/><rect x="${cx-10}" y="${cy-10}" width="20" height="20" fill="transparent" data-tip="${esc(`<div class=n>${p.U.u}</div><div class=k>${p.m.name} · ${p.U.name}</div><div>Unit <b>${f3(p.s.mean)}</b> · rounds ${p.s.rounds.map(f3).join(" / ")}</div>`)}"/>`;}
+    s+=`<circle cx="${cx}" cy="${cy}" r="5" fill="${ok?p.m.color:"#fff"}" fill-opacity="${ok?.5:.35}" stroke="${p.m.color}" stroke-width="1.6" stroke-opacity=".9"/><rect x="${cx-10}" y="${cy-10}" width="20" height="20" fill="transparent" data-tip="${esc(`<div class=n>${p.U.u}</div><div class=k>${p.m.name} · ${p.U.name}</div><div>Task <b>${f3(p.s.mean)}</b> · rounds ${p.s.rounds.map(f3).join(" / ")}</div>`)}"/>`;}
   svg.innerHTML=s;bindTips(svg,tip);
 })();
 }else ["p-score","p-pass","p-fam","p-cost","p-tok","p-time","p-eff","p-dots"].forEach(id=>document.getElementById(id).style.display="none");
@@ -374,7 +375,7 @@ if(BY.every(m=>m.sec!=null))hbars("p-time","Time per session","Median wall-clock
 // ---------- per-unit cells ----------
 (function(){
   const el=document.getElementById("p-heat");
-  el.innerHTML=`<div class="card-h"><div class="t">Per-unit results</div><div class="s">Rows are models; each unit has three cells, one per round. Colour runs from red (0) to green (1). Hover for details.</div></div><div class="lg">${lgItems(FAMS.map(f=>[f[2],f[1]]))}</div><div class="cb" style="position:relative;overflow-x:auto"><svg></svg><div class="tip"></div></div>`;
+  el.innerHTML=`<div class="card-h"><div class="t">Per-task results</div><div class="s">Rows are models; each task has three cells, one per round. Colour runs from red (0) to green (1). Hover for details.</div></div><div class="lg">${lgItems(FAMS.map(f=>[f[2],f[1]]))}</div><div class="cb" style="position:relative;overflow-x:auto"><svg></svg><div class="tip"></div></div>`;
   const svg=el.querySelector("svg"),tip=el.querySelector(".tip");
   const cw=8,gap=1,ug=6,ml=130,mt=8,rowH=30,uw=3*cw+2*gap,W=ml+UNITS.length*(uw+ug)+20,H=mt+MODELS.length*rowH+70;
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.minWidth=W+"px";
@@ -394,7 +395,7 @@ if(BY.every(m=>m.sec!=null))hbars("p-time","Time per session","Median wall-clock
 (function(){
   const cols=BY.map(m=>m.name);
   const order=[...UNITS].sort((a,b)=>a.f.localeCompare(b.f)||a.u.localeCompare(b.u));
-  document.getElementById("utbl").innerHTML=`<table><thead><tr><th class="l">Unit</th><th class="l">Task</th><th class="l">Area</th><th class="l">Role</th>${cols.map(c=>`<th>${c}</th><th class="l">n</th>`).join("")}</tr></thead><tbody>`+
+  document.getElementById("utbl").innerHTML=`<table><thead><tr><th class="l">ID</th><th class="l">Task</th><th class="l">Area</th><th class="l">Role</th>${cols.map(c=>`<th>${c}</th><th class="l">n</th>`).join("")}</tr></thead><tbody>`+
   order.map(U=>`<tr><td class="l" style="white-space:nowrap">${U.u}</td><td class="l note">${U.name}</td><td class="l">${FN[U.f]}</td><td class="l">${U.role}</td>${cols.map(c=>{const s=stat(c,U.u,rounds(c,U.u));const n=ROWS.filter(r=>r.m===c&&r.u===U.u).length;
     return s?`<td style="white-space:nowrap">${f3(s.mean)} ${s.mean>=PASS?'<span class="pill ok">pass</span>':""}</td><td class="l note">${n}</td>`:`<td class="note">not run</td><td class="l note">${n||""}</td>`}).join("")}</tr>`).join("")+`</tbody></table>`;
 })();
