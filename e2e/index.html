@@ -10,8 +10,8 @@
   --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
   --rule:#e4dfd3; --grid:#ece8de; --dot:#d9d3c4; --track:#f1eee6;
   --good:#e7efe3; --bad:#f6e9e6; --good-ink:#3f6b3a; --bad-ink:#9a4a3c;
-  --s-openai:#257de0; --s-anthropic:#f47230; --s-oracle:#b3ad9e;
-  --t-answer:#00b894; --t-reason:#6a4ce2;
+  --s-openai:#2f5d9b; --s-anthropic:#c9603a; --s-oracle:#b3ad9e;
+  --t-answer:#57a995; --t-reason:#7a68b5;
   --pass:#3f8f4a; --wide:#e2b04a; --miss:#d9534f;
   --ref:#6f6a5e;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
@@ -81,7 +81,7 @@ th{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var
 footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;color:var(--ink2);font-size:13px}
 @media(max-width:700px){.lead{font-size:19px}.ph .t span{display:block;margin:2px 0 0}}
 
-:root{--s-google:#2a9d6a}
+:root{--s-google:#2a9d7c}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:34px 0 0}
 .kpi{border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:16px 18px}
 .kpi .l{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
@@ -378,7 +378,7 @@ scatter("p-ex","Evidence score against final score","Families B, F and H, where 
   const seen={};[...NP].sort((a,b)=>a.p-b.p).forEach(r=>{const k=Math.round(r.p*40),n=seen[k]=(seen[k]||0)+1;s+=`<circle cx="${X(r.p)}" cy="${mt+70-12*n+2}" r="5.5" fill="${r.decision==="ship"?"#4f9a5c":"#8a8577"}" stroke="#fff" stroke-width="1.5" data-tip="${esc(`<div class=n>${r.ep}</div><div>Stated probability <b>${Math.round(r.p*1000)/10}%</b></div><div style="color:var(--ink2)">Decision: ${r.decision.replace("_"," ")}</div>`)}"/>`;});
   svg.innerHTML=s;bindTips(svg,tip);})();
 // profit family
-vgroups("p-worlds","How often its launch rule ships","Simulated worlds in which each rule launches, family P",PF.map(r=>({label:r.ep,sub:"",k:r.ep,r})),[{name:"The model’s rule",color:"#f47230",get:g=>g.r.nship[0]},{name:"The expert’s rule",color:"#5e5a4f",get:g=>g.r.nship[1]},{name:"Worlds where launching pays",color:"#cfc8b6",get:g=>g.r.nprof}],v=>v,{legend:lgItems([["#f47230","The model’s rule"],["#5e5a4f","The expert’s rule"],["#cfc8b6","Worlds where launching pays"]]),foot:"A rule that ships in more worlds than launching pays in is too loose; one that ships in fewer is too cautious."});
+vgroups("p-worlds","How often its launch rule ships","Simulated worlds in which each rule launches, family P",PF.map(r=>({label:r.ep,sub:"",k:r.ep,r})),[{name:"The model’s rule",color:"#c9603a",get:g=>g.r.nship[0]},{name:"The expert’s rule",color:"#5e5a4f",get:g=>g.r.nship[1]},{name:"Worlds where launching pays",color:"#cfc8b6",get:g=>g.r.nprof}],v=>v,{legend:lgItems([["#c9603a","The model’s rule"],["#5e5a4f","The expert’s rule"],["#cfc8b6","Worlds where launching pays"]]),foot:"A rule that ships in more worlds than launching pays in is too loose; one that ships in fewer is too cautious."});
 hbars("p-pval","Value captured, against the expert","The model’s launch rule as a share of the expert’s value",PF.filter(r=>r.score!=null).map(r=>({label:r.ep,v:Math.max(0,r.score),color:scol(r.score),extra:`<div class=k>model ${money(r.ev[1])} · expert ${money(r.ev[2])}</div>`})),f2,{max:1,metric:"Share:"});
 // action sequence
 (function(){const {svg,tip}=shell("p-seq","What it did, step by step","Every call to the study tool, in order, one row per study",lgItems([["#cfc8b6","Describe the setting"],["#8a8577","Look up history"],["#e2b04a","Price a design"],["#7a5cc2","Run an experiment"],["#1d1b16","Commit the decision"]]),"Most studies follow the same arc: read the setting, price one or two designs, run them, commit. The shortest studies commit without running anything.");

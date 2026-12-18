@@ -10,8 +10,8 @@
   --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
   --rule:#e4dfd3; --grid:#ece8de; --dot:#d9d3c4; --track:#f1eee6;
   --good:#e7efe3; --bad:#f6e9e6; --good-ink:#3f6b3a; --bad-ink:#9a4a3c;
-  --s-openai:#257de0; --s-anthropic:#f47230; --s-oracle:#b3ad9e;
-  --t-answer:#00b894; --t-reason:#6a4ce2;
+  --s-openai:#2f5d9b; --s-anthropic:#c9603a; --s-oracle:#b3ad9e;
+  --t-answer:#57a995; --t-reason:#7a68b5;
   --pass:#3f8f4a; --wide:#e2b04a; --miss:#d9534f;
   --ref:#6f6a5e;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
@@ -113,6 +113,21 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 .tl .sc .v small{font:13px var(--sans);color:var(--ink3)}
 .tl .rf{font-size:12px;color:var(--ink3);margin-top:10px}
 @media(max-width:720px){.tl .fd,.tl .sc{grid-template-columns:1fr}.tl .cov{grid-template-columns:1fr;gap:2px}.tl .cov dd{margin-bottom:8px}}
+.chainp{border:1px solid var(--rule);background:var(--card);border-radius:4px}
+.chain{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);margin-top:10px}
+.stp{padding:16px 18px 18px;border-right:1px solid var(--rule);position:relative}
+.stp:last-child{border-right:0}
+.stp:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:22px;width:24px;height:24px;border-radius:50%;background:var(--card);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink2);z-index:1}
+.stp .no{font:11px var(--mono);letter-spacing:.1em;color:var(--ink3)}
+.stp .qq{font-family:var(--serif);font-size:17px;line-height:1.3;color:var(--ink);margin:6px 0 12px;min-height:66px}
+.stp .rw{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--ink2)}
+.stp .rw .bx{grid-column:1/-1;height:8px;background:var(--track);border-radius:2px;overflow:hidden}
+.stp .rw .bx i{display:block;height:100%;border-radius:2px}
+.stp .rw b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.stp .vd{margin-top:14px;font-size:13px;line-height:1.4;color:var(--ink2);border-left:3px solid var(--rule);padding-left:9px}
+.stp .vd.y{border-color:#4f9a5c}
+.stp .vd.n{border-color:#c2443a}
+@media(max-width:900px){.chain{grid-template-columns:1fr 1fr}.stp:nth-child(2){border-right:0}.stp:nth-child(-n+2){border-bottom:1px solid var(--rule)}.stp::after{display:none !important}.stp .qq{min-height:0}}
 </style>
 </head>
 <body>
@@ -409,12 +424,14 @@ vgroups("p-fam","Hidden-variant score by task area","Share of hidden-variant poi
   }</tbody></table></div>`;
   // behavior KPIs
   const cnt=(m,f)=>R2(m).filter(f).length;
-  document.getElementById("bkpis").innerHTML=[
-   ["Read the README while answering",BY.map(m=>`${cnt(m,r=>r.readme_read)}/18`).join(" · "),"every run, both models"],
-   ["Program reads the notes at run time",BY.map(m=>`${cnt(m,r=>r.notes_rt)}/18`).join(" · "),BY.map(m=>m.name).join(" · ")],
-   ["Tested own program on altered data",BY.map(m=>`${cnt(m,r=>r.tested.length)}/18`).join(" · "),BY.map(m=>m.name).join(" · ")],
-   ["Runs that tested a changed sentence in the README","0 · 0","one run changed a date in a source document"]
-  ].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+  (function(){const n=nTasks,el=document.getElementById("bkpis"),row=(m,v)=>`<div class="rw"><span>${m.name}</span><b>${v} of ${n}</b><span class="bx"><i style="width:${v/n*100}%;background:${m.color}"></i></span></div>`;
+   const steps=[
+    ["Did it read the notes while working?",m=>cnt(m,r=>r.readme_read),"y","Yes. Every run opened the README."],
+    ["Does its program read the notes again when it runs?",m=>cnt(m,r=>r.notes_rt),"n","Rarely. What it read is written into the code, so a later change to the notes cannot reach the answer."],
+    ["Did it test its own program on altered inputs?",m=>cnt(m,r=>r.tested.length),"y","Often. Most runs changed their input files to see whether the program still held up."],
+    ["Did any test change a sentence in the notes?",m=>0,"n","Never. One run changed a date in a source document; none touched the wording of the notes."]];
+   el.className="chainp";el.style.marginTop="0";
+   el.innerHTML=`<div class="card-h"><div class="t">Why a changed note never reaches the answer</div><div class="s">Four questions asked of every run, ${n} per model. Read left to right.</div></div><div class="chain">${steps.map(([q,f,k,v],i)=>`<div class="stp"><div class="no">STEP ${i+1}</div><div class="qq">${q}</div>${BY.map(m=>row(m,f(m))).join("")}<div class="vd ${k}">${v}</div></div>`).join("")}</div>`;})();
   const TK=Object.keys(AN.test);
   const tCount=(m,k)=>cnt(m,r=>r.tested.includes(k));
   vgroups("p-tested","What the agents tested","Number of runs (of 18) that altered their own input files to check the program, by kind of alteration",

@@ -10,8 +10,8 @@
   --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
   --rule:#e4dfd3; --grid:#ece8de; --dot:#d9d3c4; --track:#f1eee6;
   --good:#e7efe3; --bad:#f6e9e6; --good-ink:#3f6b3a; --bad-ink:#9a4a3c;
-  --s-openai:#257de0; --s-anthropic:#f47230; --s-oracle:#b3ad9e;
-  --t-answer:#00b894; --t-reason:#6a4ce2;
+  --s-openai:#2f5d9b; --s-anthropic:#c9603a; --s-oracle:#b3ad9e;
+  --t-answer:#57a995; --t-reason:#7a68b5;
   --pass:#3f8f4a; --wide:#e2b04a; --miss:#d9534f;
   --ref:#6f6a5e;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
@@ -242,7 +242,7 @@ function vgroups(id,title,sub,groups,series,fmt,opts={}){
 const KNOWN={"claude-opus-5-5":{lab:"Anthropic",color:"var(--s-anthropic)",setting:"Claude Code, default"},"gpt-6.3-astra":{lab:"OpenAI",color:"var(--s-openai)",setting:"Codex CLI, medium reasoning"}};
 const MODELS=[...new Set(ROWS.map(r=>r.m))].map(n=>Object.assign({name:n},KNOWN[n]||{lab:"?",color:"#888",setting:"?"}));
 const LABS={Anthropic:"var(--s-anthropic)",OpenAI:"var(--s-openai)"};
-const FAMS=[["A","Single dataset","#2b7bb9"],["B","Company environments","#c8642d"],["C","Probe tasks","#6a4ce2"],["D","Operations management","#2f8f6a"]];
+const FAMS=[["A","Single dataset","#2b7bb9"],["B","Company environments","#c8642d"],["C","Probe tasks","#7a68b5"],["D","Operations management","#2f8f6a"]];
 const FC=Object.fromEntries(FAMS.map(f=>[f[0],f[2]])), FN=Object.fromEntries(FAMS.map(f=>[f[0],f[1]]));
 const PASS=0.9, NU=UNITS.length, SEEDS={"B-精工-v2":3,"B-精工-v3":3,"B-面馆-v1":3};
 const need=u=>SEEDS[u]||(u.startsWith("B-城南")?2:1);
