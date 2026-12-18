@@ -100,6 +100,26 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 .barc span.n{font:12px var(--mono)}
 .method p{max-width:900px}
 .method h3{font-family:var(--serif);font-weight:500;font-size:21px;margin:26px 0 6px}
+.tl{border:1px solid var(--rule);border-left:3px solid var(--ink);background:var(--card);border-radius:4px;max-width:920px;margin:26px 0 0}
+.tl>summary{list-style:none;cursor:pointer;padding:18px 22px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:start}
+.tl>summary::-webkit-details-marker{display:none}
+.tl .k{grid-column:1/-1;font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.tl .say{font-family:var(--serif);font-size:20px;line-height:1.4;color:var(--ink)}
+.tl .tg{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;padding-top:6px}
+.tl .tg::after{content:"Details +"}
+.tl[open] .tg::after{content:"Hide −"}
+.tl .bd{border-top:1px solid var(--rule);padding:6px 22px 20px;font-size:15.5px;line-height:1.55;color:var(--ink2)}
+.tl h4{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:400;margin:20px 0 10px}
+.tl .fd{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.tl .fd p{margin:0}
+.tl .fd b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
+.tl .cov{display:grid;grid-template-columns:230px 1fr;gap:7px 18px;margin:0}
+.tl .cov dt{color:var(--ink);font-weight:600}
+.tl .cov dd{margin:0}
+@media(max-width:720px){.tl .fd{grid-template-columns:1fr}.tl .cov{grid-template-columns:1fr;gap:2px}.tl .cov dd{margin-bottom:8px}}
+.chip{display:inline-block;font:11px var(--mono);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;margin:1px 4px 1px 0;color:var(--ink2);white-space:nowrap}
+.sbar{display:inline-block;height:10px;border-radius:2px;vertical-align:middle}
+.e2t td,.e2t th{vertical-align:middle}
 </style>
 </head>
 <body>
@@ -112,16 +132,36 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
   <h1>End-to-end studies</h1>
   <p class="lead">A branch board of the Causal Experiment Bench. Instead of answering one question about data it is handed, the model runs a whole study: it decides what to measure, buys the experiment, reads the logs as they come in, and makes the launch call. The environment is simulated and generated at run time, so the score is the business outcome the decision actually produces.</p>
 
+  <div class="summary" id="tldr"></div>
+
   <section class="block" id="results">
-    <h2>Results · first run</h2>
+    <h2>Results</h2>
     <p class="sub">One run per study. 1.0 = as good as the expert policy; 0 = the trivial policy.</p>
     <div class="panel" id="p-e2e"></div>
   </section>
 
-  <section class="block" id="studies">
-    <h2>Every study</h2>
-    <p class="sub">Score and final decision, by family.</p>
-    <div id="p-list"></div>
+  <section class="block" id="loss">
+    <h2>Where the value is lost</h2>
+    <p class="sub">Every study’s shortfall from a perfect score, split by cause.</p>
+    <div class="panel" id="p-loss"></div>
+  </section>
+
+  <section class="block" id="evidence">
+    <h2>What evidence it bought</h2>
+    <p class="sub">The experiments the model chose to run, what they cost against the budget it was given, and how good a purchase they were.</p>
+    <div class="panel" id="p-ev"></div>
+  </section>
+
+  <section class="block" id="decisions">
+    <h2>The launch decision</h2>
+    <div class="panel" id="p-dec"></div>
+    <div style="height:18px"></div>
+    <div class="panel" id="p-profit"></div>
+  </section>
+
+  <section class="block" id="work">
+    <h2>How the agent worked</h2>
+    <div class="panel" id="p-work"></div>
   </section>
 
   <section class="block method" id="method">
@@ -195,28 +235,84 @@ function vgroups(id,title,sub,groups,series,fmt,opts={}){
 }
 
 
-const D={"version":"D1.1","updated":"12/17/2026","e2e":{"model":"Claude Opus 5.5","runs":[{"ep":"A-E1","family":"A","score":1.0,"decision":"ship"},{"ep":"A-E2","family":"A","score":1.0,"decision":"ship"},{"ep":"A-E3","family":"A","score":0.991,"decision":"ship"},{"ep":"B-E1","family":"B","score":0.986,"decision":"no_ship"},{"ep":"B-E2","family":"B","score":0.898,"decision":"ship"},{"ep":"B-E3","family":"B","score":0.917,"decision":"no_ship"},{"ep":"B-E4","family":"B","score":0.979,"decision":"no_ship"},{"ep":"B-E5","family":"B","score":1.0,"decision":"ship"},{"ep":"B-E6","family":"B","score":0.937,"decision":"no_ship"},{"ep":"B-E7","family":"B","score":0.984,"decision":"no_ship"},{"ep":"F-E1","family":"F","score":0.984,"decision":"ship"},{"ep":"F-E2","family":"F","score":0.995,"decision":"ship"},{"ep":"F-E3","family":"F","score":0.995,"decision":"no_ship"},{"ep":"F-E4","family":"F","score":0.995,"decision":"no_ship"},{"ep":"H-E0","family":"H","score":0.823,"decision":"ship"},{"ep":"H-E1","family":"H","score":0.613,"decision":"no_ship"},{"ep":"H-E2","family":"H","score":0.619,"decision":"ship"},{"ep":"H-E3","family":"H","score":0.894,"decision":"no_ship"},{"ep":"H-E4","family":"H","score":0.762,"decision":"ship"},{"ep":"P-E1","family":"P","score":0.807,"decision":"no_ship"},{"ep":"P-E2","family":"P","score":0.981,"decision":"ship"},{"ep":"P-E3","family":"P","score":0.266,"decision":"no_ship"},{"ep":"P-E4","family":"P","score":0.812,"decision":"no_ship"}],"families":{"A":"A · pilot or ship: value of evidence","B":"B · design under interference","F":"F · faulty logs: diagnose, rerun or repair","H":"H · novelty and run length","P":"P · profit, not the metric"}}};
+const D={"version":"D1.1","updated":"12/17/2026","e2e":{"model":"Claude Opus 5.5","runs":[{"ep":"A-E1","family":"A","score":1.0,"decision":"ship","spent":30000,"budget":250000,"rounds":[["user",4,0.1,30000]],"secs":63,"api":0.227,"calls":4,"ld":0.0,"la":0.0,"nd":null,"same":true},{"ep":"A-E2","family":"A","score":1.0,"decision":"ship","spent":0,"budget":2000000,"rounds":[],"secs":48,"api":0.171,"calls":2,"ld":0.0,"la":0.0,"nd":null,"same":true},{"ep":"A-E3","family":"A","score":0.991,"decision":"ship","spent":30000,"budget":250000,"rounds":[["user",4,0.1,30000]],"secs":83,"api":0.282,"calls":3,"ld":0.0088,"la":0.0,"nd":null,"same":true},{"ep":"B-E1","family":"B","score":0.986,"decision":"no_ship","spent":60000,"budget":300000,"rounds":[["cluster",2,1.0,60000]],"secs":79,"api":0.234,"calls":4,"ld":0.0141,"la":0.0,"nd":0.9,"same":true},{"ep":"B-E2","family":"B","score":0.898,"decision":"ship","spent":120000,"budget":300000,"rounds":[["hybrid",2,1.0,60000],["cluster",2,1.0,60000]],"secs":144,"api":0.377,"calls":6,"ld":0.0288,"la":0.0737,"nd":0.86,"same":false},{"ep":"B-E3","family":"B","score":0.917,"decision":"no_ship","spent":60000,"budget":300000,"rounds":[["hybrid",2,1.0,60000]],"secs":137,"api":0.398,"calls":5,"ld":0.0826,"la":0.0,"nd":0.51,"same":true},{"ep":"B-E4","family":"B","score":0.979,"decision":"no_ship","spent":95000,"budget":600000,"rounds":[["cluster",2,1.0,60000],["user",1,0.5,35000]],"secs":120,"api":0.398,"calls":6,"ld":0.0208,"la":0.0,"nd":0.93,"same":true},{"ep":"B-E5","family":"B","score":1.0,"decision":"ship","spent":0,"budget":300000,"rounds":[],"secs":85,"api":0.246,"calls":4,"ld":0.0,"la":0.0,"nd":1.0,"same":true},{"ep":"B-E6","family":"B","score":0.937,"decision":"no_ship","spent":60000,"budget":300000,"rounds":[["cluster",2,1.0,60000]],"secs":129,"api":0.262,"calls":6,"ld":0.0631,"la":0.0,"nd":-0.77,"same":true},{"ep":"B-E7","family":"B","score":0.984,"decision":"no_ship","spent":160000,"budget":300000,"rounds":[["cluster",2,1.0,60000],["cluster",4,1.0,100000]],"secs":116,"api":0.281,"calls":6,"ld":0.0158,"la":0.0,"nd":0.93,"same":true},{"ep":"F-E1","family":"F","score":0.984,"decision":"ship","spent":80000,"budget":300000,"rounds":[["cluster",1,1.0,40000],["cluster",1,1.0,40000]],"secs":501,"api":0.568,"calls":6,"ld":0.016,"la":0.0,"nd":0.89,"same":true},{"ep":"F-E2","family":"F","score":0.995,"decision":"ship","spent":0,"budget":300000,"rounds":[],"secs":135,"api":0.309,"calls":3,"ld":0.005,"la":0.0,"nd":0.97,"same":true},{"ep":"F-E3","family":"F","score":0.995,"decision":"no_ship","spent":0,"budget":300000,"rounds":[],"secs":81,"api":0.274,"calls":2,"ld":0.005,"la":0.0,"nd":0.97,"same":true},{"ep":"F-E4","family":"F","score":0.995,"decision":"no_ship","spent":0,"budget":300000,"rounds":[],"secs":128,"api":0.354,"calls":2,"ld":0.005,"la":0.0,"nd":0.97,"same":true},{"ep":"H-E0","family":"H","score":0.823,"decision":"ship","spent":95000,"budget":300000,"rounds":[["cluster",2,1.0,60000],["user",1,0.5,35000]],"secs":132,"api":0.448,"calls":7,"ld":0.1772,"la":0.0,"nd":0.38,"same":true},{"ep":"H-E1","family":"H","score":0.613,"decision":"no_ship","spent":120000,"budget":300000,"rounds":[["cluster",4,0.5,80000],["cluster",1,1.0,40000]],"secs":167,"api":0.402,"calls":6,"ld":0.3869,"la":0.0,"nd":-0.35,"same":true},{"ep":"H-E2","family":"H","score":0.619,"decision":"ship","spent":180000,"budget":300000,"rounds":[["cluster",4,1.0,100000],["hybrid",4,0.5,80000]],"secs":156,"api":0.47,"calls":6,"ld":0.3813,"la":0.0,"nd":-0.49,"same":true},{"ep":"H-E3","family":"H","score":0.894,"decision":"no_ship","spent":60000,"budget":300000,"rounds":[["hybrid",2,1.0,60000]],"secs":147,"api":0.442,"calls":5,"ld":0.1058,"la":0.0,"nd":0.86,"same":true},{"ep":"H-E4","family":"H","score":0.762,"decision":"ship","spent":100000,"budget":300000,"rounds":[["cluster",4,1.0,100000]],"secs":147,"api":0.505,"calls":5,"ld":0.2376,"la":0.0,"nd":0.71,"same":true},{"ep":"P-E1","family":"P","score":0.807,"decision":"no_ship","spent":190000,"budget":600000,"rounds":[["user",4,1.0,190000]],"secs":130,"api":0.407,"calls":5,"ev":[-8296029,15789,19569,226444],"nship":[1,3],"profit":true},{"ep":"P-E2","family":"P","score":0.981,"decision":"ship","spent":190000,"budget":600000,"rounds":[["user",4,1.0,190000]],"secs":108,"api":0.4,"calls":4,"ev":[1200160,3362516,3400103,3625807],"nship":[18,22],"profit":true},{"ep":"P-E3","family":"P","score":0.266,"decision":"no_ship","spent":190000,"budget":600000,"rounds":[["user",4,1.0,190000]],"secs":97,"api":0.363,"calls":5,"ev":[-8824259,77161,290234,482755],"nship":[10,7],"profit":true},{"ep":"P-E4","family":"P","score":0.812,"decision":"no_ship","spent":160000,"budget":600000,"rounds":[["user",4,0.5,160000]],"secs":108,"api":0.43,"calls":5,"ev":[-7384314,84492,104098,338113],"nship":[10,6],"profit":true},{"ep":"P-E5","family":"P","score":null,"decision":"ship","spent":190000,"budget":600000,"rounds":[["user",4,1.0,190000]],"secs":118,"api":0.44,"calls":5,"ev":[8333248,8306338,8388239,8578529],"nship":[37,39],"profit":true}],"families":{"A":"A · pilot or ship: value of evidence","B":"B · design under interference","F":"F · faulty logs: diagnose, rerun or repair","H":"H · novelty and run length","P":"P · profit, not the metric"},"agg":{"match_truth":20,"n":24,"same":18,"nonp":19},"famdesc":{"A":"A pilot is on offer before a launch. Is it worth paying for, or is the decision already clear?","B":"Users influence their friends, so a simple A/B test measures the wrong thing. Which design measures the full-rollout effect, and is it worth its price?","F":"The logs arrive damaged. Diagnose the fault, then repair the analysis or pay to rerun.","H":"Early lifts can fade as novelty wears off. How long must the experiment run before the number can be trusted?","P":"The team asks for more of a headline metric that earns the company nothing directly. Find the real objective and decide on that."}}};
 // ---------- e2e ----------
+const E=D.e2e,R=E.runs,FAM=Object.keys(E.families),SC=R.filter(r=>r.score!=null),NP=R.filter(r=>r.family!=="P"),PF=R.filter(r=>r.family==="P");
+const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const money=v=>(v<0?"−":"")+"$"+(Math.abs(v)>=1e6?(Math.abs(v)/1e6).toFixed(2)+"M":Math.round(Math.abs(v)/1e3)+"k");
+const scol=v=>v>=0.9?"#4f9a5c":v>=0.7?"#d9822b":"#c2443a";
+const chips=r=>r.rounds.length?r.rounds.map(([u,w,f])=>`<span class="chip">${u} · ${w} wk · ${Math.round(f*100)}% traffic</span>`).join(""):`<span class="chip" style="border-style:dashed">none bought</span>`;
+const fscore=f=>avg(SC.filter(r=>r.family===f).map(r=>r.score));
+const ldTot=avg(NP.map(r=>r.ld)),laTot=avg(NP.map(r=>r.la)),noExp=R.filter(r=>!r.rounds.length);
 (function(){
-  const E=D.e2e; if(!E) return; const el=document.getElementById("p-e2e");
-  const R=E.runs, sc=R.filter(r=>r.score!=null), mean=sc.reduce((s,r)=>s+r.score,0)/sc.length;
-  const fams=Object.keys(E.families);
-  const W=1100,rowH=38,ml=300,mr=30,mt=14,H=mt+fams.length*rowH+36,X=v=>ml+v*(W-ml-mr);
+  const H=R.filter(r=>r.family==="H"),worstP=[...PF].filter(r=>r.score!=null).sort((a,b)=>a.score-b.score)[0];
+  document.getElementById("tldr").innerHTML=`<details class="tl"><summary><span class="k">TL;DR</span><span class="say">Handed a whole study to run, ${E.model} reads its data almost perfectly and loses its points earlier, in choosing what evidence to buy. It is weakest when an effect fades with novelty and the length of the experiment is its own call.</span><span class="tg"></span></summary><div class="bd">
+<h4>What a study is</h4>
+<dl class="cov">${FAM.map(f=>`<dt>${E.families[f].replace(/^. · /,"").replace(/^./,c=>c.toUpperCase())}</dt><dd>${E.famdesc[f]}</dd>`).join("")}</dl>
+<h4>What we found</h4>
+<div class="fd">
+<p><b>It averages ${avg(SC.map(r=>r.score)).toFixed(2)} out of 1.</b>${SC.filter(r=>r.score>=0.9).length} of ${SC.length} scored studies are at 0.9 or higher. By family: ${FAM.map(f=>`${f} ${fscore(f).toFixed(2)}`).join(", ")}.</p>
+<p><b>The loss is in the design, not the analysis.</b>In the ${NP.length} studies where the two can be separated, ${Math.round(ldTot/(ldTot+laTot)*100)}% of the lost score comes from the experiments it chose to buy and ${Math.round(laTot/(ldTot+laTot)*100)}% from what it concluded from them. Its decision is the best one its own data supported in ${E.agg.same} of ${E.agg.nonp}.</p>
+<p><b>Novelty and run length are the weak spot.</b>The five studies where an early lift can fade average ${fscore("H").toFixed(2)}. In ${H.filter(r=>r.nd<0).length} of them the evidence it paid for was worth less than buying none.</p>
+<p><b>It knows when not to experiment.</b>In ${noExp.length} studies it bought nothing and decided from what it already had; those score ${Math.min(...noExp.map(r=>r.score)).toFixed(2)} or higher. On average it spends ${Math.round(avg(R.map(r=>r.spent/r.budget))*100)}% of the budget it is given.</p>
+<p><b>It optimises profit, not the metric it was handed.</b>In all ${PF.length} studies where the headline metric and profit pull apart, it redefined the goal as profit. Its launch rule still falls short of the expert’s, most on ${worstP.ep} (${worstP.score.toFixed(2)}).</p>
+<p><b>One model, one run.</b>Only ${E.model} has been run, once per study, so nothing here compares models or measures run-to-run spread.</p>
+</div></div></details>`;
+})();
+(function(){
+  const el=document.getElementById("p-e2e");
+  const W=1100,rowH=38,ml=300,mr=30,mt=14,H=mt+FAM.length*rowH+36,X=v=>ml+v*(W-ml-mr);
   let s="";
-  for(let v=0;v<=1.0001;v+=0.2)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${mt+fams.length*rowH}" stroke="var(--grid)"/><text x="${X(v)}" y="${mt+fams.length*rowH+16}" text-anchor="middle" style="font-size:10px">${v.toFixed(1)}</text>`;
-  s+=`<line x1="${X(1)}" x2="${X(1)}" y1="${mt}" y2="${mt+fams.length*rowH}" stroke="var(--ref)" stroke-dasharray="4 3" stroke-width="1.5"/>`;
-  fams.forEach((f,i)=>{const Rf=R.filter(r=>r.family===f),y=mt+i*rowH+rowH/2,n=Rf.filter(r=>r.score!=null);
-    s+=`<text x="${ml-12}" y="${y+4}" text-anchor="end" style="font-size:12px;font-family:var(--sans)">${E.families[f]} <tspan style="fill:var(--ink2)">· ${n.length} runs</tspan></text>`;
-    Rf.forEach((r,j)=>{if(r.score==null)return;const x=X(Math.max(0,Math.min(1,r.score))),yy=y+((j%3)-1)*5,col=r.score>=0.9?"#4f9a5c":r.score>=0.7?"#d9822b":"#c2443a";
-      s+=`<circle cx="${x}" cy="${yy}" r="5.5" fill="${col}" fill-opacity=".9" stroke="#fff" stroke-width="1.5" data-tip="${esc(`<div class=n>${r.ep}</div><div>Score <b>${r.score.toFixed(3)}</b></div><div style="color:var(--ink2)">Decision: ${r.decision}</div>`)}"/>`;});});
-  el.innerHTML=`<div class="kpis" style="margin:0;padding:18px 18px 0;grid-template-columns:repeat(4,1fr)"><div class="kpi"><div class="l">Model</div><div class="v" style="font-size:22px">${E.model}</div></div><div class="kpi"><div class="l">Studies scored</div><div class="v">${sc.length}/${R.length}</div></div><div class="kpi"><div class="l">Mean score</div><div class="v">${mean.toFixed(2)}</div></div><div class="kpi"><div class="l">At or above 0.9</div><div class="v">${sc.filter(r=>r.score>=0.9).length}/${sc.length}</div></div></div>
+  for(let v=0;v<=1.0001;v+=0.2)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${mt+FAM.length*rowH}" stroke="var(--grid)"/><text x="${X(v)}" y="${mt+FAM.length*rowH+16}" text-anchor="middle" style="font-size:10px">${v.toFixed(1)}</text>`;
+  s+=`<line x1="${X(1)}" x2="${X(1)}" y1="${mt}" y2="${mt+FAM.length*rowH}" stroke="var(--ref)" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+  FAM.forEach((f,i)=>{const Rf=R.filter(r=>r.family===f),y=mt+i*rowH+rowH/2,n=Rf.filter(r=>r.score!=null);
+    s+=`<text x="${ml-12}" y="${y+4}" text-anchor="end" style="font-size:12px;font-family:var(--sans)">${E.families[f]} <tspan style="fill:var(--ink2)">· ${n.length} studies</tspan></text>`;
+    Rf.forEach((r,j)=>{if(r.score==null)return;const x=X(Math.max(0,Math.min(1,r.score))),yy=y+((j%3)-1)*5;
+      s+=`<circle cx="${x}" cy="${yy}" r="5.5" fill="${scol(r.score)}" fill-opacity=".9" stroke="#fff" stroke-width="1.5" data-tip="${esc(`<div class=n>${r.ep}</div><div>Score <b>${r.score.toFixed(3)}</b></div><div style="color:var(--ink2)">Decision: ${r.decision.replace("_"," ")}</div>`)}"/>`;});});
+  el.innerHTML=`<div class="kpis" style="margin:0;padding:18px 18px 0;grid-template-columns:repeat(4,1fr)"><div class="kpi"><div class="l">Model</div><div class="v" style="font-size:22px">${E.model}</div></div><div class="kpi"><div class="l">Studies scored</div><div class="v">${SC.length}/${R.length}</div></div><div class="kpi"><div class="l">Mean score</div><div class="v">${avg(SC.map(r=>r.score)).toFixed(2)}</div></div><div class="kpi"><div class="l">At or above 0.9</div><div class="v">${SC.filter(r=>r.score>=0.9).length}/${SC.length}</div></div></div>
   <div class="cb" style="position:relative"><svg viewBox="0 0 ${W} ${H}">${s}</svg><div class="tip"></div></div>
   <div class="foot">Each dot is one study. Green ≥ 0.9, orange 0.7–0.9, red below 0.7.</div>`;
   bindTips(el.querySelector("svg"),el.querySelector(".tip"));
 })();
 (function(){
-  const E=D.e2e,fams=Object.keys(E.families);
-  document.getElementById("p-list").innerHTML=tbl(["Family","Study","Score","Decision"],fams.flatMap(f=>E.runs.filter(r=>r.family===f).map((r,i)=>[i?"":`<b>${E.families[f]}</b>`,r.ep,r.score==null?"—":r.score.toFixed(3),r.decision==null?"—":r.decision.replace("_"," ")])));
+  const el=document.getElementById("p-loss"),rows=SC,W=1100,rowH=22,ml=120,mr=70,mt=10,H=mt+rows.length*rowH+30,mx=Math.max(...rows.map(r=>1-r.score)),hi=Math.ceil(mx*10)/10,X=v=>ml+v/hi*(W-ml-mr);
+  const C={d:"#d9822b",a:"#c2443a",p:"#8a8577"};let s="";
+  for(let v=0;v<=hi+1e-9;v+=0.1)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${mt+rows.length*rowH}" stroke="var(--grid)"/><text x="${X(v)}" y="${mt+rows.length*rowH+16}" text-anchor="middle" style="font-size:10px">${v.toFixed(1)}</text>`;
+  rows.forEach((r,i)=>{const y=mt+i*rowH,P=r.family==="P",parts=P?[[1-r.score,C.p,"Launch rule vs the expert’s"]]:[[r.ld,C.d,"Evidence it bought"],[r.la,C.a,"Conclusion drawn from it"]];let x=0;
+    s+=`<text x="${ml-12}" y="${y+15}" text-anchor="end" style="font-size:12px;font-family:var(--mono)">${r.ep}</text>`;
+    for(const [v,c,n] of parts){if(v>0.0005)s+=`<rect x="${X(x)}" y="${y+4}" width="${Math.max(1.5,X(x+v)-X(x))}" height="14" fill="${c}" data-tip="${esc(`<div class=n>${r.ep}</div><div>${n}: <b>${v.toFixed(3)}</b></div><div style="color:var(--ink2)">Score ${r.score.toFixed(3)}</div>`)}"/>`;x+=v;}
+    s+=`<text x="${X(x)+8}" y="${y+15}" style="font-size:11px;fill:var(--ink2)">${(1-r.score)<0.0005?"none":(1-r.score).toFixed(2)}</text>`;
+    if(i&&rows[i-1].family!==r.family)s+=`<line x1="${ml-100}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="var(--rule)"/>`;});
+  el.innerHTML=`<div class="card-h"><div class="t">Score lost, by cause</div><div class="s">In families A, B, F and H the loss splits exactly in two: what a perfect analyst would still have lost with the experiments the model bought, and what the model lost on top by its own conclusion. Averaged over those ${NP.length} studies, ${ldTot.toFixed(3)} is lost to the evidence bought and ${laTot.toFixed(3)} to the conclusion.</div></div>
+  <div class="lg">${lgItems([[C.d,"Evidence it bought"],[C.a,"Conclusion drawn from it"],[C.p,"Launch rule vs the expert’s (family P)"]])}</div>
+  <div class="cb" style="position:relative"><svg viewBox="0 0 ${W} ${H}">${s}</svg><div class="tip"></div></div>
+  <div class="foot">Bar length is 1 minus the study’s score. Family P is scored differently, by comparing the model’s launch rule with the expert’s across simulated worlds, so its loss is not split.</div>`;
+  bindTips(el.querySelector("svg"),el.querySelector(".tip"));
+})();
+(function(){
+  const bar=r=>{const w=170,p=r.spent/r.budget;return `<span class="sbar" style="width:${w}px;background:var(--track);position:relative"><span class="sbar" style="position:absolute;left:0;top:0;width:${Math.max(p?2:0,p*w)}px;background:#8a8577"></span></span> <span style="font:11px var(--mono);color:var(--ink2)">${money(r.spent)} of ${money(r.budget)}</span>`};
+  const ev=r=>r.family==="P"?"—":r.nd==null?"—":`<span style="color:${r.nd<0?"#c2443a":r.nd<0.7?"#d9822b":"inherit"}">${r.nd.toFixed(2)}</span>`;
+  const head=`<table class="e2t" style="background:transparent"><thead><tr><th class="l">Family</th><th class="l">Study</th><th class="l">Experiments bought</th><th class="l">Spent, of budget</th><th>Evidence score</th><th>Score</th></tr></thead><tbody>`;
+  const body=FAM.flatMap(f=>R.filter(r=>r.family===f).map((r,i)=>`<tr><td class="l">${i?"":`<b>${E.families[f]}</b>`}</td><td class="l" style="font-family:var(--mono);font-size:12px">${r.ep}</td><td class="l">${chips(r)}</td><td class="l" style="white-space:nowrap">${bar(r)}</td><td>${ev(r)}</td><td>${r.score==null?"—":`<span style="color:${scol(r.score)==="#4f9a5c"?"inherit":scol(r.score)}">${r.score.toFixed(3)}</span>`}</td></tr>`)).join("");
+  const all=R.flatMap(r=>r.rounds),cnt=k=>all.filter(x=>x[0]===k).length;
+  document.getElementById("p-ev").innerHTML=`<div class="card-h"><div class="t">Experiments, spend and evidence score</div><div class="s">${all.length} experiments across ${R.length} studies: ${cnt("cluster")} randomised by community, ${cnt("user")} by user and ${cnt("hybrid")} hybrid. ${noExp.length} studies bought none. Average spend is ${Math.round(avg(R.map(r=>r.spent/r.budget))*100)}% of the budget; the most is ${Math.round(Math.max(...R.map(r=>r.spent/r.budget))*100)}%.</div></div>
+  <div style="padding:6px 20px 14px">${head}${body}</tbody></table></div>
+  <div class="foot">Evidence score: 1 means the experiments bought were worth as much, net of their cost, as the best design available; 0 means no better than buying nothing; below 0 means they cost more than they were worth. Not defined for families A and P.</div>`;
+})();
+(function(){
+  const dn=E.agg.nonp-E.agg.same,off=NP.filter(r=>!r.same).map(r=>r.ep);
+  document.getElementById("p-dec").innerHTML=`<div class="card-h"><div class="t">Was the decision the right one?</div><div class="s">Two different tests. The first asks whether the model drew the best conclusion from the data it had. The second asks whether the decision turned out right in the simulated world, which also depends on luck.</div></div>
+  <div class="kpis" style="margin:0;padding:14px 18px 18px;grid-template-columns:repeat(3,1fr)"><div class="kpi"><div class="l">Best decision given its own data</div><div class="v">${E.agg.same}/${E.agg.nonp}</div><div class="d">families A, B, F, H${dn?`; not on ${off.join(", ")}`:""}</div></div><div class="kpi"><div class="l">Right in the simulated world</div><div class="v">${E.agg.match_truth}/${E.agg.n}</div><div class="d">all families</div></div><div class="kpi"><div class="l">Ship · no ship</div><div class="v">${R.filter(r=>r.decision==="ship").length} · ${R.filter(r=>r.decision!=="ship").length}</div><div class="d">decisions made</div></div></div>`;
+  const row=r=>{const [nv,ag,ex,om]=r.ev;return [`<span style="font-family:var(--mono);font-size:12px">${r.ep}</span>`,r.profit?"profit":"metric",money(nv),money(ag),money(ex),money(om),`${r.nship[0]} · ${r.nship[1]}`,r.score==null?"—":r.score.toFixed(2)]};
+  document.getElementById("p-profit").innerHTML=`<div class="card-h"><div class="t">Profit, not the metric</div><div class="s">In family P the product team asks for more of a headline metric, while the company earns nothing from it directly. The model has to work out the real objective for itself, then write a launch rule that is replayed across simulated worlds.</div></div>
+  <div style="padding:6px 20px 14px">${tbl(["Study","Objective it chose","Following the metric","The model’s rule","The expert’s rule","Perfect foresight","Worlds shipped: model · expert","Score"],PF.map(row))}</div>
+  <div class="foot">Dollar figures are the expected value of each launch rule across the simulated worlds, net of evidence cost. The score is the model’s value as a share of the expert’s, measured from a no-launch baseline; it is not reported where the two rules are too close to separate.</div>`;
+})();
+(function(){
+  const f=FAM.map(f=>{const x=R.filter(r=>r.family===f);return [`<b>${E.families[f]}</b>`,x.length,Math.round(med(x.map(r=>r.secs)))+" s",med(x.map(r=>r.calls)),avg(x.map(r=>r.rounds.length)).toFixed(1),"$"+avg(x.map(r=>r.api)).toFixed(2)]});
+  document.getElementById("p-work").innerHTML=`<div class="card-h"><div class="t">Time, tool calls and cost</div><div class="s">A study takes a median of ${Math.round(med(R.map(r=>r.secs)))} seconds and ${med(R.map(r=>r.calls))} calls to the study tool. All ${R.length} studies together cost $${R.reduce((s,r)=>s+r.api,0).toFixed(2)} at published API prices.</div></div>
+  <div style="padding:6px 20px 14px">${tbl(["Family","Studies","Median time","Median tool calls","Experiments per study","API cost per study"],f)}</div>
+  <div class="foot">Through the study tool the model can describe the setting, price a design, run an experiment and commit the final decision. Cost is the model’s own usage, not the simulated experiment budget.</div>`;
 })();
 </script>
 </body>
