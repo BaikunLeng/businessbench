@@ -94,7 +94,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 .ixfoot{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--rule);background:#fcfbf7;font-size:14px;color:var(--ink2);gap:12px;flex-wrap:wrap}
 .ixfoot a{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-decoration:none}
 .benches{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
-.bench.group{padding:0;background:transparent;border:0}.bench.group .head{display:block;border:1px solid var(--rule);background:var(--card);border-radius:4px 4px 0 0;padding:22px 24px 20px}.tag{display:inline-block;margin:0 !important;font:11px var(--mono);font-weight:normal;letter-spacing:.08em;text-transform:uppercase;color:#fff !important;background:#3b3a36;border-radius:3px;padding:3px 8px}.tag.alt{background:transparent;color:var(--ink2) !important;border:1px solid #bdb6a5}.brlabel{display:flex;align-items:center;gap:12px;border:1px solid var(--rule);border-top:0;background:#f4f2ea;padding:10px 24px;font-size:13.5px;color:var(--ink2)}.bench.group .head{border-radius:4px 4px 0 0}.branches{display:grid;grid-template-columns:calc((100% - 36px)/3 + 9px) calc((100% - 36px)/3 + 18px) 1fr;gap:0;border:1px solid var(--rule);border-top:0;border-radius:0 0 4px 4px;overflow:hidden}.bench.sub{border:0;border-left:1px solid var(--rule);border-radius:0;padding:18px 20px 16px;background:#fcfbf7}.bench.sub:first-child{border-left:0}.bench.sub h4{font-family:var(--serif);font-weight:500;font-size:20px;margin:0 0 6px}.bench.sub p{font-size:14px}@media(max-width:860px){.branches{grid-template-columns:1fr}.bench.sub{border-left:0;border-top:1px solid var(--rule)}}
+.bench.group{padding:0;background:transparent;border:0}.bench.group .head{display:block;border:1px solid var(--rule);background:var(--card);border-radius:4px 4px 0 0;padding:22px 24px 20px}.btag{display:inline-block;margin:0 !important;font:11px var(--mono);font-weight:normal;letter-spacing:.08em;text-transform:uppercase;color:#fff !important;background:#3b3a36;border-radius:3px;padding:3px 8px}.btag.alt{background:transparent;color:var(--ink2) !important;border:1px solid #bdb6a5}.brlabel{display:flex;align-items:center;gap:12px;border:1px solid var(--rule);border-top:0;background:#f4f2ea;padding:10px 24px;font-size:13.5px;color:var(--ink2)}.bench.group .head{border-radius:4px 4px 0 0}.branches{display:grid;grid-template-columns:calc((100% - 36px)/3 + 9px) calc((100% - 36px)/3 + 18px) 1fr;gap:0;border:1px solid var(--rule);border-top:0;border-radius:0 0 4px 4px;overflow:hidden}.bench.sub{border:0;border-left:1px solid var(--rule);border-radius:0;padding:18px 20px 16px;background:#fcfbf7}.bench.sub:first-child{border-left:0}.bench.sub h4{font-family:var(--serif);font-weight:500;font-size:20px;margin:0 0 6px}.bench.sub p{font-size:14px}@media(max-width:860px){.branches{grid-template-columns:1fr}.bench.sub{border-left:0;border-top:1px solid var(--rule)}}
 @media(max-width:860px){.benches{grid-template-columns:1fr}}
 .bench{display:block;text-decoration:none;border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:22px 24px 20px}
 .bench:hover{border-color:#bdb6a5}
@@ -148,7 +148,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
       <span class="brand">Business Intelligence Index · Dec 15, 2026</span>
     </div>
     <div style="position:relative"><svg id="ixc" role="img" aria-label="Business Intelligence Index by model"></svg><div class="tip" id="ixtip"></div></div>
-    <div class="ixfoot"><span id="ixnote">ⓘ Showing every model evaluated so far. More models are being run.</span><a href="#reports">View full results ↗</a></div>
+    <div class="ixfoot"><span id="ixnote"></span><a href="#reports">View full results ↗</a></div>
   </div>
 
   <section class="block" id="benchmarks">
@@ -293,7 +293,7 @@ function drawIndex(){
       s+=`<rect x="${x}" y="${y}" width="${colW}" height="${h}" fill="transparent" data-tip="${esc(`<div class=n>${m.label}</div><div class=k>${m.lab} · ${m.setting}</div><div>${V.lab}: <b>${V.f(v)}</b>${view==="score"?` ± ${(m.indexSE*100).toFixed(2)}`:""}</div><div class=k>Macro ${pct1(m.macro)} · Micro ${pct1(m.micro)} · ${m.nTasks} tasks</div>`)}"/>`;});
   }
   svg.innerHTML=s; bindTips(svg,tip);
-  document.getElementById("ixnote").textContent= view==="score"?"ⓘ Showing every model evaluated so far. Includes the Microeconomics Bench, whose answer keys are under review.":
+  document.getElementById("ixnote").textContent= view==="score"?"":
     view==="brk"?"ⓘ Macroeconomics: average of main-task pass rate and hidden-variant score. Microeconomics: pass rate over four task families (under review).":
     view==="cost"?"ⓘ All 58 tasks (18 macro + 40 micro), at published API prices. Lower is better.":
     view==="lat"?"ⓘ Median wall-clock time of one agent session. Two micro runs with truncated logs are left out. Lower is better.":
@@ -306,21 +306,21 @@ drawIndex();
 const lead=k=>[...MODELS].sort((a,b)=>b[k]-a[k]);
 document.getElementById("benchCards").innerHTML=`
 <div class="bench group" style="grid-column:1/-1">
-<a class="bench head" href="causal/"><span class="st"><b class="tag">Main board</b></span><h3>Causal Experiment Bench</h3>
+<a class="bench head" href="causal/"><span class="st"><b class="btag">Main board</b></span><h3>Causal Experiment Bench</h3>
 <p>Can a model do the causal work of a senior experimentation data scientist? Decide whether an effect can be identified at all, estimate it from experimental or observational data — confounding, instrumental variables, difference-in-differences, regression discontinuity, interference, survival, mediation — find the flaw planted in a broken experiment, and turn the evidence into a launch decision.</p>
 <div class="meta">386 scoring units · View the main board →</div></a>
 <div class="branches">
-<a class="bench sub" href="e2e/"><span class="st" style="display:block;margin-bottom:10px"><b class="tag alt">Branch board</b></span><h4>End-to-end studies</h4><p>Design, run and analyse a study inside a simulated environment; scored on the realised business outcome. First run: Claude Opus 5.5, 23 studies, mean 0.88.</p><div class="meta">23 studies · View →</div></a>
-<a class="bench sub" href="forecasting/"><span class="st" style="display:block;margin-bottom:10px"><b class="tag alt">Branch board</b></span><h4>A/B Forecasting</h4><p>Predict the final result of a real online A/B test from its history and early data, scored against a frozen statistical forecast. Four models, all level with the control.</p><div class="meta">24 Upworthy tests · 48 tasks · View →</div></a>
-<a class="bench sub" href="code/"><span class="st" style="display:block;margin-bottom:10px"><b class="tag alt">Branch board</b></span><h4>CODE</h4><p>Experimentation problems from the CODE@MIT conference: the model writes one program, replayed on hidden worlds and scored against the reference. 31 tasks.</p><div class="meta">31 tasks · View →</div></a>
+<a class="bench sub" href="e2e/"><span class="st" style="display:block;margin-bottom:10px"><b class="btag alt">Branch board</b></span><h4>End-to-end studies</h4><p>Design, run and analyse a study inside a simulated environment; scored on the realised business outcome. First run: Claude Opus 5.5, 23 studies, mean 0.88.</p><div class="meta">23 studies · View →</div></a>
+<a class="bench sub" href="forecasting/"><span class="st" style="display:block;margin-bottom:10px"><b class="btag alt">Branch board</b></span><h4>A/B Forecasting</h4><p>Predict the final result of a real online A/B test from its history and early data, scored against a frozen statistical forecast. Four models, all level with the control.</p><div class="meta">24 Upworthy tests · 48 tasks · View →</div></a>
+<a class="bench sub" href="code/"><span class="st" style="display:block;margin-bottom:10px"><b class="btag alt">Branch board</b></span><h4>CODE</h4><p>Experimentation problems from the CODE@MIT conference: the model writes one program, replayed on hidden worlds and scored against the reference. 31 tasks.</p><div class="meta">31 tasks · View →</div></a>
 </div></div>
-<a class="bench" href="macro/"><span class="st"><b class="tag">Main board</b></span><h3>Macroeconomics Bench</h3>
+<a class="bench" href="macro/"><span class="st"><b class="btag">Main board</b></span><h3>Macroeconomics Bench</h3>
 <p>Eighteen statistical-agency tasks on real releases — GDP revisions, the payroll benchmark, CPI seasonal factors, euro-area HICP, fiscal and flow-of-funds accounts, policy rules — each rerun on 68 hidden variants. Leader: <b>${lead("macro")[0].label}</b> (${pct1(lead("macro")[0].macro)}).</p>
 <div class="meta">18 tasks · 68 hidden variants · View leaderboard →</div></a>
-<a class="bench" href="micro/"><span class="st"><b class="tag">Main board</b></span><h3>Microeconomics Bench</h3>
+<a class="bench" href="micro/"><span class="st"><b class="btag">Main board</b></span><h3>Microeconomics Bench</h3>
 <p>Structural inference with a hidden data-generating process: auctions, dynamic discounting, insurance selection, tax incidence. An audit found some tasks do not pin the answer down as labelled; scores may change. Leader on current keys: <b>${lead("micro")[0].label}</b> (${pct1(lead("micro")[0].micro)}).</p>
 <div class="meta">40 tasks · View results →</div></a>`+(()=>{const g=OPS.meta.graded,t=OPS.meta.total_sessions;
-return `<a class="bench" href="operations/"><span class="st"><b class="tag">Main board</b></span><h3>Operations Bench</h3>
+return `<a class="bench" href="operations/"><span class="st"><b class="btag">Main board</b></span><h3>Operations Bench</h3>
 <p>Simulated companies with a hidden world: colleagues who answer only what they are asked, data with traps, a world that reacts. Scores who the model asks, when it stops, and whether it treats consequences people mention as constraints. Development results: both models have finished all three rounds, <b>${g} of ${t}</b> sessions graded.</p>
 <div class="meta">${OPS.units.length} scoring units · View results →</div></a>`})()+``;
 
