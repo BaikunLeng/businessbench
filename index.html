@@ -153,7 +153,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 
   <section class="block" id="benchmarks">
     <h2>Benchmarks</h2>
-    <p class="sub">The Business Intelligence Index is the equal-weight average of the benchmarks that have entered it — currently Macroeconomics and Microeconomics. Benchmarks marked “Preliminary · not in the index” keep their own leaderboards and join the index once they meet the entry rules below.</p>
+    <p class="sub">The Business Intelligence Index is the equal-weight average of the benchmarks that have entered it — currently Macroeconomics and Microeconomics. The other benchmarks keep their own leaderboards and join the index once they meet the entry rules below.</p>
     <div class="benches" id="benchCards"></div>
   </section>
 
@@ -306,7 +306,7 @@ drawIndex();
 const lead=k=>[...MODELS].sort((a,b)=>b[k]-a[k]);
 document.getElementById("benchCards").innerHTML=`
 <div class="bench group" style="grid-column:1/-1">
-<a class="bench head" href="causal/"><span class="st"><i style="background:#c9802b"></i>Preliminary · not in the index</span><h3>Causal Experiment Bench</h3>
+<a class="bench head" href="causal/"><h3>Causal Experiment Bench</h3>
 <p>Can a model do the causal work of a senior experimentation data scientist? Identify, estimate and decide from messy data, checked against a hidden ground truth. One main board and three branches.</p>
 <div class="meta">386 scoring units · View the main board →</div></a>
 <div class="branches">
@@ -320,7 +320,7 @@ document.getElementById("benchCards").innerHTML=`
 <a class="bench" href="micro/"><span class="st"><i style="background:#9a4a3c"></i>Under review · ${MODELS.length} models</span><h3>Microeconomics Bench</h3>
 <p>Structural inference with a hidden data-generating process: auctions, dynamic discounting, insurance selection, tax incidence. An audit found some tasks do not pin the answer down as labelled; scores may change. Leader on current keys: <b>${lead("micro")[0].label}</b> (${pct1(lead("micro")[0].micro)}).</p>
 <div class="meta">40 tasks · View results →</div></a>`+(()=>{const g=OPS.meta.graded,t=OPS.meta.total_sessions;
-return `<a class="bench" href="operations/"><span class="st"><i style="background:#c9802b"></i>Preliminary · not in the index</span><h3>Operations Bench</h3>
+return `<a class="bench" href="operations/"><span class="st">&nbsp;</span><h3>Operations Bench</h3>
 <p>Simulated companies with a hidden world: colleagues who answer only what they are asked, data with traps, a world that reacts. Scores who the model asks, when it stops, and whether it treats consequences people mention as constraints. Development results: both models have finished all three rounds, <b>${g} of ${t}</b> sessions graded.</p>
 <div class="meta">${OPS.units.length} scoring units · View results →</div></a>`})()+``;
 
