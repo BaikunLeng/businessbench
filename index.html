@@ -314,13 +314,13 @@ document.getElementById("benchCards").innerHTML=`
 <a class="bench sub" href="forecasting/"><h4>A/B Forecasting</h4><p>Predict the final result of a real online A/B test from its history and early data, scored against a frozen statistical forecast. Four models, all level with the control.</p><div class="meta">24 Upworthy tests · 48 tasks · View →</div></a>
 <a class="bench sub" href="code/"><h4>CODE</h4><p>Experimentation problems from the CODE@MIT conference: the model writes one program, replayed on hidden worlds and scored against the reference. 31 tasks.</p><div class="meta">31 tasks · View →</div></a>
 </div></div>
-<a class="bench" href="macro/"><span class="st"><i style="background:#3f8f4a"></i>Live · ${MODELS.length} models</span><h3>Macroeconomics Bench</h3>
+<a class="bench" href="macro/"><h3>Macroeconomics Bench</h3>
 <p>Eighteen statistical-agency tasks on real releases — GDP revisions, the payroll benchmark, CPI seasonal factors, euro-area HICP, fiscal and flow-of-funds accounts, policy rules — each rerun on 68 hidden variants. Leader: <b>${lead("macro")[0].label}</b> (${pct1(lead("macro")[0].macro)}).</p>
 <div class="meta">18 tasks · 68 hidden variants · View leaderboard →</div></a>
-<a class="bench" href="micro/"><span class="st"><i style="background:#9a4a3c"></i>Under review · ${MODELS.length} models</span><h3>Microeconomics Bench</h3>
+<a class="bench" href="micro/"><h3>Microeconomics Bench</h3>
 <p>Structural inference with a hidden data-generating process: auctions, dynamic discounting, insurance selection, tax incidence. An audit found some tasks do not pin the answer down as labelled; scores may change. Leader on current keys: <b>${lead("micro")[0].label}</b> (${pct1(lead("micro")[0].micro)}).</p>
 <div class="meta">40 tasks · View results →</div></a>`+(()=>{const g=OPS.meta.graded,t=OPS.meta.total_sessions;
-return `<a class="bench" href="operations/"><span class="st">&nbsp;</span><h3>Operations Bench</h3>
+return `<a class="bench" href="operations/"><h3>Operations Bench</h3>
 <p>Simulated companies with a hidden world: colleagues who answer only what they are asked, data with traps, a world that reacts. Scores who the model asks, when it stops, and whether it treats consequences people mention as constraints. Development results: both models have finished all three rounds, <b>${g} of ${t}</b> sessions graded.</p>
 <div class="meta">${OPS.units.length} scoring units · View results →</div></a>`})()+``;
 
