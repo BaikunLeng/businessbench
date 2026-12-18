@@ -98,6 +98,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 @media(max-width:860px){.benches{grid-template-columns:1fr}}
 .bench{display:block;text-decoration:none;border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:22px 24px 20px}
 .bench:hover{border-color:#bdb6a5}
+.btabs{display:flex;gap:8px;margin:0 0 18px}.btabs .tog{padding:8px 14px}.btabs .tog[aria-pressed="true"]{background:#3a3833;color:#fff;border-color:#3a3833}.benches[hidden]{display:none}
 .bench.soon{background:transparent;border-style:dashed}.bench.soon:hover{border-color:var(--rule)}.bench.soon h3{color:var(--ink2);margin-bottom:14px}.bench.soon .meta{color:#b8432f}
 .bench .st{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px;color:var(--ink2)}
 .bench .st i{width:8px;height:8px;display:inline-block}
@@ -154,8 +155,14 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 
   <section class="block" id="benchmarks">
     <h2>Benchmarks</h2>
-    <p class="sub">The Business Intelligence Index is the equal-weight average of the benchmarks that have entered it — currently Macroeconomics and Microeconomics. The other benchmarks keep their own leaderboards and join the index once they meet the entry rules below.</p>
+    <div class="btabs" id="btabs"><button class="tog" data-k="benchCards" aria-pressed="true">Analysis</button><button class="tog" data-k="benchScen" aria-pressed="false">Scenarios</button><button class="tog" data-k="benchBeh" aria-pressed="false">Behavior</button></div>
     <div class="benches" id="benchCards"></div>
+    <div class="benches" id="benchScen" hidden><div class="bench soon"><h3>Scenarios</h3>
+<p>The same kinds of problems placed inside realistic situations, such as handling a return, renting an apartment, negotiating, or running a store.</p>
+<div class="meta">Forthcoming</div></div></div>
+    <div class="benches" id="benchBeh" hidden><div class="bench soon"><h3>Behavior</h3>
+<p>How each model acts — cautious, aggressive, or lazy — so that failures caused by missing domain knowledge can be told from failures caused by the model’s own disposition.</p>
+<div class="meta">Forthcoming</div></div></div>
   </section>
 
   <section class="block" id="reports">
@@ -327,6 +334,9 @@ return `<a class="bench" href="operations/"><span class="st"><b class="btag">Mai
 <div class="meta">Forthcoming</div></div><div class="bench soon"><span class="st"><b class="btag">Main board</b></span><h3>Management Bench</h3>
 <div class="meta">Forthcoming</div></div><div class="bench soon"><span class="st"><b class="btag">Main board</b></span><h3>Accounting Bench</h3>
 <div class="meta">Forthcoming</div></div>`;
+
+// ---------- benchmark tabs ----------
+document.querySelectorAll("#btabs .tog").forEach(b=>b.onclick=()=>document.querySelectorAll("#btabs .tog").forEach(x=>{const on=x===b;x.setAttribute("aria-pressed",on);document.getElementById(x.dataset.k).hidden=!on;}));
 
 // ---------- reports ----------
 const REPORTS=BY.map(m=>({m}));
