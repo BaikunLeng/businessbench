@@ -57,9 +57,9 @@ h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,64px);line-
 .tl .fd{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
 .tl .fd b{display:block;margin-bottom:3px}
 @media(max-width:720px){.tl .fd,.tl .sc{grid-template-columns:1fr}.tl .cov{grid-template-columns:1fr;gap:2px}.tl .cov dd{margin-bottom:8px}}
-.tl .br{grid-template-columns:1fr 1fr 1fr}
-.tl .br a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
-@media(max-width:720px){.tl .br{grid-template-columns:1fr}}
+.tl a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
+.tl .cov .sep{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:400;border-top:1px solid var(--rule);padding-top:12px;margin-top:6px;white-space:nowrap}
+.tl .tgb{display:block;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px}
 .panel{border:1px solid var(--rule);background:var(--card);border-radius:4px;overflow:hidden;position:relative}
 .big{margin:40px 0 0}
 .ph{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap}
@@ -328,8 +328,8 @@ const fl=(m,g)=>fails(m,idx(t=>t.g!=="kw"&&(!g||t.g===g))),nfail=(m,g)=>fl(m,g).
 const lst=a=>a.slice(0,-1).join(", ")+" and "+a[a.length-1],num=n=>["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen"][n]||String(n);
 const AF=ALL.filter(i=>MODELS.every(m=>C(m,i)[0]<1));
 document.getElementById("summary").innerHTML=`<details class="tl"><summary><span class="k">TL;DR</span><span class="say">Models know causal theory. They struggle to judge from real data whether an effect can be measured, and they sometimes solve the one dataset in front of them instead of the problem: the same analysis fails when it is rerun on fresh data.</span><span class="tg"></span></summary><div class="bd">
-<h4>What the main board covers</h4>
-<dl class="cov"><dt>Identification</dt><dd>Causal graphs, confounding, instrumental variables, carrying a result to a new population</dd><dt>Estimation</dt><dd>Difference-in-differences, regression discontinuity, survival and censoring, mediation, effects that differ across users</dd><dt>Experiments</dt><dd>Design and diagnosis, spillover and network interference, two-sided markets, novelty and carry-over, broken logging, multiple testing, guardrail trade-offs, targeting</dd><dt>Decisions</dt><dd>Launch, pilot or redesign</dd><dt>Formats</dt><dd>Reasoning alone, working with the data in hand, or a program that is rerun on hidden copies of the data</dd></dl>
+<h4>What we test</h4>
+<dl class="cov"><dt>Identification</dt><dd>Causal graphs, confounding, instrumental variables, carrying a result to a new population</dd><dt>Estimation</dt><dd>Difference-in-differences, regression discontinuity, survival and censoring, mediation, effects that differ across users</dd><dt>Experiments</dt><dd>Design and diagnosis, spillover and network interference, two-sided markets, novelty and carry-over, broken logging, multiple testing, guardrail trade-offs, targeting</dd><dt>Decisions</dt><dd>Launch, pilot or redesign</dd><dt>Formats</dt><dd>Reasoning alone, working with the data in hand, or a program that is rerun on hidden copies of the data</dd><dt class="sep">Branch boards</dt><dd class="sep"></dd><dt><a href="../e2e/">End-to-end</a></dt><dd>The model runs a whole study in a simulated business: it decides what to measure, buys the experiment, reads the logs as they arrive and makes the launch call. Scored on the business outcome</dd><dt><a href="../forecasting/">A/B Forecasting</a></dt><dd>Forecast the final result of a real A/B test from its design and, in half the tasks, the first 5% of its traffic. Scored against a strong statistical method</dd><dt><a href="../code/">CODE</a></dt><dd>Write one program for an open problem presented at the CODE@MIT conference. The program is replayed on hidden worlds and scored against the best known solution</dd></dl>
 <h4>Tasks passed, of ${EST.length}</h4>
 <div class="sc">${BY.map(m=>`<div><div class="n"><i style="background:${m.color}"></i>${m.name}</div><div class="v">${fmtN(m.estN)} <small>/ ${EST.length}</small></div></div>`).join("")}</div>
 <h4>What we found</h4>
@@ -338,12 +338,10 @@ document.getElementById("summary").innerHTML=`<details class="tl"><summary><span
 <p><b>The same judgment breaks on real exports.</b>On experiment readouts from raw platform data they pass ${lst(BY.map(m=>fmtN(m.g.v7.s)))} of ${BY[0].g.v7.n}. GPT and Gemini mostly fail by calling an effect measurable when it is not, or the reverse (${cz(X,"v7").ident||0} of GPT’s ${nfail(X,"v7")} misses, ${cz(Gm,"v7").ident||0} of Gemini’s ${nfail(Gm,"v7")}). Opus loses points on the estimate instead.</p>
 <p><b>A right answer on one dataset is not a right method.</b>Each task says the script will be rerun on other datasets of the same structure. On those hidden copies Opus and Gemini pass ${O.map(m=>fmtN(m.g.v3a.s)).filter((v,i,a)=>a.indexOf(v)===i).join(" and ")} of ${X.g.v3a.n} and GPT ${fmtN(X.g.v3a.s)}. ${num(cz(X,"v3a").rerun_crash||0)} of GPT’s scripts crash; ${(num(cz(X,"v3a").est_hidden||0)).toLowerCase()} run to the end and quietly return an estimate outside tolerance.</p>
 <p><b>Some tasks beat everyone.</b>${num(AF.length)} tasks are failed by all three models, including the same ${num(AF.filter(i=>T[i].g==="v8").length).toLowerCase()} of the ${num(BY[0].g.v8.n).toLowerCase()} spillover and novelty tasks. Misjudging whether an effect can be identified is the leading cause of failure for Gemini (${cz(Gm).ident||0} of ${nfail(Gm)}) and GPT (${cz(X).ident||0} of ${nfail(X)}).</p>
-</div>
-<h4>Branch boards</h4>
-<div class="fd br">
-<p><b><a href="../e2e/">End-to-end studies</a></b>The model runs a whole study and is scored on the business outcome. Claude Opus 5.5, the one model run so far, averages 0.88 over 23 studies and scores 0.9 or higher on 14. It is weakest where novelty wears off and the run length has to be chosen.</p>
-<p><b><a href="../forecasting/">A/B Forecasting</a></b>Forecasting the result of 24 real headline tests. All four models are level with a strong statistical method, between +0.9% and −2.8% skill, and far better than taking early data at face value. None beats the method.</p>
-<p><b><a href="../code/">CODE</a></b>The model writes a program for an open problem from the CODE@MIT conference, replayed on hidden worlds. On the six parent tasks 10 of 18 runs reach the reference solution; on harder variants 6 of 15 do.</p>
+
+<p><b>Running a whole study, the weak spot is deciding how long to run.</b><span class="tgb">End-to-end</span>Claude Opus 5.5, the one model run so far, averages 0.88 over 23 studies. It is close to the best possible outcome when choosing between a pilot and a launch, designing around interference and repairing faulty logs. It loses most when novelty wears off and the run length is its own choice (0.61 to 0.89), and scores 0.27 on one study where the metric rises but profit does not.</p>
+<p><b>Models forecast experiments no better than good statistics.</b><span class="tgb">A/B Forecasting</span>On 24 real headline tests all four models are level with a strong statistical method, between +0.9% and −2.8% skill with every interval crossing zero. All are far ahead of taking early data at face value.</p>
+<p><b>On open problems, models match the experts about half the time.</b><span class="tgb">CODE</span>On the six parent tasks 10 of 18 runs reach the reference solution and several beat the best known program; on harder variants 6 of 15 do. Scores swing widely between runs of the same task.</p>
 </div></div></details>`;}
 
 // ---------- main scatter ----------
