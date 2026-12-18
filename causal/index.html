@@ -110,9 +110,8 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 <main class="wrap">
   <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / Causal Experiment Bench</div>
   <h1>Causal Experiment Bench</h1>
-  <p class="lead">Can a model do the causal work of a senior experimentation data scientist — identify an effect from messy observational or experimental data, estimate it, and turn it into the right launch decision? Every task has a hidden ground truth generated with the data, so answers are checked against what is actually true, not against a reference write-up.</p>
+  <p class="lead">Can a model do the causal work of a senior experimentation data scientist? We test it on the full range of that work: deciding whether an effect can be identified at all, estimating it from experimental and observational data (confounding, instrumental variables, difference-in-differences, regression discontinuity, interference, survival, mediation), finding the flaw in a broken experiment, and turning the evidence into a launch decision. Some tasks are answered by reasoning alone; in others the model gets the raw data and has to write and run its own analysis.</p>
   <p class="summary" id="summary"></p>
-  <div class="kpis" id="kpis"></div>
 
   <div class="panel big" id="index">
     <div class="ph"><div class="t">Causal Experiment Bench<span>First round</span></div><div class="r" id="phr"></div></div>
@@ -310,12 +309,6 @@ const nf=ALL.map(i=>MODELS.filter(m=>C(m,i)[0]<1).length);
 const cnt=k=>nf.filter(x=>x===k).length;
 
 document.getElementById("summary").innerHTML=`In the first round, <b>${BY[0].name}</b> passes <b>${fmtN(BY[0].estN)} of ${EST.length}</b> estimation and identification tasks; ${BY.slice(1).map(m=>`<b>${m.name}</b> passes ${fmtN(m.estN)}`).join(" and ")}. On the ${D.kw_units} world-kernel decision units all three are near the ceiling. ${cnt(0)} of the ${ALL.length} tasks are passed by every model and ${cnt(3)} by none. The most common reason for a lost point is ${CAUSES[ckeys[0]].name.toLowerCase()}, followed by ${CAUSES[ckeys[1]].name.toLowerCase()}: the arithmetic is rarely the problem — deciding what the data can and cannot identify is.`;
-document.getElementById("kpis").innerHTML=[
- ["Estimation tasks passed",BY.map(m=>fmtN(m.estN)).join(" · "),`of ${EST.length} · `+BY.map(m=>m.short).join(" · ")],
- ["Decision units",BY.map(m=>(m.kwU).toFixed(1)).join(" · "),`of ${D.kw_units} · lower twin counts`],
- ["Tasks no model passes",cnt(3),`of ${ALL.length}; ${cnt(0)} passed by all three`],
- ["Cost of the round",BY.map(m=>usd0(m.costTot)).join(" · "),"at published API prices"]
-].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
 
 // ---------- main scatter ----------
 const ysel=document.getElementById("ysel");
