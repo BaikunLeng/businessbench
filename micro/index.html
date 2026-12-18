@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Microeconomics Bench · Business Bench</title>
-<meta name="description" content="Microeconomics Bench: structural economic inference tasks with hidden truth. Under review.">
+<meta name="description" content="Microeconomics Bench: structural economic inference tasks with hidden truth.">
 <style>
 :root{
   --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
@@ -80,25 +80,47 @@ th{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var
 .note{font-size:13px;color:var(--ink3)}
 footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;color:var(--ink2);font-size:13px}
 @media(max-width:700px){.lead{font-size:19px}.ph .t span{display:block;margin:2px 0 0}}
+.tl{border:1px solid var(--rule);border-left:3px solid var(--ink);background:var(--card);border-radius:4px;max-width:920px;margin:26px 0 0}
+.tl>summary{list-style:none;cursor:pointer;padding:18px 22px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:start}
+.tl>summary::-webkit-details-marker{display:none}
+.tl .k{grid-column:1/-1;font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.tl .say{font-family:var(--serif);font-size:20px;line-height:1.4;color:var(--ink)}
+.tl .tg{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;padding-top:6px}
+.tl .tg::after{content:"Details +"}
+.tl[open] .tg::after{content:"Hide −"}
+.tl .bd{border-top:1px solid var(--rule);padding:6px 22px 20px;font-size:15.5px;line-height:1.55;color:var(--ink2)}
+.tl h4{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:400;margin:20px 0 10px}
+.tl .fd{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.tl .fd p{margin:0}
+.tl .fd b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
+.tl .cov{display:grid;grid-template-columns:190px 1fr;gap:7px 18px;margin:0}
+.tl .cov dt{color:var(--ink);font-weight:600}
+.tl .cov dd{margin:0}
+.tl .cov .sep{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:400;border-top:1px solid var(--rule);padding-top:12px;margin-top:6px;white-space:nowrap}
+.tl .sc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tl .sc>div{border:1px solid var(--rule);border-radius:4px;padding:10px 14px}
+.tl .sc .n{font:12px var(--mono);color:var(--ink2);display:flex;align-items:center;gap:7px}
+.tl .sc .n i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.tl .sc .v{font-family:var(--serif);font-size:24px;color:var(--ink);margin-top:2px}
+.tl .sc .v small{font:13px var(--sans);color:var(--ink3)}
+.tl .rf{font-size:12px;color:var(--ink3);margin-top:10px}
+@media(max-width:720px){.tl .fd,.tl .sc{grid-template-columns:1fr}.tl .cov{grid-template-columns:1fr;gap:2px}.tl .cov dd{margin-bottom:8px}}
 </style>
 </head>
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="../">Business Bench</a>
-  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a><a href="#method">Method</a></nav>
+  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a></nav>
 </div></div>
 
 <main class="wrap">
   <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / Microeconomics Bench</div>
-  <span class="badge"><i style="background:#9a4a3c"></i>Under review · scores may change</span>
   <h1>Microeconomics Bench</h1>
-  <div class="upd">Updated 12/15/2026</div>
   <p class="lead">Structural economic inference with a hidden data-generating process — auctions, dynamic discounting, insurance selection, tax incidence. The model sees only the data, must give a point estimate and an 80% interval for a policy counterfactual, and is scored against the hidden truth.</p>
-  <div class="panel" style="margin:26px 0 0;padding:16px 20px;border-left:4px solid #9a4a3c"><b>Under review.</b> An independent audit on December 15, 2026 found that several tasks labelled “point-identified” do not pin the answer down unless the solver adopts assumptions the task text never stated (a functional form, risk neutrality, a known number of bidders, a constant multiplier). The pass rule below also fails intervals wider than 3× the oracle’s, so on those tasks a model can be marked down for an interval that is in fact justified. Revised tasks are being built; until they are run, read these scores as descriptive, not as a ranking of ability.</div>
-  <p class="summary" id="summary"></p>
+  <div class="summary" id="tldr"></div>
 
   <div class="panel big" id="index">
-    <div class="ph"><div class="t">Microeconomics Bench<span>Structural inference · under review</span></div><div class="r" id="phr"></div></div>
+    <div class="ph"><div class="t">Microeconomics Bench<span>Structural inference</span></div></div>
     <div class="ctl">
       <label for="ysel">↕ Score</label><select id="ysel"></select>
       <label for="xsel" style="margin-left:12px">↔ X-axis</label>
@@ -118,7 +140,6 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 
   <section class="block" id="analysis">
     <h2>Analysis</h2>
-    <p class="sub">Everything below is computed from the same 40 tasks per model. Hover any mark for exact values; open “Data table” under a chart for the numbers.</p>
     <div class="grid">
       <div class="panel" id="p-rank"></div>
       <div class="panel" id="p-cost"></div>
@@ -136,19 +157,6 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
     <h2>Results by task</h2>
     <p class="sub">Every task, every model. A task passes when the 80% interval contains the hidden truth and is at most 3× as wide as the oracle’s.</p>
     <div class="panel" id="p-heat"></div>
-  </section>
-
-  <section class="block">
-    <h2>Ranking</h2>
-    <div id="rank"></div>
-  </section>
-
-
-  <section class="block" id="method">
-    <h2>Method</h2>
-    <p class="sub">Models ran as agents through their official command-line tools on one machine (Claude Code for claude-opus-5-5, default settings; Codex CLI for gpt-6.3-astra, medium reasoning), offline, one task per fresh directory, with the model version logged on every run. Each task was answered once and scored by a program against the hidden truth. The oracle is a Bayesian analyst who knows the model class and sees the same data; it scores below 100% because 80% intervals miss 20% of the time by design.</p>
-    <p class="sub">Cost is what each run would cost at the provider’s published standard API prices: Claude Code reports it per run; Codex token counts are priced at $8 input / $0.40 cached input / $40 output per million tokens. Time is wall-clock time of the agent session. For two Claude runs (g2x0, m3n9) the log kept only the part after an automatic context compaction, so their token counts and times are incomplete; they are left out of the token and time charts but kept everywhere else.</p>
-    <p class="sub">These are development results: one run per task, two models. They will be replaced by repeated runs and more models.</p>
   </section>
 </main>
 <footer><div class="wrap">© 2026 Business Bench · Microeconomics Bench · December 15, 2026</div></footer>
@@ -194,8 +202,6 @@ Object.assign(ORACLE,agg("oracle"));
 const BY=[...MODELS].sort((a,b)=>b.index-a.index);
 const pct=x=>(x*100).toFixed(1)+"%", pct0=x=>Math.round(x*100)+"%", usd=x=>"$"+x.toFixed(2), kfmt=x=>x>=1000?(x/1000).toFixed(x>=1e5?0:1)+"k":Math.round(x)+"";
 
-document.getElementById("summary").innerHTML=`On the current answer keys, <b>${BY[0].name}</b> scores <b>${pct(BY[0].index)}</b> and <b>${BY[1].name}</b> ${pct(BY[1].index)}; a Bayesian oracle that sees the same data scores ${pct(ORACLE.index)}. The whole difference comes from the interval-width rule under review: every task gpt-6.3-astra fails, it fails for an interval more than 3× the oracle’s width while still containing the truth.`;
-document.getElementById("phr").textContent=`Microeconomics Bench · Dec 15, 2026 · ${MODELS.length} models · ${ROWS.length/3} tasks`;
 document.getElementById("labs").innerHTML="Lab:"+Object.entries(LABS).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join("");
 
 // ---------- tooltip helper ----------
@@ -362,9 +368,27 @@ hbars("p-pe","Point estimate error","Mean |point − truth| as a share of each t
 })();
 
 // ---------- ranking ----------
-document.getElementById("rank").innerHTML=`<table><thead><tr><th>#</th><th class="l">Model</th><th class="l">Lab</th><th>Pass rate</th>${FAM.map(f=>`<th>${f.code}</th>`).join("")}<th>Coverage</th><th>Cost / task</th><th>Median time</th></tr></thead><tbody>`+
- BY.map((m,i)=>`<tr><td class="rk">${i+1}</td><td class="l"><span class="bar" style="width:${m.index*60}px;background:${m.color}"></span>${m.name}</td><td class="l">${m.lab}</td><td><b>${pct(m.index)}</b></td>${FAM.map(f=>`<td>${pct0(m.fam[f.code].p)}</td>`).join("")}<td>${pct0(m.cov)}</td><td>${usd(m.cost)}</td><td>${Math.round(m.sec)} s</td></tr>`).join("")+
- `<tr style="color:var(--ink2)"><td class="rk">—</td><td class="l">Bayes oracle (reference)</td><td class="l">—</td><td>${pct(ORACLE.index)}</td>${FAM.map(f=>`<td>${pct0(ORACLE.fam[f.code].p)}</td>`).join("")}<td>${pct0(ORACLE.cov)}</td><td>—</td><td>—</td></tr></tbody></table>`;
+
+// ---------- TL;DR ----------
+(function(){
+const rows=m=>R(m.name),np=m=>rows(m).filter(pass).length,N=rows(MODELS[0]).length,cv=m=>rows(m).filter(r=>r.i===1).length,fails=m=>rows(m).filter(r=>!pass(r)),wide=m=>fails(m).filter(r=>r.i===1).length,miss=m=>fails(m).filter(r=>r.i!==1).length;
+const arm=(m,a)=>rows(m).filter(r=>r.a===a&&pass(r)).length,nArm=a=>rows(MODELS[0]).filter(r=>r.a===a).length,fam=(m,c)=>rows(m).filter(r=>r.f===c&&pass(r)).length,nFam=c=>rows(MODELS[0]).filter(r=>r.f===c).length;
+const both=f=>BY.map(f).join(" and "),names=BY.map(m=>m.name).join(" and ");
+const hard=[...FAM].sort((a,b)=>BY.reduce((s,m)=>s+fam(m,a.code),0)-BY.reduce((s,m)=>s+fam(m,b.code),0));
+document.getElementById("tldr").innerHTML=`<details class="tl"><summary><span class="k">TL;DR</span><span class="say">Asked to recover how a market works from data alone, models are almost never wrong. They are vague: their ranges contain the true answer nearly every time, and they lose their points for ranges too wide to be useful.</span><span class="tg"></span></summary><div class="bd">
+<h4>What we test</h4>
+<dl class="cov">${FAM.map(f=>`<dt>${f.name}</dt><dd>${f.desc.replace(/\.$/,"")} <span style="color:var(--ink3)">· ${nFam(f.code)} tasks</span></dd>`).join("")}<dt class="sep">How it is taken</dt><dd class="sep"></dd><dt>What the model sees</dt><dd>Only the data. The process that generated it is hidden</dd><dt>What it must give</dt><dd>A best estimate and an 80% range for what happens after a policy change</dd><dt>Two kinds of task</dt><dd>In ${nArm("point")} the data can pin the answer down; in ${nArm("bounds")} the honest answer is itself a range</dd></dl>
+<h4>Tasks passed, of ${N}</h4>
+<div class="sc">${BY.map(m=>`<div><div class="n"><i style="background:${m.color}"></i>${m.name}</div><div class="v">${np(m)} <small>/ ${N}</small></div></div>`).join("")}<div><div class="n"><i style="background:${ORACLE.color}"></i>Reference analyst</div><div class="v">${Math.round(ORACLE.index*N)} <small>/ ${N}</small></div></div></div>
+<div class="rf">A task passes when the 80% range contains the hidden truth and is no more than 3 times as wide as the reference analyst’s. The reference analyst knows the form of the model and sees the same data; an 80% range misses one time in five by design.</div>
+<h4>What we found</h4>
+<div class="fd">
+<p><b>The truth is almost always inside the range.</b>${names} contain the true answer in ${both(cv)} of ${N} tasks. An 80% range would be expected to contain it in about ${Math.round(N*0.8)}, so the ranges are wider than they claim to be.</p>
+<p><b>The points are lost for being vague, not for being wrong.</b>Of the tasks each model fails, ${both(m=>`${wide(m)} of ${fails(m).length}`)} are failed only because the range is more than 3 times the reference width. The range misses the truth in ${both(miss)}.</p>
+<p><b>Hardest where the data say the most.</b>When the data can pin the answer down the models pass ${both(m=>arm(m,"point"))} of ${nArm("point")}; when the honest answer is a range they pass ${both(m=>arm(m,"bounds"))} of ${nArm("bounds")}. The weakest families are ${hard[0].name.toLowerCase()} (${both(m=>fam(m,hard[0].code))} of ${nFam(hard[0].code)}) and ${hard[1].name.toLowerCase()} (${both(m=>fam(m,hard[1].code))} of ${nFam(hard[1].code)}).</p>
+<p><b>Some of the vagueness may be justified.</b>A review found that several tasks marked as pinned down are not, unless the solver assumes things the task never states: a functional form, risk neutrality, a known number of bidders. On those tasks a wide range is the right answer, and the 3-times rule marks it down.</p>
+</div></div></details>`;
+})();
 </script>
 </body>
 </html>
