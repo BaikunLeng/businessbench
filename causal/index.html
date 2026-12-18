@@ -34,11 +34,29 @@ h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,64px);line-
 .lead{font-family:var(--serif);font-size:23px;line-height:1.45;max-width:920px;margin:32px 0 14px}
 .summary{color:var(--ink2);max-width:920px;font-size:17px}
 .summary b{color:var(--ink);font-weight:600}
-.summary p{margin:0 0 14px}
-.summary ul{margin:0 0 14px;padding-left:22px}
-.summary li{margin:0 0 8px}
-.summary details summary{cursor:pointer;list-style-position:outside;margin-left:18px}
-.summary details[open] summary{margin-bottom:14px}
+.summary p{margin:0}
+.tl{border:1px solid var(--rule);border-left:3px solid var(--ink);background:var(--card);border-radius:4px;max-width:920px;margin:26px 0 0}
+.tl>summary{list-style:none;cursor:pointer;padding:18px 22px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:start}
+.tl>summary::-webkit-details-marker{display:none}
+.tl .k{grid-column:1/-1;font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.tl .say{font-family:var(--serif);font-size:20px;line-height:1.4;color:var(--ink)}
+.tl .tg{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;padding-top:6px}
+.tl .tg::after{content:"Details +"}
+.tl[open] .tg::after{content:"Hide −"}
+.tl .bd{border-top:1px solid var(--rule);padding:6px 22px 20px;font-size:15.5px;line-height:1.55}
+.tl h4{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:400;margin:20px 0 10px}
+.tl .cov{display:grid;grid-template-columns:130px 1fr;gap:7px 18px}
+.tl .cov dt{color:var(--ink);font-weight:600}
+.tl .cov dd{margin:0}
+.tl .sc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tl .sc>div{border:1px solid var(--rule);border-radius:4px;padding:10px 14px}
+.tl .sc .n{font:12px var(--mono);color:var(--ink2);display:flex;align-items:center;gap:7px}
+.tl .sc .n i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.tl .sc .v{font-family:var(--serif);font-size:24px;color:var(--ink);margin-top:2px}
+.tl .sc .v small{font:13px var(--sans);color:var(--ink3)}
+.tl .fd{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.tl .fd b{display:block;margin-bottom:3px}
+@media(max-width:720px){.tl .fd,.tl .sc{grid-template-columns:1fr}.tl .cov{grid-template-columns:1fr;gap:2px}.tl .cov dd{margin-bottom:8px}}
 .panel{border:1px solid var(--rule);background:var(--card);border-radius:4px;overflow:hidden;position:relative}
 .big{margin:40px 0 0}
 .ph{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap}
@@ -306,7 +324,18 @@ const cnt=k=>nf.filter(x=>x===k).length;
 const fl=(m,g)=>fails(m,idx(t=>t.g!=="kw"&&(!g||t.g===g))),nfail=(m,g)=>fl(m,g).length,cz=(m,g)=>{const c={};for(const i of fl(m,g)){const k=C(m,i)[5]||"other";c[k]=(c[k]||0)+1}return c};
 const lst=a=>a.slice(0,-1).join(", ")+" and "+a[a.length-1],num=n=>["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen"][n]||String(n);
 const AF=ALL.filter(i=>MODELS.every(m=>C(m,i)[0]<1));
-document.getElementById("summary").innerHTML=`<details><summary><b>TL;DR</b> Models have learned the causal textbook. They fail when they have to decide from raw data whether an effect can be measured at all, and when their code meets data it has not seen.</summary><p>The main board covers the causal toolkit end to end. Identification: causal graphs, confounding, instrumental variables, and carrying a result to a new population. Estimation: difference-in-differences, regression discontinuity, survival and censoring, mediation, and effects that differ across users. Experiments: design and diagnosis, spillover and network interference, two-sided markets, novelty and carry-over, broken logging, multiple testing, guardrail trade-offs and targeting. Decisions: launch, pilot or redesign. Some tasks are answered by reasoning alone, some with the data in hand, and in some the model’s program is rerun on hidden copies of the data.</p><p><b>${BY[0].name}</b> passes <b>${fmtN(BY[0].estN)} of ${EST.length}</b> tasks, <b>${BY[1].name}</b> ${fmtN(BY[1].estN)} and <b>${BY[2].name}</b> ${fmtN(BY[2].estN)}.</p><ul><li><b>Textbook identification is nearly solved.</b> On causal-graph questions the three models pass ${lst(BY.map(m=>fmtN(m.g.v9.s)))} of ${BY[0].g.v9.n}, and on launch decisions all are close to full marks.</li><li><b>The same judgment breaks on real exports.</b> On experiment readouts from raw platform data they pass ${lst(BY.map(m=>fmtN(m.g.v7.s)))} of ${BY[0].g.v7.n}. GPT and Gemini mostly fail by calling an effect measurable when it is not, or the reverse (${cz(X,"v7").ident||0} of GPT’s ${nfail(X,"v7")} misses, ${cz(Gm,"v7").ident||0} of Gemini’s ${nfail(Gm,"v7")}). Opus gets the verdict right more often and loses points on the estimate instead.</li><li><b>Code that works on the data it saw does not always survive new data.</b> When the model’s program is rerun on hidden copies, Opus and Gemini pass ${O.map(m=>fmtN(m.g.v3a.s)).filter((v,i,a)=>a.indexOf(v)===i).join(" and ")} of ${X.g.v3a.n} and GPT ${fmtN(X.g.v3a.s)}. ${num(cz(X,"v3a").rerun_crash||0)} of GPT’s programs crash and ${(num(cz(X,"v3a").est_hidden||0)).toLowerCase()} return estimates that drift out of tolerance.</li><li><b>Some tasks beat everyone.</b> ${num(AF.length)} tasks are failed by all three models, including the same ${num(AF.filter(i=>T[i].g==="v8").length).toLowerCase()} of the ${num(BY[0].g.v8.n).toLowerCase()} spillover and novelty tasks.</li><li>Across the board, misjudging whether an effect can be identified is the leading cause of failure for Gemini (${cz(Gm).ident||0} of ${nfail(Gm)} failed tasks) and GPT (${cz(X).ident||0} of ${nfail(X)}).</li></ul></details>`;}
+document.getElementById("summary").innerHTML=`<details class="tl"><summary><span class="k">TL;DR</span><span class="say">Models have learned the causal textbook. They fail when they have to decide from raw data whether an effect can be measured at all, and when their code meets data it has not seen.</span><span class="tg"></span></summary><div class="bd">
+<h4>What the main board covers</h4>
+<dl class="cov"><dt>Identification</dt><dd>Causal graphs, confounding, instrumental variables, carrying a result to a new population</dd><dt>Estimation</dt><dd>Difference-in-differences, regression discontinuity, survival and censoring, mediation, effects that differ across users</dd><dt>Experiments</dt><dd>Design and diagnosis, spillover and network interference, two-sided markets, novelty and carry-over, broken logging, multiple testing, guardrail trade-offs, targeting</dd><dt>Decisions</dt><dd>Launch, pilot or redesign</dd><dt>Formats</dt><dd>Reasoning alone, working with the data in hand, or a program that is rerun on hidden copies of the data</dd></dl>
+<h4>Tasks passed, of ${EST.length}</h4>
+<div class="sc">${BY.map(m=>`<div><div class="n"><i style="background:${m.color}"></i>${m.name}</div><div class="v">${fmtN(m.estN)} <small>/ ${EST.length}</small></div></div>`).join("")}</div>
+<h4>What we found</h4>
+<div class="fd">
+<p><b>Textbook identification is nearly solved.</b>On causal-graph questions the three models pass ${lst(BY.map(m=>fmtN(m.g.v9.s)))} of ${BY[0].g.v9.n}, and on launch decisions all are close to full marks.</p>
+<p><b>The same judgment breaks on real exports.</b>On experiment readouts from raw platform data they pass ${lst(BY.map(m=>fmtN(m.g.v7.s)))} of ${BY[0].g.v7.n}. GPT and Gemini mostly fail by calling an effect measurable when it is not, or the reverse (${cz(X,"v7").ident||0} of GPT’s ${nfail(X,"v7")} misses, ${cz(Gm,"v7").ident||0} of Gemini’s ${nfail(Gm,"v7")}). Opus loses points on the estimate instead.</p>
+<p><b>Code does not always survive new data.</b>When the model’s program is rerun on hidden copies, Opus and Gemini pass ${O.map(m=>fmtN(m.g.v3a.s)).filter((v,i,a)=>a.indexOf(v)===i).join(" and ")} of ${X.g.v3a.n} and GPT ${fmtN(X.g.v3a.s)}. ${num(cz(X,"v3a").rerun_crash||0)} of GPT’s programs crash and ${(num(cz(X,"v3a").est_hidden||0)).toLowerCase()} return estimates that drift out of tolerance.</p>
+<p><b>Some tasks beat everyone.</b>${num(AF.length)} tasks are failed by all three models, including the same ${num(AF.filter(i=>T[i].g==="v8").length).toLowerCase()} of the ${num(BY[0].g.v8.n).toLowerCase()} spillover and novelty tasks. Misjudging whether an effect can be identified is the leading cause of failure for Gemini (${cz(Gm).ident||0} of ${nfail(Gm)}) and GPT (${cz(X).ident||0} of ${nfail(X)}).</p>
+</div></div></details>`;}
 
 // ---------- main scatter ----------
 const ysel=document.getElementById("ysel");
