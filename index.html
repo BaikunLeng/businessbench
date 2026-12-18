@@ -284,7 +284,7 @@ function drawIndex(){
   let s=`<defs><pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--dot)"/></pattern><pattern id="dd" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#00000018"/></pattern></defs><rect x="0" y="0" width="${W}" height="${H}" fill="url(#d)"/>`;
   const tip=document.getElementById("ixtip");
   if(view==="brk"){
-    const series=[{k:"macro",n:"Macroeconomics Bench",se:"macroSE"},{k:"micro",n:"Microeconomics Bench · under review",se:"microSE"}];
+    const series=[{k:"macro",n:"Macroeconomics Bench",se:"macroSE"},{k:"micro",n:"Microeconomics Bench",se:"microSE"}];
     const gw=W/BY.length, bw=Math.min(130,(gw-80)/2);
     BY.forEach((m,i)=>{const x0=i*gw+40;
       series.forEach((sr,j)=>{const v=m[sr.k],h=v*(ph-60),x=x0+j*(bw+8),y=H-h;
@@ -302,7 +302,7 @@ function drawIndex(){
   }
   svg.innerHTML=s; bindTips(svg,tip);
   document.getElementById("ixnote").textContent= view==="score"?"":
-    view==="brk"?"ⓘ Macroeconomics: average of main-task pass rate and hidden-variant score. Microeconomics: pass rate over five task families (under review).":
+    view==="brk"?"ⓘ Macroeconomics: average of main-task pass rate and hidden-variant score. Microeconomics: pass rate over five task families.":
     view==="cost"?"ⓘ The 58 tasks with recorded usage (18 macro + 40 micro), at published API prices. Lower is better.":
     view==="lat"?"ⓘ Median wall-clock time of one agent session. Two micro runs with truncated logs are left out. Lower is better.":
     "ⓘ Output tokens across all tasks, including reasoning. Two micro runs with truncated logs are left out.";
@@ -339,36 +339,54 @@ return `<a class="bench" href="operations/"><span class="st"><b class="btag">Mai
 document.querySelectorAll("#btabs .tog").forEach(b=>b.onclick=()=>document.querySelectorAll("#btabs .tog").forEach(x=>{const on=x===b;x.setAttribute("aria-pressed",on);document.getElementById(x.dataset.k).hidden=!on;}));
 
 // ---------- reports ----------
-const REPORTS=BY.map(m=>({m}));
-function drawReport(m){
-  const r1=rankOf("index",m), N=MODELS.length;
-  const head=r1===1?`${m.lab}’s ${m.label} is #1 on the Business Intelligence Index`:`${m.lab}’s ${m.label} on the Business Intelligence Index`;
+const LC={Anthropic:"#c9603a",OpenAI:"#2f5d9b",Google:"#2a9d7c"};
+const EXT={causal:{n:450,s:{"claude-opus-5-5":429,"gpt-6.3-astra":407,"gemini-4-neon":424},
+    sub:[["Programs rerun on hidden data",100,{"claude-opus-5-5":92,"gpt-6.3-astra":81,"gemini-4-neon":92}],["Experiment and launch readouts",34,{"claude-opus-5-5":28,"gpt-6.3-astra":21,"gemini-4-neon":23}],["Other estimation and reasoning tasks",316,{"claude-opus-5-5":309,"gpt-6.3-astra":305,"gemini-4-neon":309}]]},
+  ops:{n:42,score:{"claude-opus-5-5":0.6936,"gpt-6.3-astra":0.8405},pass:{"claude-opus-5-5":18,"gpt-6.3-astra":26},
+    sub:[["Single dataset",{"claude-opus-5-5":0.8974,"gpt-6.3-astra":0.9950}],["Company environments",{"claude-opus-5-5":0.4072,"gpt-6.3-astra":0.7302}],["Probe tasks",{"claude-opus-5-5":0.6452,"gpt-6.3-astra":0.8099}],["Operations management",{"claude-opus-5-5":0.8372,"gpt-6.3-astra":0.8540}]]}};
+const RM=[...BY.map(m=>({name:m.name,label:m.label,lab:m.lab,m})),{name:"gemini-4-neon",label:"Gemini 4 Neon",lab:"Google",m:null}];
+const REPORTS=RM;
+function drawReport(R){
+  const m=R.m,k=R.name,col=LC[R.lab];
+  const rk=(obj,key)=>{const v=obj[key];if(v==null)return null;const a=Object.values(obj).filter(x=>x!=null);return {r:a.filter(x=>x>v).length+1,n:a.length}};
+  const of=f=>Object.fromEntries(MODELS.map(x=>[x.name,f(x)]));
+  const mk=(n,obj,o={})=>{const v=obj[k]??null;return {n,v,rk:rk(obj,k),...o}};
+  const cz=EXT.causal,oz=EXT.ops,cp=Object.fromEntries(Object.entries(cz.s).map(([a,b])=>[a,b/cz.n]));
+  const B={causal:mk("Causal Experiment Bench",cp,{icon:"◇",note:cz.s[k]!=null?`${cz.s[k]}/${cz.n}`:null,se:cp[k]!=null?se(cp[k],cz.n):null}),
+    macro:mk("Macroeconomics Bench",of(x=>x.macro),{icon:"▦",se:m?m.macroSE:null}),
+    micro:mk("Microeconomics Bench",of(x=>x.micro),{icon:"▤",se:m?m.microSE:null}),
+    ops:mk("Operations Bench",oz.score,{icon:"▥",note:oz.pass[k]!=null?`${oz.pass[k]}/${oz.n} passed`:null})};
   const rows=[
-    {n:"Business Intelligence Index",v:m.index,se:m.indexSE,r:r1,icon:"◆"},
-    {n:"Macroeconomics Bench",v:m.macro,se:m.macroSE,r:rankOf("macro",m),icon:"▦"},
-    {n:"Main tasks passed",v:m.macroMain,se:se(m.macroMain,m.nMacro),r:rankOf("macroMain",m),sub:1,note:`${m.macroMainN}/${m.nMacro}`},
-    {n:"Hidden-variant score",v:m.macroVar,se:null,r:rankOf("macroVar",m),sub:1,note:`${m.macroVarN}/${m.nRep}`},
-    {n:"Microeconomics Bench",v:m.micro,se:m.microSE,r:rankOf("micro",m),icon:"▤",tag:"under review"},
-    ...FAM.map(f=>({n:`${f} · ${FAMN[f]}`,v:m.fam[f],se:se(m.fam[f],10),r:[...MODELS].sort((a,b)=>b.fam[f]-a.fam[f]).indexOf(m)+1,sub:1}))
+    mk("Business Intelligence Index",of(x=>x.index),{icon:"◆",se:m?m.indexSE:null}),
+    B.causal,...cz.sub.map(([n,N,s])=>mk(n,Object.fromEntries(Object.entries(s).map(([a,b])=>[a,b/N])),{sub:1,note:s[k]!=null?`${s[k]}/${N}`:null})),
+    B.macro,mk("Main tasks passed",of(x=>x.macroMain),{sub:1,note:m?`${m.macroMainN}/${m.nMacro}`:null}),mk("Hidden-variant score",of(x=>x.macroVar),{sub:1,note:m?`${m.macroVarN}/${m.nRep}`:null}),
+    B.micro,...FAM.map(f=>mk(FAMN[f],of(x=>x.fam[f]),{sub:1})),
+    B.ops,...oz.sub.map(([n,s])=>mk(n,s,{sub:1}))
   ];
-  const bar=v=>{const w=Math.round(v*100);return `<svg viewBox="0 0 400 22" preserveAspectRatio="none" style="height:22px"><rect x="0" y="3" width="${w*4}" height="16" fill="#c4766c"/><line x1="${w*4}" x2="${w*4}" y1="0" y2="22" stroke="#9a3a2c" stroke-width="2"/>${Array.from({length:Math.max(0,Math.floor((400-w*4-6)/7))},(_,i)=>`<line x1="${w*4+6+i*7}" x2="${w*4+6+i*7}" y1="3" y2="19" stroke="#e6c6c0"/>`).join("")}</svg>`;};
-  const best=["index","macro","micro"].filter(k=>rankOf(k,m)===1);
+  const bar=v=>{if(v==null)return "";const w=Math.round(v*100);return `<svg viewBox="0 0 400 22" preserveAspectRatio="none" style="height:22px"><rect x="0" y="3" width="${w*4}" height="16" fill="${col}"/><line x1="${w*4}" x2="${w*4}" y1="0" y2="22" stroke="${col}" stroke-width="2"/>${Array.from({length:Math.max(0,Math.floor((400-w*4-6)/7))},(_,i)=>`<line x1="${w*4+6+i*7}" x2="${w*4+6+i*7}" y1="3" y2="19" stroke="${col}" stroke-opacity=".28"/>`).join("")}</svg>`;};
+  const BN={causal:"Causal",macro:"Macroeconomics",micro:"Microeconomics",ops:"Operations"},jn=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0];
+  const firsts=Object.keys(B).filter(b=>B[b].rk&&B[b].rk.r===1).map(b=>BN[b]);
+  const ran=Object.keys(B).filter(b=>B[b].rk);
+  const head=firsts.length?`${R.lab}’s ${R.label} leads on ${jn(firsts)}`:`${R.lab}’s ${R.label} is #${B[ran[0]].rk.r} on the ${B[ran[0]].n}`;
   const bl=[];
-  bl.push(`<li><b>${r1===1?"#1":"#"+r1} on the Business Intelligence Index</b> (${pct(m.index)}), at ${usd(m.cost)} for the ${m.nCost} tasks with recorded usage.</li>`);
-  bl.push(`<li><b>${rankOf("macro",m)===1?"#1":"#"+rankOf("macro",m)} on the <a href="macro/">Macroeconomics Bench</a></b> (${pct(m.macro)}): ${m.macroMainN} of ${m.nMacro} main tasks passed and ${m.macroVarN} of ${m.nRep} hidden-variant points.</li>`);
-  bl.push(`<li><b>${rankOf("micro",m)===1?"#1":"#"+rankOf("micro",m)} on the <a href="micro/">Microeconomics Bench</a></b> (${pct(m.micro)}, under review), strongest on ${FAM.slice().sort((a,b)=>m.fam[b]-m.fam[a])[0]} · ${FAMN[FAM.slice().sort((a,b)=>m.fam[b]-m.fam[a])[0]]} (${pct1(Math.max(...FAM.map(f=>m.fam[f])))}).</li>`);
-  bl.push(`<li>Median ${Math.round(m.lat)} s and ${kfmt(m.out)} output tokens across the runs, via ${m.setting}.</li>`);
-  document.getElementById("rep").innerHTML=`<div class="rep-date">Dec 15, 2026</div><h3>${head}</h3>
-  <div class="rcard"><div class="hd"><span><i style="background:#c4766c"></i>Business Bench benchmarks</span><span class="b">Business Bench</span></div>
-  <table class="rtab"><thead><tr><th class="l">Benchmarks</th><th class="l"></th><th>Accuracy</th><th>Rankings</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr class="${r.sub?"sub":""}"><td class="l">${r.icon?`<span style="display:inline-block;width:24px;color:var(--ink2)">${r.icon}</span>`:""}${r.n}${r.tag?`<span class="tag">${r.tag}</span>`:""}${r.note?` <span class="note">(${r.note})</span>`:""}</td><td class="l barcell">${bar(r.v)}</td><td class="num">${pct1(r.v)} ${r.se!=null?`<span>±${(r.se*100).toFixed(2)}</span>`:""}</td><td class="num">${r.r}/${N}</td></tr>`).join("")}
+  if(m){const o=MODELS.find(x=>x!==m),lvl=Math.abs(m.index-o.index)<Math.max(m.indexSE,o.indexSE);
+    bl.push(`<li><b>${pct1(m.index)} on the Business Intelligence Index</b>, ${lvl?`level with ${o.label} (${pct1(o.index)})`:(m.index>o.index?`ahead of`:`behind`)+` ${o.label} (${pct1(o.index)})`}. The index averages Macroeconomics and Microeconomics.</li>`);}
+  if(B.causal.rk)bl.push(`<li><b>#${B.causal.rk.r} on the <a href="causal/">Causal Experiment Bench</a></b>: ${cz.s[k]} of ${cz.n} tasks passed. ${cz.sub[0][2][k]} of ${cz.sub[0][1]} programs still give the right answer when rerun on hidden data.</li>`);
+  if(m){bl.push(`<li><b>#${B.macro.rk.r} on the <a href="macro/">Macroeconomics Bench</a></b> (${pct1(m.macro)}): ${m.macroMainN} of ${m.nMacro} main tasks passed and ${m.macroVarN} of ${m.nRep} hidden-variant points.</li>`);
+    const bf=FAM.slice().sort((a,b)=>m.fam[b]-m.fam[a]),wf=bf[bf.length-1];
+    bl.push(`<li><b>#${B.micro.rk.r} on the <a href="micro/">Microeconomics Bench</a></b> (${pct1(m.micro)}): strongest on ${FAMN[bf[0]].toLowerCase()} (${pct1(m.fam[bf[0]])}), weakest on ${FAMN[wf].toLowerCase()} (${pct1(m.fam[wf])}).</li>`);}
+  if(B.ops.rk)bl.push(`<li><b>#${B.ops.rk.r} on the <a href="operations/">Operations Bench</a></b> (${oz.score[k].toFixed(2)} of 1.00): ${oz.pass[k]} of ${oz.n} tasks passed; ${oz.sub[1][1][k].toFixed(2)} inside the simulated companies.</li>`);
+  document.getElementById("rep").innerHTML=`<div class="rep-date">Dec 18, 2026</div><h3>${head}</h3>
+  <div class="rcard"><div class="hd"><span><i style="background:${col}"></i>Business Bench benchmarks</span><span class="b">Business Bench</span></div>
+  <table class="rtab"><thead><tr><th class="l">Benchmarks</th><th class="l"></th><th>Score</th><th>Rankings</th></tr></thead><tbody>
+  ${rows.filter(r=>!(r.sub&&r.v==null)).map(r=>`<tr class="${r.sub?"sub":""}"><td class="l">${r.icon?`<span style="display:inline-block;width:24px;color:var(--ink2)">${r.icon}</span>`:""}${r.n}${r.note?` <span class="note">(${r.note})</span>`:""}</td><td class="l barcell">${bar(r.v)}</td><td class="num">${r.v!=null?pct1(r.v):"—"} ${r.se!=null?`<span>±${(r.se*100).toFixed(2)}</span>`:""}</td><td class="num">${r.rk?`${r.rk.r}/${r.rk.n}`:"—"}</td></tr>`).join("")}
   </tbody></table>
-  <div class="ft"><span>ⓘ Showing summary of ${m.label}’s results on Business Bench. ± is one standard error.</span><a href="macro/">View model results ↗</a></div></div>
+  <div class="ft"><span>ⓘ ± is one standard error. Rankings are among the models with a score on that row.</span><a href="#benchmarks">View benchmarks ↗</a></div></div>
   <ul class="bullets">${bl.join("")}</ul>`;
 }
-document.getElementById("repTabs").innerHTML=REPORTS.map((r,i)=>`<button class="rep-tab" data-i="${i}" aria-selected="${i===0}">${r.m.label}</button>`).join("");
-document.querySelectorAll(".rep-tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".rep-tab").forEach(x=>x.setAttribute("aria-selected","false"));b.setAttribute("aria-selected","true");drawReport(REPORTS[+b.dataset.i].m);});
-drawReport(REPORTS[0].m);
+document.getElementById("repTabs").innerHTML=REPORTS.map((r,i)=>`<button class="rep-tab" data-i="${i}" aria-selected="${i===0}">${r.label}</button>`).join("");
+document.querySelectorAll(".rep-tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".rep-tab").forEach(x=>x.setAttribute("aria-selected","false"));b.setAttribute("aria-selected","true");drawReport(REPORTS[+b.dataset.i]);});
+drawReport(REPORTS[0]);
 </script>
 </body>
 </html>
