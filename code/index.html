@@ -115,7 +115,6 @@ th.l,td.l{text-align:left}
 <main class="wrap">
   <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / <a href="../causal/" style="text-decoration:none">Causal Experiment Bench</a> / CODE</div>
   <h1>CODE Bench</h1>
-  <div class="upd" id="upd"></div>
   <p class="lead">Problems that experimentation teams presented at the CODE@MIT conference, turned into tasks: the model writes one program, and the program is replayed on hidden worlds it has never seen. Most tasks are open — the score is measured against the best known solution, and a program that beats it sets a new record.</p>
   <p class="summary" id="summary"></p>
   <div class="kpis" id="kpis"></div>
@@ -216,7 +215,6 @@ const f1=v=>v.toFixed(1), f2=v=>v.toFixed(2), sg=v=>(v>=0?"+":"")+v.toFixed(1);
 const gap=c=>c.score-c.ref, ok=c=>c.score>=c.ref-3;
 const runsOf=k=>C.filter(c=>c.item===k);
 const STATUS={"Passed audit":"pass","Passed gate":"pass","Floor item":"floor","Saturated":"sat"};
-document.getElementById("upd").textContent="Updated "+D.updated;
 const nOp=C.filter(c=>c.model==="opus").length, okOp=C.filter(c=>c.model==="opus"&&ok(c)).length;
 const beatRec=C.filter(c=>c.ref===100&&["q5","q6","q7"].includes(c.item)&&c.score>100).length, recRuns=C.filter(c=>["q5","q6","q7"].includes(c.item)).length;
 const VR=D.variants||[], nVarScored=25, nVarShown=VR.length, varOk=VR.filter(v=>v.score>=v.ref+v.line).length;
