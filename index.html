@@ -315,13 +315,13 @@ document.getElementById("benchCards").innerHTML=`
 <a class="bench sub" href="code/"><span class="st" style="display:block;margin-bottom:10px"><b class="btag alt">Branch board</b></span><h4>CODE</h4><p>Experimentation problems from the CODE@MIT conference: the model writes one program, replayed on hidden worlds and scored against the reference. 31 tasks.</p><div class="meta">31 tasks · View →</div></a>
 </div></div>
 <a class="bench" href="macro/"><span class="st"><b class="btag">Main board</b></span><h3>Macroeconomics Bench</h3>
-<p>Eighteen statistical-agency tasks on real releases — GDP revisions, the payroll benchmark, CPI seasonal factors, euro-area HICP, fiscal and flow-of-funds accounts, policy rules — each rerun on 68 hidden variants. Leader: <b>${lead("macro")[0].label}</b> (${pct1(lead("macro")[0].macro)}).</p>
+<p>Can a model do the work of a statistical agency? Reproduce published figures from real releases — GDP revisions, the payroll benchmark, seasonal factors, euro-area inflation, fiscal and flow-of-funds accounts, policy rules — with a program that still gives the right answer when the data, the units or a note in the documentation change.</p>
 <div class="meta">18 tasks · 68 hidden variants · View leaderboard →</div></a>
 <a class="bench" href="micro/"><span class="st"><b class="btag">Main board</b></span><h3>Microeconomics Bench</h3>
-<p>Structural inference with a hidden data-generating process: auctions, dynamic discounting, insurance selection, tax incidence. An audit found some tasks do not pin the answer down as labelled; scores may change. Leader on current keys: <b>${lead("micro")[0].label}</b> (${pct1(lead("micro")[0].micro)}).</p>
+<p>Can a model work out how a market behaves from data alone? Recover the hidden mechanism behind what it observes — how bidders bid in an auction, how people discount the future, who buys insurance, who really bears a tax — and use it to say what happens when the rules change.</p>
 <div class="meta">40 tasks · View results →</div></a>`+(()=>{const g=OPS.meta.graded,t=OPS.meta.total_sessions;
 return `<a class="bench" href="operations/"><span class="st"><b class="btag">Main board</b></span><h3>Operations Bench</h3>
-<p>Simulated companies with a hidden world: colleagues who answer only what they are asked, data with traps, a world that reacts. Scores who the model asks, when it stops, and whether it treats consequences people mention as constraints. Development results: both models have finished all three rounds, <b>${g} of ${t}</b> sessions graded.</p>
+<p>Can a model get an analysis done inside a company? Simulated firms where colleagues answer only what they are asked, the data has traps, and the world reacts to what the model does. We look at who it asks, when it stops asking, and whether it treats the consequences people mention as constraints.</p>
 <div class="meta">${OPS.units.length} scoring units · View results →</div></a>`})()+``;
 
 // ---------- reports ----------
