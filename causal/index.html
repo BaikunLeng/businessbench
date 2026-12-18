@@ -387,10 +387,12 @@ function drawScatter(){
   for(const m of MODELS){const cx=X(xv(m)),cy=Y(yv(m));
     s+=`<rect x="${cx-11}" y="${cy-11}" width="22" height="22" rx="3" fill="${m.color}" stroke="#fff" stroke-width="2"/>`;LB.push({cx,cy,name:m.name});
     s+=`<rect x="${cx-24}" y="${cy-24}" width="48" height="48" fill="transparent" data-tip="${esc(`<div class=n>${m.name}</div><div class=k>${m.lab} · ${m.setting}</div><div>Score: <b>${pct(yv(m))}</b></div><div>${XL[S.x][2]}: <b>${XL[S.x][3](xv(m))}</b></div>`)}"/>`;}
-  {const placed=[];for(const l of LB.sort((p,q)=>p.cx-q.cx)){const w=l.name.length*7.4+8,anc=l.cx<ml+70?"start":l.cx>ml+pw-70?"end":"middle",tx=anc==="start"?l.cx-11:anc==="end"?l.cx+11:l.cx,x0=anc==="start"?tx:anc==="end"?tx-w:tx-w/2;
-    const hit=y=>y-12<mt||y>mt+ph-2||placed.some(q=>Math.abs(q.y-y)<16&&x0<q.x1&&q.x0<x0+w)||LB.some(o=>o!==l&&Math.abs(o.cy-(y-4))<16&&x0<o.cx+12&&o.cx-12<x0+w);
-    let y=[l.cy-20,l.cy+28,l.cy-36,l.cy+44,l.cy-52,l.cy+60].find(v=>!hit(v));if(y==null)y=l.cy-20<mt+12?l.cy+28:l.cy-20;
-    placed.push({x0,x1:x0+w,y});s+=`<text class="pl" x="${tx}" y="${y}" text-anchor="${anc}" style="pointer-events:none">${l.name}</text>`;}}
+  {const placed=[];for(const l of LB.sort((p,q)=>p.cx-q.cx)){const w=l.name.length*7.4+8,a0=l.cx<ml+70?"start":l.cx>ml+pw-70?"end":"middle",t0=a0==="start"?l.cx-11:a0==="end"?l.cx+11:l.cx;
+    const box=c=>c.anc==="start"?c.tx:c.anc==="end"?c.tx-w:c.tx-w/2;
+    const hit=c=>{const x0=box(c),y=c.y;return y-14<2||y>mt+ph-2||x0<2||x0+w>ml+pw+mr-2||placed.some(q=>Math.abs(q.y-y)<16&&x0<q.x1&&q.x0<x0+w)||LB.some(o=>o!==l&&Math.abs(o.cy-(y-4))<16&&x0<o.cx+12&&o.cx-12<x0+w);};
+    const cand=[-20,28].map(d=>({anc:a0,tx:t0,y:l.cy+d})).concat([{anc:"start",tx:l.cx+17,y:l.cy+4},{anc:"end",tx:l.cx-17,y:l.cy+4}],[-36,44,-52,60,76,-68,92].map(d=>({anc:a0,tx:t0,y:l.cy+d})));
+    const c=cand.find(v=>!hit(v))||{anc:a0,tx:t0,y:l.cy-20<mt+12?l.cy+28:l.cy-20};
+    placed.push({x0:box(c),x1:box(c)+w,y:c.y});s+=`<text class="pl" x="${c.tx}" y="${c.y}" text-anchor="${c.anc}" style="pointer-events:none">${l.name}</text>`;}}
   svg.innerHTML=s;bindTips(svg,document.getElementById("tip"));
 }
 ysel.onchange=e=>{S.y=e.target.value;drawScatter()};
