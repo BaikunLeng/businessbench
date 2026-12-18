@@ -273,7 +273,7 @@ const nm=MATCH.length;
 
 const done=META.graded, tot=META.total_sessions;
 document.getElementById("upd").innerHTML=`Updated ${META.updated} · ${done} of ${tot} sessions graded <div class="prog"><i style="width:${(100*done/tot).toFixed(1)}%"></i></div>`;
-document.getElementById("warn").innerHTML=`<b>Development results.</b> ${done} of ${tot} sessions (42 units × 2 models × 3 rounds, with seeds and arms) have been graded${META.pending_manual.length?`; ${META.pending_manual.length} not yet graded`:""}. Comparisons between the models use only the ${nm} unit${nm===1?"":"s"} both have finished, and only rounds both have finished. This bench is not part of the Business Bench Index.`;
+document.getElementById("warn").innerHTML=`<b>Development results.</b> ${done} of ${tot} sessions (42 units × 2 models × 3 rounds, with seeds and arms) have been graded${META.pending_manual.length?`; ${META.pending_manual.length} not yet graded`:""}. Comparisons between the models use only the ${nm} unit${nm===1?"":"s"} both have finished, and only rounds both have finished. This bench is not part of the Business Intelligence Index.`;
 if(BY.length>1&&nm)document.getElementById("summary").innerHTML=`On the ${nm} units both models have finished, <b>${BY[0].name}</b> scores <b>${f3(BY[0].score)}</b> and passes ${BY[0].pass} of ${nm}; <b>${BY[1].name}</b> scores <b>${f3(BY[1].score)}</b> and passes ${BY[1].pass}. ${BY.map(m=>`${m.name} spent ${usd(m.costTot)} on them`).join("; ")}.`;
 document.getElementById("phr").textContent=`Operations Bench · ${META.updated.slice(0,10)} · ${MODELS.length} models · ${nm} of ${NU} units compared`;
 document.getElementById("labs").innerHTML="Lab:"+Object.entries(LABS).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join("");

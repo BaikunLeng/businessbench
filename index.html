@@ -84,7 +84,8 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 .hero{max-width:980px;margin:0 auto;padding:46px 0 10px}
 .hero .eyebrow{font:13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
 .hero h1{margin:10px 0 18px}
-.hero p{font-family:var(--serif);font-size:23px;line-height:1.45;margin:0}
+.hero p{font-family:var(--serif);font-size:21px;line-height:1.45;margin:0}
+.hero p+p{margin-top:12px}
 .ix{margin:44px 0 0}
 .tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--rule);background:#fcfbf7}
 .tab{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);background:transparent;border:0;padding:8px 12px;border-radius:3px;cursor:pointer}
@@ -134,7 +135,11 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 <main class="wrap">
   <div class="hero">
     <h1>Testing AI Across Business Areas</h1>
-    <p>We benchmark frontier AI models on analytical problems across business areas — economics, statistics, measurement and inference — using real data with the answer hidden, then rerun each model’s own program on altered copies of the data to see whether it noticed what changed. We run all of our own evaluations and build our benchmarks in-house.</p>
+    <p>We test frontier AI models on business in three parts.</p>
+    <p><b>Analysis.</b> Problems with a hidden true answer, testing analysis and decision-making in economics (macro, micro, econometrics), marketing (experiment design), operations and information systems, and organizational management.</p>
+    <p><b>Scenarios.</b> The same kinds of problems placed inside realistic situations: handling a return, renting an apartment, negotiating, running a store.</p>
+    <p><b>Behavior.</b> How each model acts — cautious, aggressive, or lazy — so we can tell failures caused by missing domain knowledge from failures caused by the model’s own disposition.</p>
+    <p>Together the three parts give one Business Intelligence Index: a single measure of what a model can do in business.</p>
   </div>
 
   <div class="panel ix" id="index">
@@ -144,15 +149,15 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
       <button class="tab" role="tab" data-k="lat">↔ Latency</button>
       <button class="tab" role="tab" data-k="tok">↔ Token usage</button>
       <button class="tab" role="tab" data-k="brk">≋ Benchmark breakdown</button>
-      <span class="brand">Business Bench Index · Dec 15, 2026</span>
+      <span class="brand">Business Intelligence Index · Dec 15, 2026</span>
     </div>
-    <div style="position:relative"><svg id="ixc" role="img" aria-label="Business Bench Index by model"></svg><div class="tip" id="ixtip"></div></div>
+    <div style="position:relative"><svg id="ixc" role="img" aria-label="Business Intelligence Index by model"></svg><div class="tip" id="ixtip"></div></div>
     <div class="ixfoot"><span id="ixnote">ⓘ Showing every model evaluated so far. More models are being run.</span><a href="#reports">View full results ↗</a></div>
   </div>
 
   <section class="block" id="benchmarks">
     <h2>Benchmarks</h2>
-    <p class="sub">The Business Bench Index is the equal-weight average of the benchmarks that have entered it — currently Macroeconomics and Microeconomics. Benchmarks marked “Preliminary · not in the index” keep their own leaderboards and join the index once they meet the entry rules below.</p>
+    <p class="sub">The Business Intelligence Index is the equal-weight average of the benchmarks that have entered it — currently Macroeconomics and Microeconomics. Benchmarks marked “Preliminary · not in the index” keep their own leaderboards and join the index once they meet the entry rules below.</p>
     <div class="benches" id="benchCards"></div>
   </section>
 
@@ -165,7 +170,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 
   <section class="block" id="method">
     <h2>How the index is built</h2>
-    <p class="sub">Each model runs as an agent through its official command-line tool — Claude Code for Anthropic models, Codex CLI for OpenAI models — one fresh session per task, offline, with the model version recorded by the tool on every run. The <b>Business Bench Index</b> is the equal-weight average of the benchmark scores. The <b>Macroeconomics Bench</b> score is the average of the main-task pass rate and the hidden-variant score. The <b>Microeconomics Bench</b> score is the pass rate averaged over its four task families; its answer keys are under review after an independent audit, and its scores may change. Cost uses each provider’s published API prices. Latency is the median wall-clock time per task. “±” is one standard error from a single run per task.</p>
+    <p class="sub">Each model runs as an agent through its official command-line tool — Claude Code for Anthropic models, Codex CLI for OpenAI models — one fresh session per task, offline, with the model version recorded by the tool on every run. The <b>Business Intelligence Index</b> is the equal-weight average of the benchmark scores. The <b>Macroeconomics Bench</b> score is the average of the main-task pass rate and the hidden-variant score. The <b>Microeconomics Bench</b> score is the pass rate averaged over its four task families; its answer keys are under review after an independent audit, and its scores may change. Cost uses each provider’s published API prices. Latency is the median wall-clock time per task. “±” is one standard error from a single run per task.</p>
     <p class="sub"><b>Entry rules.</b> A benchmark joins the index when (1) every model on its board has been run on the organizer’s own machine through the official command-line tools, (2) no scoring unit is left pending, and (3) its scores separate models: at least two models differ by more than two standard errors. Every benchmark enters on a 0–100 scale where 100 is full marks: pass-rate and decision-loss benchmarks use their own 0–1 total; forecasting benchmarks measured as skill against a statistical control enter as 100 × max(0, skill); record-anchored benchmarks, where a score can exceed 100 by beating the best known solution, are capped at 100 per task for the index. Entered benchmarks are weighted equally. These rules do not change any benchmark’s own leaderboard.</p>
     <p class="sub">These are development results: one run per task, one grader. Rankings will firm up as tasks are repeated and more models are added.</p>
   </section>
@@ -263,7 +268,7 @@ const rankOf=(k,m)=>[...MODELS].sort((a,b)=>b[k]-a[k]).indexOf(m)+1;
 
 // ---------- index chart ----------
 const VIEWS={
-  score:{v:m=>m.index,f:pct,lab:"Business Bench Index",sort:-1},
+  score:{v:m=>m.index,f:pct,lab:"Business Intelligence Index",sort:-1},
   cost:{v:m=>m.cost,f:usd,lab:"Total cost, all tasks (USD)",sort:1},
   lat:{v:m=>m.lat,f:v=>Math.round(v)+" s",lab:"Median time per task",sort:1},
   tok:{v:m=>m.out,f:v=>kfmt(v),lab:"Output tokens, all tasks",sort:1}
@@ -327,9 +332,9 @@ return `<a class="bench" href="operations/"><span class="st"><i style="backgroun
 const REPORTS=BY.map(m=>({m}));
 function drawReport(m){
   const r1=rankOf("index",m), N=MODELS.length;
-  const head=r1===1?`${m.lab}’s ${m.label} is #1 on the Business Bench Index`:`${m.lab}’s ${m.label} on the Business Bench Index`;
+  const head=r1===1?`${m.lab}’s ${m.label} is #1 on the Business Intelligence Index`:`${m.lab}’s ${m.label} on the Business Intelligence Index`;
   const rows=[
-    {n:"Business Bench Index",v:m.index,se:m.indexSE,r:r1,icon:"◆"},
+    {n:"Business Intelligence Index",v:m.index,se:m.indexSE,r:r1,icon:"◆"},
     {n:"Macroeconomics Bench",v:m.macro,se:m.macroSE,r:rankOf("macro",m),icon:"▦"},
     {n:"Main tasks passed",v:m.macroMain,se:se(m.macroMain,m.nMacro),r:rankOf("macroMain",m),sub:1,note:`${m.macroMainN}/${m.nMacro}`},
     {n:"Hidden-variant score",v:m.macroVar,se:null,r:rankOf("macroVar",m),sub:1,note:`${m.macroVarN}/${m.nRep}`},
@@ -339,7 +344,7 @@ function drawReport(m){
   const bar=v=>{const w=Math.round(v*100);return `<svg viewBox="0 0 400 22" preserveAspectRatio="none" style="height:22px"><rect x="0" y="3" width="${w*4}" height="16" fill="#c4766c"/><line x1="${w*4}" x2="${w*4}" y1="0" y2="22" stroke="#9a3a2c" stroke-width="2"/>${Array.from({length:Math.max(0,Math.floor((400-w*4-6)/7))},(_,i)=>`<line x1="${w*4+6+i*7}" x2="${w*4+6+i*7}" y1="3" y2="19" stroke="#e6c6c0"/>`).join("")}</svg>`;};
   const best=["index","macro","micro"].filter(k=>rankOf(k,m)===1);
   const bl=[];
-  bl.push(`<li><b>${r1===1?"#1":"#"+r1} on the Business Bench Index</b> (${pct(m.index)}), at ${usd(m.cost)} for all ${m.nTasks} tasks.</li>`);
+  bl.push(`<li><b>${r1===1?"#1":"#"+r1} on the Business Intelligence Index</b> (${pct(m.index)}), at ${usd(m.cost)} for all ${m.nTasks} tasks.</li>`);
   bl.push(`<li><b>${rankOf("macro",m)===1?"#1":"#"+rankOf("macro",m)} on the <a href="macro/">Macroeconomics Bench</a></b> (${pct(m.macro)}): ${m.macroMainN} of ${m.nMacro} main tasks passed and ${m.macroVarN} of ${m.nRep} hidden-variant points.</li>`);
   bl.push(`<li><b>${rankOf("micro",m)===1?"#1":"#"+rankOf("micro",m)} on the <a href="micro/">Microeconomics Bench</a></b> (${pct(m.micro)}, under review), strongest on ${FAM.slice().sort((a,b)=>m.fam[b]-m.fam[a])[0]} · ${FAMN[FAM.slice().sort((a,b)=>m.fam[b]-m.fam[a])[0]]} (${pct1(Math.max(...FAM.map(f=>m.fam[f])))}).</li>`);
   bl.push(`<li>Median ${Math.round(m.lat)} s and ${kfmt(m.out)} output tokens across the runs, via ${m.setting}.</li>`);
