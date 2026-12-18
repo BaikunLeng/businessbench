@@ -376,7 +376,7 @@ function drawReport(R){
     const bf=FAM.slice().sort((a,b)=>m.fam[b]-m.fam[a]),wf=bf[bf.length-1];
     bl.push(`<li><b>#${B.micro.rk.r} on the <a href="micro/">Microeconomics Bench</a></b> (${pct1(m.micro)}): strongest on ${FAMN[bf[0]].toLowerCase()} (${pct1(m.fam[bf[0]])}), weakest on ${FAMN[wf].toLowerCase()} (${pct1(m.fam[wf])}).</li>`);}
   if(B.ops.rk)bl.push(`<li><b>#${B.ops.rk.r} on the <a href="operations/">Operations Bench</a></b> (${oz.score[k].toFixed(2)} of 1.00): ${oz.pass[k]} of ${oz.n} tasks passed; ${oz.sub[1][1][k].toFixed(2)} inside the simulated companies.</li>`);
-  document.getElementById("rep").innerHTML=`<div class="rep-date">Dec 18, 2026</div><h3>${head}</h3>
+  document.getElementById("rep").innerHTML=`<div class="rep-date" style="margin-bottom:14px">Dec 18, 2026</div>
   <div class="rcard"><div class="hd"><span><i style="background:${col}"></i>Business Bench benchmarks</span><span class="b">Business Bench</span></div>
   <table class="rtab"><thead><tr><th class="l">Benchmarks</th><th class="l"></th><th>Score</th><th>Rankings</th></tr></thead><tbody>
   ${rows.filter(r=>!(r.sub&&r.v==null)).map(r=>`<tr class="${r.sub?"sub":""}"><td class="l">${r.icon?`<span style="display:inline-block;width:24px;color:var(--ink2)">${r.icon}</span>`:""}${r.n}${r.note?` <span class="note">(${r.note})</span>`:""}</td><td class="l barcell">${bar(r.v)}</td><td class="num">${r.v!=null?pct1(r.v):"—"} ${r.se!=null?`<span>±${(r.se*100).toFixed(2)}</span>`:""}</td><td class="num">${r.rk?`${r.rk.r}/${r.rk.n}`:"—"}</td></tr>`).join("")}
