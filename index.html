@@ -98,6 +98,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 @media(max-width:860px){.benches{grid-template-columns:1fr}}
 .bench{display:block;text-decoration:none;border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:22px 24px 20px}
 .bench:hover{border-color:#bdb6a5}
+.bench.soon{background:transparent;border-style:dashed}.bench.soon:hover{border-color:var(--rule)}.bench.soon h3{color:var(--ink2);margin-bottom:14px}.bench.soon .meta{color:var(--ink3)}
 .bench .st{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px;color:var(--ink2)}
 .bench .st i{width:8px;height:8px;display:inline-block}
 .bench h3{font-family:var(--serif);font-weight:500;font-size:26px;margin:10px 0 6px}
@@ -322,7 +323,9 @@ document.getElementById("benchCards").innerHTML=`
 <div class="meta">50 tasks · View results →</div></a>`+(()=>{const g=OPS.meta.graded,t=OPS.meta.total_sessions;
 return `<a class="bench" href="operations/"><span class="st"><b class="btag">Main board</b></span><h3>Operations Bench</h3>
 <p>Can a model get an analysis done inside a company? Simulated firms where colleagues answer only what they are asked, the data has traps, and the world reacts to what the model does. We look at who it asks, when it stops asking, and whether it treats the consequences people mention as constraints.</p>
-<div class="meta">${OPS.units.length} tasks · View results →</div></a>`})()+``;
+<div class="meta">${OPS.units.length} tasks · View results →</div></a>`})()+`<div class="bench soon"><span class="st"><b class="btag">Main board</b></span><h3>Finance Bench</h3>
+<div class="meta">Forthcoming</div></div><div class="bench soon"><span class="st"><b class="btag">Main board</b></span><h3>Management Bench</h3>
+<div class="meta">Forthcoming</div></div>`;
 
 // ---------- reports ----------
 const REPORTS=BY.map(m=>({m}));
