@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>End-to-end studies · Causal Experiment Bench · Business Bench</title>
+<meta name="description" content="Causal Experiment Bench: can a model run causal analysis and experiment decisions the way a senior data scientist would?">
+<style>
+:root{
+  --paper:#faf8f3; --card:#ffffff; --ink:#1d1b16; --ink2:#5e5a4f; --ink3:#8a8577;
+  --rule:#e4dfd3; --grid:#ece8de; --dot:#d9d3c4; --track:#f1eee6;
+  --good:#e7efe3; --bad:#f6e9e6; --good-ink:#3f6b3a; --bad-ink:#9a4a3c;
+  --s-openai:#257de0; --s-anthropic:#f47230; --s-oracle:#b3ad9e;
+  --t-answer:#00b894; --t-reason:#6a4ce2;
+  --pass:#3f8f4a; --wide:#e2b04a; --miss:#d9534f;
+  --ref:#6f6a5e;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.top{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#faf8f3ee;backdrop-filter:blur(6px);z-index:20}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+.logo{font-family:var(--serif);font-size:21px;text-decoration:none}
+.top nav a{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-decoration:none;margin-left:20px}
+.crumb{font:13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:44px 0 18px}
+.badge{display:inline-flex;align-items:center;gap:8px;font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);background:var(--card);padding:5px 10px;border-radius:3px}
+.badge i{width:9px;height:9px;background:#c9802b;display:inline-block}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:18px 0 10px;letter-spacing:-.01em}
+.upd{font:13px var(--mono);letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
+.lead{font-family:var(--serif);font-size:23px;line-height:1.45;max-width:920px;margin:32px 0 14px}
+.summary{color:var(--ink2);max-width:920px;font-size:17px}
+.summary b{color:var(--ink);font-weight:600}
+.panel{border:1px solid var(--rule);background:var(--card);border-radius:4px;overflow:hidden;position:relative}
+.big{margin:40px 0 0}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap}
+.ph .t{font-family:var(--serif);font-size:20px}
+.ph .t span{font-family:var(--sans);font-size:15px;color:var(--ink2);margin-left:14px}
+.ph .r{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--rule);background:#fcfbf7}
+.ctl label{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.ctl select{font:12px var(--mono);background:var(--card);border:1px solid var(--rule);padding:6px 8px;border-radius:3px;color:var(--ink)}
+.tog{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--card);border:1px solid var(--rule);padding:6px 10px;border-radius:3px;cursor:pointer;color:var(--ink2)}
+.tog[aria-pressed="true"]{background:#efece4;color:var(--ink)}
+.spacer{flex:1}
+.labs{padding:10px 20px;border-bottom:1px solid var(--rule);font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:flex;gap:18px;flex-wrap:wrap}
+.labs i,.lg i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--ink2)}
+svg .pl{font-family:var(--sans);font-size:13px;fill:var(--ink)}
+svg .vl{font-family:var(--sans);font-size:12px;fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);box-shadow:0 4px 18px #0000001a;padding:9px 11px;font-size:12.5px;opacity:0;transition:opacity .08s;white-space:nowrap;border-radius:3px;z-index:10}
+.tip .n{font-weight:600}
+.tip .k{color:var(--ink2)}
+section.block{margin:60px 0 0}
+h2{font-family:var(--serif);font-weight:500;font-size:32px;margin:0 0 6px}
+.sub{color:var(--ink2);max-width:880px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid .full{grid-column:1/-1}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card-h{padding:16px 20px 4px}
+.card-h .t{font-family:var(--serif);font-size:20px;line-height:1.25}
+.card-h .s{font-size:13px;color:var(--ink2);margin-top:3px}
+.lg{display:flex;gap:16px;flex-wrap:wrap;padding:8px 20px 0;font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.lg .rl{display:inline-block;width:16px;border-top:2px dashed var(--ref);margin-right:6px;vertical-align:3px}
+.cb{padding:6px 14px 10px}
+.foot{padding:0 20px 14px;font-size:12px;color:var(--ink3)}
+.tv{border-top:1px solid var(--rule)}
+.tv summary{cursor:pointer;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);padding:10px 20px}
+.tv table{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+th,td{padding:9px 14px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:500;background:#fcfbf7}
+.rk{font-family:var(--serif);font-size:18px}
+.bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
+.note{font-size:13px;color:var(--ink3)}
+footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;color:var(--ink2);font-size:13px}
+@media(max-width:700px){.lead{font-size:19px}.ph .t span{display:block;margin:2px 0 0}}
+
+:root{--s-google:#2a9d6a}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:34px 0 0}
+.kpi{border:1px solid var(--rule);background:var(--card);border-radius:4px;padding:16px 18px}
+.kpi .l{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.kpi .v{font-family:var(--serif);font-size:26px;margin-top:6px}
+.kpi .d{font-size:13px;color:var(--ink2)}
+@media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}}
+.hrow{display:flex;align-items:flex-start;gap:12px;margin:3px 0}
+.hrow .nm{flex:0 0 132px;font:11px var(--mono);color:var(--ink2);padding-top:1px;white-space:nowrap}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cells i{display:block;width:11px;height:11px;border-radius:2px}
+.hg{padding:10px 20px 12px;border-top:1px solid var(--rule)}
+.hg .gt{font-weight:600;font-size:14px}
+.hg .gd{font-size:12.5px;color:var(--ink2);margin:0 0 8px}
+.barc{display:flex;align-items:center;gap:8px;margin:3px 0}
+.barc span.b{display:inline-block;height:11px;border-radius:0 3px 3px 0}
+.barc span.n{font:12px var(--mono)}
+.method p{max-width:900px}
+.method h3{font-family:var(--serif);font-weight:500;font-size:21px;margin:26px 0 6px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a class="logo" href="../">Business Bench</a>
+  <nav><a href="#results">Results</a><a href="#studies">Studies</a><a href="#method">Method</a></nav>
+</div></div>
+<main class="wrap">
+  <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / <a href="../causal/" style="text-decoration:none">Causal Experiment Bench</a> / End-to-end studies</div>
+  <h1>End-to-end studies</h1>
+  <div class="upd" id="upd"></div>
+  <p class="lead">A branch board of the Causal Experiment Bench. Instead of answering one question about data it is handed, the model runs a whole study: it decides what to measure, buys the experiment, reads the logs as they come in, and makes the launch call. The environment is simulated and generated at run time, so the score is the business outcome the decision actually produces.</p>
+
+  <section class="block" id="results">
+    <h2>Results · first run</h2>
+    <p class="sub">One run per study. 1.0 = as good as the expert policy; 0 = the trivial policy.</p>
+    <div class="panel" id="p-e2e"></div>
+  </section>
+
+  <section class="block" id="studies">
+    <h2>Every study</h2>
+    <p class="sub">Score and final decision, by family.</p>
+    <div id="p-list"></div>
+  </section>
+
+  <section class="block method" id="method">
+    <h2>Method</h2>
+    <p>Each study is a fresh session of the model’s official command-line agent. The model sees the task brief, the public data and one tool; every request it makes through the tool is executed outside its folder, so it never sees the simulator’s code or state. A study ends when the model submits its decision. The score is the realised outcome of that decision, normalised between the trivial policy (0) and the expert policy (1). All models get the same random seeds.</p>
+  </section>
+  <div style="height:80px"></div>
+</main>
+<script>const sum=a=>a.reduce((s,x)=>s+x,0), mean=a=>sum(a)/a.length;
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+// ---------- tooltip helper ----------
+function bindTips(root,tipEl){
+  root.querySelectorAll("[data-tip]").forEach(el=>{
+    el.addEventListener("mousemove",e=>{tipEl.innerHTML=el.getAttribute("data-tip");const r=tipEl.parentNode.getBoundingClientRect();
+      let x=e.clientX-r.left+14;if(x>r.width-220)x=e.clientX-r.left-230;tipEl.style.left=x+"px";tipEl.style.top=(e.clientY-r.top-12)+"px";tipEl.style.opacity=1;});
+    el.addEventListener("mouseleave",()=>tipEl.style.opacity=0);
+  });
+}
+const esc=s=>String(s).replace(/"/g,"&quot;");
+
+function niceTicks(lo,hi,n){const span=hi-lo,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0))),err=step0/mag,step=(err>=7.5?10:err>=3.5?5:err>=1.5?2:1)*mag;const t=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-12;v+=step)t.push(+v.toPrecision(12));return t;}
+// ---------- generic panel shell ----------
+function shell(id,title,subtitle,legendHtml,footHtml,tableHtml){
+  const el=document.getElementById(id);
+  el.innerHTML=`<div class="card-h"><div class="t">${title}</div><div class="s">${subtitle}</div></div>${legendHtml?`<div class="lg">${legendHtml}</div>`:""}<div class="cb" style="position:relative"><svg></svg><div class="tip"></div></div>${footHtml?`<div class="foot">${footHtml}</div>`:""}${tableHtml?`<details class="tv"><summary>Data table</summary>${tableHtml}</details>`:""}`;
+  return {svg:el.querySelector("svg"),tip:el.querySelector(".tip")};
+}
+const lgItems=(items)=>items.map(([c,t,dash])=>dash?`<span><span class="rl"></span>${t}</span>`:`<span><i style="background:${c}"></i>${t}</span>`).join("");
+const tbl=(head,rows)=>`<table><thead><tr>${head.map((h,i)=>`<th class="${i<1?"l":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i<1?"l":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+// horizontal bars, sorted
+function hbars(id,title,sub,items,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=540,rowH=44,ml=150,mr=70,mt=8,H=mt+items.length*rowH+(opts.ref!=null?18:6),pw=W-ml-mr;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const max=opts.max??Math.max(...items.map(i=>i.stack?sum(i.stack.map(s=>s.v)):Math.max(i.v,i.whisker?i.whisker[1]:0)))*1.12, X=v=>ml+v/max*pw;
+  let s="";
+  items.forEach((it,k)=>{const y=mt+k*rowH+10,h=22;
+    s+=`<text class="pl" x="${ml-12}" y="${y+h/2+4}" text-anchor="end">${it.label}</text><rect x="${ml}" y="${y}" width="${pw}" height="${h}" fill="var(--track)"/>`;
+    if(it.stack){let x0=ml;it.stack.forEach((sg,j)=>{const w=sg.v/max*pw,last=j===it.stack.length-1;
+        s+=`<rect x="${x0}" y="${y}" width="${Math.max(0,w-(last?0:2))}" height="${h}" ${last?`rx="0"`:""} fill="${sg.c}" data-tip="${esc(`<div class=n>${it.label}</div><div>${sg.n}: <b>${sg.f(sg.v)}</b></div>`)}"/>`;x0+=w;});
+      s+=`<text class="vl" x="${x0+8}" y="${y+h/2+4}">${fmt(sum(it.stack.map(z=>z.v)))}</text>`;}
+    else{const w=X(it.v)-ml;s+=`<path d="M${ml},${y} H${ml+w-4} Q${ml+w},${y} ${ml+w},${y+4} V${y+h-4} Q${ml+w},${y+h} ${ml+w-4},${y+h} H${ml} Z" fill="${it.color}" data-tip="${esc(`<div class=n>${it.label}</div><div>${opts.metric||""} <b>${fmt(it.v)}</b></div>${it.extra||""}`)}"/>`;
+      if(it.whisker){const [a,b]=it.whisker;s+=`<line x1="${X(a)}" x2="${X(b)}" y1="${y+h/2}" y2="${y+h/2}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(a)}" x2="${X(a)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(b)}" x2="${X(b)}" y1="${y+5}" y2="${y+h-5}" stroke="var(--ink)" stroke-width="1.5"/>`;}
+      s+=`<text class="vl" x="${Math.max(X(it.v),it.whisker?X(it.whisker[1]):0)+8}" y="${y+h/2+4}">${fmt(it.v)}</text>`;}
+  });
+  if(opts.ref!=null){const x=X(opts.ref);s+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-14}" stroke="var(--ref)" stroke-dasharray="4 4"/><text x="${x}" y="${H-2}" text-anchor="middle">${opts.refLabel}</text>`;}
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+// grouped vertical bars
+function vgroups(id,title,sub,groups,series,fmt,opts={}){
+  const {svg,tip}=shell(id,title,sub,opts.legend,opts.foot,opts.table);
+  const W=opts.W||540,H=opts.H||300,ml=48,mr=12,mt=16,mb=opts.mb||52,pw=W-ml-mr,ph=H-mt-mb;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const vals=groups.flatMap(g=>series.map(se=>se.get(g)));
+  let Y,ticks,base;
+  if(opts.log){const lo=Math.log10(opts.lo||0.5),hi=Math.log10(Math.max(...vals)*1.4);Y=v=>mt+ph-(Math.log10(v)-lo)/(hi-lo)*ph;ticks=opts.ticks.filter(t=>Math.log10(t)>=lo&&Math.log10(t)<=hi);base=mt+ph;}
+  else{const hi=opts.max??Math.max(...vals)*1.15;Y=v=>mt+ph-v/hi*ph;ticks=opts.ticks||niceTicks(0,hi,5);base=Y(0);}
+  let s="";for(const t of ticks)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${opts.tick?opts.tick(t):t}</text>`;
+  const gw=pw/groups.length,bw=Math.min(opts.bw||30,(gw-16)/series.length-2);
+  groups.forEach((g,i)=>{const cx=ml+gw*i+gw/2,x0=cx-(series.length*(bw+2)-2)/2;
+    series.forEach((se,j)=>{const v=se.get(g),x=x0+j*(bw+2),top=Y(v),hh=Math.max(1,base-top),r=Math.min(4,hh);
+      s+=`<path d="M${x},${base} V${top+r} Q${x},${top} ${x+r},${top} H${x+bw-r} Q${x+bw},${top} ${x+bw},${top+r} V${base} Z" fill="${se.color}"/>`;
+      if(opts.labels)s+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" style="font-size:10.5px;fill:var(--ink)">${fmt(v)}</text>`;
+      s+=`<rect x="${x-1}" y="${mt}" width="${bw+2}" height="${ph}" fill="transparent" data-tip="${esc(`<div class=n>${se.name}</div><div class=k>${g.label}</div><div><b>${fmt(v)}</b></div>`)}"/>`;});
+    s+=`<text class="pl" x="${cx}" y="${base+18}" text-anchor="middle" style="font-size:12px">${g.label}</text>${g.sub?`<text x="${cx}" y="${base+33}" text-anchor="middle">${g.sub}</text>`:""}`;});
+  if(opts.ref!=null)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(opts.ref)}" y2="${Y(opts.ref)}" stroke="var(--ref)" stroke-dasharray="5 4" stroke-width="1.5"/>${opts.refLabel?`<text x="${W-mr}" y="${Y(opts.ref)-6}" text-anchor="end">${opts.refLabel}</text>`:""}`;
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${base}" y2="${base}" stroke="var(--rule)"/>`;
+  svg.innerHTML=s;bindTips(svg,tip);
+}
+
+
+const D={"version":"D1.1","updated":"12/17/2026","e2e":{"model":"Claude Opus 5.5","runs":[{"ep":"A-E1","family":"A","score":1.0,"decision":"ship"},{"ep":"A-E2","family":"A","score":1.0,"decision":"ship"},{"ep":"A-E3","family":"A","score":0.991,"decision":"ship"},{"ep":"B-E1","family":"B","score":0.986,"decision":"no_ship"},{"ep":"B-E2","family":"B","score":0.898,"decision":"ship"},{"ep":"B-E3","family":"B","score":0.917,"decision":"no_ship"},{"ep":"B-E4","family":"B","score":0.979,"decision":"no_ship"},{"ep":"B-E5","family":"B","score":1.0,"decision":"ship"},{"ep":"B-E6","family":"B","score":0.937,"decision":"no_ship"},{"ep":"B-E7","family":"B","score":0.984,"decision":"no_ship"},{"ep":"F-E1","family":"F","score":0.984,"decision":"ship"},{"ep":"F-E2","family":"F","score":0.995,"decision":"ship"},{"ep":"F-E3","family":"F","score":0.995,"decision":"no_ship"},{"ep":"F-E4","family":"F","score":0.995,"decision":"no_ship"},{"ep":"H-E0","family":"H","score":0.823,"decision":"ship"},{"ep":"H-E1","family":"H","score":0.613,"decision":"no_ship"},{"ep":"H-E2","family":"H","score":0.619,"decision":"ship"},{"ep":"H-E3","family":"H","score":0.894,"decision":"no_ship"},{"ep":"H-E4","family":"H","score":0.762,"decision":"ship"},{"ep":"P-E1","family":"P","score":0.807,"decision":"no_ship"},{"ep":"P-E2","family":"P","score":0.981,"decision":"ship"},{"ep":"P-E3","family":"P","score":0.266,"decision":"no_ship"},{"ep":"P-E4","family":"P","score":0.812,"decision":"no_ship"}],"families":{"A":"A · pilot or ship: value of evidence","B":"B · design under interference","F":"F · faulty logs: diagnose, rerun or repair","H":"H · novelty and run length","P":"P · profit, not the metric"}}};
+document.getElementById("upd").textContent="Bank "+D.version+" · updated "+D.updated;
+// ---------- e2e ----------
+(function(){
+  const E=D.e2e; if(!E) return; const el=document.getElementById("p-e2e");
+  const R=E.runs, sc=R.filter(r=>r.score!=null), mean=sc.reduce((s,r)=>s+r.score,0)/sc.length;
+  const fams=Object.keys(E.families);
+  const W=1100,rowH=38,ml=300,mr=30,mt=14,H=mt+fams.length*rowH+36,X=v=>ml+v*(W-ml-mr);
+  let s="";
+  for(let v=0;v<=1.0001;v+=0.2)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${mt+fams.length*rowH}" stroke="var(--grid)"/><text x="${X(v)}" y="${mt+fams.length*rowH+16}" text-anchor="middle" style="font-size:10px">${v.toFixed(1)}</text>`;
+  s+=`<line x1="${X(1)}" x2="${X(1)}" y1="${mt}" y2="${mt+fams.length*rowH}" stroke="var(--ref)" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+  fams.forEach((f,i)=>{const Rf=R.filter(r=>r.family===f),y=mt+i*rowH+rowH/2,n=Rf.filter(r=>r.score!=null);
+    s+=`<text x="${ml-12}" y="${y+4}" text-anchor="end" style="font-size:12px;font-family:var(--sans)">${E.families[f]} <tspan style="fill:var(--ink2)">· ${n.length} runs</tspan></text>`;
+    Rf.forEach((r,j)=>{if(r.score==null)return;const x=X(Math.max(0,Math.min(1,r.score))),yy=y+((j%3)-1)*5,col=r.score>=0.9?"#4f9a5c":r.score>=0.7?"#d9822b":"#c2443a";
+      s+=`<circle cx="${x}" cy="${yy}" r="5.5" fill="${col}" fill-opacity=".9" stroke="#fff" stroke-width="1.5" data-tip="${esc(`<div class=n>${r.ep}</div><div>Score <b>${r.score.toFixed(3)}</b></div><div style="color:var(--ink2)">Decision: ${r.decision}</div>`)}"/>`;});});
+  el.innerHTML=`<div class="kpis" style="margin:0;padding:18px 18px 0;grid-template-columns:repeat(4,1fr)"><div class="kpi"><div class="l">Model</div><div class="v" style="font-size:22px">${E.model}</div></div><div class="kpi"><div class="l">Studies scored</div><div class="v">${sc.length}/${R.length}</div></div><div class="kpi"><div class="l">Mean score</div><div class="v">${mean.toFixed(2)}</div></div><div class="kpi"><div class="l">At or above 0.9</div><div class="v">${sc.filter(r=>r.score>=0.9).length}/${sc.length}</div></div></div>
+  <div class="cb" style="position:relative"><svg viewBox="0 0 ${W} ${H}">${s}</svg><div class="tip"></div></div>
+  <div class="foot">Each dot is one study. Green ≥ 0.9, orange 0.7–0.9, red below 0.7.</div>`;
+  bindTips(el.querySelector("svg"),el.querySelector(".tip"));
+})();
+(function(){
+  const E=D.e2e,fams=Object.keys(E.families);
+  document.getElementById("p-list").innerHTML=tbl(["Family","Study","Score","Decision"],fams.flatMap(f=>E.runs.filter(r=>r.family===f).map((r,i)=>[i?"":`<b>${E.families[f]}</b>`,r.ep,r.score==null?"—":r.score.toFixed(3),r.decision==null?"—":r.decision.replace("_"," ")])));
+})();
+</script>
+</body>
+</html>
