@@ -110,7 +110,6 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 <main class="wrap">
   <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / Causal Experiment Bench</div>
   <h1>Causal Experiment Bench</h1>
-  <div class="upd" id="upd"></div>
   <p class="lead">Can a model do the causal work of a senior experimentation data scientist — identify an effect from messy observational or experimental data, estimate it, and turn it into the right launch decision? Every task has a hidden ground truth generated with the data, so answers are checked against what is actually true, not against a reference write-up.</p>
   <p class="summary" id="summary"></p>
   <div class="kpis" id="kpis"></div>
@@ -297,7 +296,6 @@ const fmtN=v=>v%1?v.toFixed(1):String(v);
 const modelLg=lgItems(BY.map(m=>[m.color,m.name]));
 const fails=(m,I)=>(I||ALL).filter(i=>C(m,i)[0]<1);
 
-document.getElementById("upd").textContent="Bank "+D.version+" · updated "+D.updated;
 document.getElementById("ftr").textContent="© 2026 Business Bench · Causal Experiment Bench · "+D.updated_long;
 document.getElementById("phr").textContent=`Causal Experiment Bench · ${D.updated_short} · ${MODELS.length} models · ${ALL.length} tasks`;
 document.getElementById("labs").innerHTML="Lab:"+Object.entries(LABS).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join("");

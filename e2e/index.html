@@ -110,7 +110,6 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 <main class="wrap">
   <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / <a href="../causal/" style="text-decoration:none">Causal Experiment Bench</a> / End-to-end studies</div>
   <h1>End-to-end studies</h1>
-  <div class="upd" id="upd"></div>
   <p class="lead">A branch board of the Causal Experiment Bench. Instead of answering one question about data it is handed, the model runs a whole study: it decides what to measure, buys the experiment, reads the logs as they come in, and makes the launch call. The environment is simulated and generated at run time, so the score is the business outcome the decision actually produces.</p>
 
   <section class="block" id="results">
@@ -197,7 +196,6 @@ function vgroups(id,title,sub,groups,series,fmt,opts={}){
 
 
 const D={"version":"D1.1","updated":"12/17/2026","e2e":{"model":"Claude Opus 5.5","runs":[{"ep":"A-E1","family":"A","score":1.0,"decision":"ship"},{"ep":"A-E2","family":"A","score":1.0,"decision":"ship"},{"ep":"A-E3","family":"A","score":0.991,"decision":"ship"},{"ep":"B-E1","family":"B","score":0.986,"decision":"no_ship"},{"ep":"B-E2","family":"B","score":0.898,"decision":"ship"},{"ep":"B-E3","family":"B","score":0.917,"decision":"no_ship"},{"ep":"B-E4","family":"B","score":0.979,"decision":"no_ship"},{"ep":"B-E5","family":"B","score":1.0,"decision":"ship"},{"ep":"B-E6","family":"B","score":0.937,"decision":"no_ship"},{"ep":"B-E7","family":"B","score":0.984,"decision":"no_ship"},{"ep":"F-E1","family":"F","score":0.984,"decision":"ship"},{"ep":"F-E2","family":"F","score":0.995,"decision":"ship"},{"ep":"F-E3","family":"F","score":0.995,"decision":"no_ship"},{"ep":"F-E4","family":"F","score":0.995,"decision":"no_ship"},{"ep":"H-E0","family":"H","score":0.823,"decision":"ship"},{"ep":"H-E1","family":"H","score":0.613,"decision":"no_ship"},{"ep":"H-E2","family":"H","score":0.619,"decision":"ship"},{"ep":"H-E3","family":"H","score":0.894,"decision":"no_ship"},{"ep":"H-E4","family":"H","score":0.762,"decision":"ship"},{"ep":"P-E1","family":"P","score":0.807,"decision":"no_ship"},{"ep":"P-E2","family":"P","score":0.981,"decision":"ship"},{"ep":"P-E3","family":"P","score":0.266,"decision":"no_ship"},{"ep":"P-E4","family":"P","score":0.812,"decision":"no_ship"}],"families":{"A":"A · pilot or ship: value of evidence","B":"B · design under interference","F":"F · faulty logs: diagnose, rerun or repair","H":"H · novelty and run length","P":"P · profit, not the metric"}}};
-document.getElementById("upd").textContent="Bank "+D.version+" · updated "+D.updated;
 // ---------- e2e ----------
 (function(){
   const E=D.e2e; if(!E) return; const el=document.getElementById("p-e2e");
