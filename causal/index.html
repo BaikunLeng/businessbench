@@ -110,7 +110,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="../">Business Bench</a>
-  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#causes">Failure causes</a><a href="#areas">Areas</a><a href="#behavior">Behavior</a><a href="#tasks">Tasks</a><a href="../e2e/">End-to-end</a><a href="#method">Method</a></nav>
+  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#causes">Failure causes</a><a href="#areas">Areas</a><a href="#behavior">Behavior</a><a href="#tasks">Tasks</a><a href="../e2e/">End-to-end</a></nav>
 </div></div>
 <main class="wrap">
   <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / Causal Experiment Bench</div>
@@ -194,17 +194,6 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
     <div class="panel"><div style="padding:6px 20px 16px" id="groups"></div></div>
   </section>
 
-  <section class="block method" id="method">
-    <h2>Method</h2>
-    <h3>How models are run</h3>
-    <p>Each task is a fresh, non-interactive session of the model’s official command-line agent on the organizer’s machine (Claude Code, Codex CLI, Antigravity CLI). The model gets one copy of the task folder and nothing else: no task ID mapping, no grading material, no network. All three models receive word-for-word the same instructions. Full traces are kept, and any answer whose tool calls touch files outside its own folder is voided and rerun.</p>
-    <h3>Repeated runs</h3>
-    <p>Units marked for repeated testing are answered in three independent runs with fresh randomised folders; a pass-rate unit scores only if all three runs pass, and a decision unit takes its lowest run. All other units are answered once.</p>
-    <h3>Scoring</h3>
-    <p>Each unit scores between 0 and 1. Decision units score 1 − regret ÷ (value of the same-information optimum − value of deciding on the prior alone), clipped to [0, 1]. Estimation units score pass or fail. The bench score is the weighted mean over all units; nothing pending is left out of the denominator — a board is published only when every unit has been scored.</p>
-    <h3>What this page shows</h3>
-    <p id="mnote"></p>
-  </section>
   <div style="height:80px"></div>
 </main>
 <footer><div class="wrap" id="ftr"></div></footer>
@@ -461,7 +450,6 @@ hbars("p-eff","Cost per task passed","Total cost ÷ tasks passed, estimation and
 document.getElementById("rank").innerHTML=tbl(["#","Model","Setting","Estimation tasks","Decision units","Units cleared","Cost","Median time"],
   BY.map((m,i)=>[`<span class="rk">${i+1}</span>`,`<b>${m.name}</b>`,m.setting,`${fmtN(m.estN)} / ${EST.length} · ${pct(m.est)}`,`${m.kwU.toFixed(2)} / ${D.kw_units}`,`${m.unitS.toFixed(1)} / ${m.unitN}`,usd(m.costTot),Math.round(m.sec)+" s"]));
 document.getElementById("groups").innerHTML=`<table style="background:transparent"><thead><tr><th class="l">Track</th><th>Units</th><th>Share of score</th><th class="l">What the model does and how it is scored</th></tr></thead><tbody>${D.tracks.map(g=>`<tr><td class="l"><b>${g.name}</b><br><span style="color:var(--ink2);font-size:13px">${g.tasks}</span></td><td>${g.units}</td><td>${(100*g.weight/D.weight_total).toFixed(0)}%</td><td class="l">${g.how}</td></tr>`).join("")}</tbody></table>`;
-document.getElementById("mnote").innerHTML=D.method_note;
 </script>
 </body>
 </html>
