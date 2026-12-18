@@ -98,20 +98,41 @@ details.tv{padding:0 20px 14px}details.tv summary{cursor:pointer;font:12px var(-
 .method p{max-width:900px}
 .method h3{font-family:var(--serif);font-weight:500;font-size:21px;margin:26px 0 6px}
 code{font:13px var(--mono);background:#f1eee6;padding:1px 4px;border-radius:3px}
+.tl{border:1px solid var(--rule);border-left:3px solid var(--ink);background:var(--card);border-radius:4px;max-width:920px;margin:26px 0 0}
+.tl>summary{list-style:none;cursor:pointer;padding:18px 22px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:start}
+.tl>summary::-webkit-details-marker{display:none}
+.tl .k{grid-column:1/-1;font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.tl .say{font-family:var(--serif);font-size:20px;line-height:1.4;color:var(--ink)}
+.tl .tg{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;padding-top:6px}
+.tl .tg::after{content:"Details +"}
+.tl[open] .tg::after{content:"Hide −"}
+.tl .bd{border-top:1px solid var(--rule);padding:6px 22px 20px;font-size:15.5px;line-height:1.55;color:var(--ink2)}
+.tl h4{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:400;margin:20px 0 10px}
+.tl .fd{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.tl .fd p{margin:0}
+.tl .fd b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
+.tl .cov{display:grid;grid-template-columns:170px 1fr;gap:7px 18px;margin:0}
+.tl .cov dt{color:var(--ink);font-weight:600}
+.tl .cov dd{margin:0}
+.tl .sc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tl .sc>div{border:1px solid var(--rule);border-radius:4px;padding:10px 14px}
+.tl .sc .n{font:12px var(--mono);color:var(--ink2);display:flex;align-items:center;gap:7px}
+.tl .sc .n i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.tl .sc .v{font-family:var(--serif);font-size:24px;color:var(--ink);margin-top:2px}
+.tl .rf{font-size:12px;color:var(--ink3);margin-top:10px}
+@media(max-width:720px){.tl .fd{grid-template-columns:1fr}.tl .sc{grid-template-columns:1fr 1fr}.tl .cov{grid-template-columns:1fr;gap:2px}.tl .cov dd{margin-bottom:8px}}
 </style>
 </head>
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="../">Business Bench</a>
-  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a><a href="#method">Method</a></nav>
+  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tests</a><a href="../causal/">Main board</a></nav>
 </div></div>
 <main class="wrap">
   <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / <a href="../causal/" style="text-decoration:none">Causal Experiment Bench</a> / A/B Forecasting</div>
   <h1>A/B Forecasting Bench</h1>
   <p class="lead">Can a model predict the result of a real online A/B test better than a good statistical method? Each task is a real headline test from the Upworthy Research Archive. The model sees a history of 1,000 earlier tests and the current test’s design — and, in half the tasks, the first 5% of its traffic — and must forecast the final click-rate difference as a probability distribution.</p>
-  <p class="summary" id="summary"></p>
-  <div class="warnbox"><b>Preliminary.</b> One round per model on 24 tests (48 forecasting tasks). With this few tests, scores within a few points of each other are not distinguishable — read the 95% intervals, not the ranks. The statistical controls were frozen before any model was run. Gemini timed out on 3 of 48 tasks (40-minute limit); those are scored as N(0, 1) as pre-specified. This bench is not part of the Business Intelligence Index.</div>
-  <div class="kpis" id="kpis"></div>
+  <div class="summary" id="tldr"></div>
 
   <div class="panel big" id="index">
     <div class="ph"><div class="t">Skill vs. the strong statistical control<span>1 − model CRPS ÷ control CRPS, 48 tasks pooled</span></div><div class="r">95% interval: bootstrap over the 24 tests</div></div>
@@ -124,7 +145,17 @@ code{font:13px var(--mono);background:#f1eee6;padding:1px 4px;border-radius:3px}
     <p class="sub">Two information conditions per test: <b>P</b> — history and design only; <b>R</b> — plus clicks from the first 5% of traffic. The question in R is whether the model shrinks the noisy early readout the right amount.</p>
     <div class="grid">
       <div class="panel" id="p-arm"></div>
-      <div class="panel" id="p-cost"></div>
+      <div class="panel" id="p-win"></div>
+      <div class="panel" id="p-move"></div>
+      <div class="panel" id="p-dir"></div>
+      <div class="panel full" id="p-sc"></div>
+      <div class="panel" id="p-sig"></div>
+      <div class="panel" id="p-cal"></div>
+      <div class="panel" id="p-size"></div>
+      <div class="panel" id="p-agree"></div>
+      <div class="panel" id="p-time"></div>
+      <div class="panel" id="p-tok"></div>
+      <div class="panel full" id="p-cost"></div>
     </div>
   </section>
 
@@ -134,17 +165,6 @@ code{font:13px var(--mono);background:#f1eee6;padding:1px 4px;border-radius:3px}
     <div class="panel" id="p-items"></div>
   </section>
 
-  <section class="block method" id="method">
-    <h2>Method</h2>
-    <h3>Data and tasks</h3>
-    <p>24 two- to multi-arm headline tests from the Upworthy Research Archive (Matias et al., <i>Scientific Data</i> 2021, CC BY 4.0), selected blind before any clicks were looked at. Each test is split at random into a 5% discovery portion and a 95% hold-out. The target is the hold-out click-rate difference between two designated arms, in percentage points. Earlier tests from the same site are given as a 1,000-test history.</p>
-    <h3>Scoring</h3>
-    <p>Each answer is a normal predictive distribution <code>{mu, sigma}</code>, scored by the continuous ranked probability score (CRPS) against the realised difference. The headline number is a skill score: <code>1 − ΣCRPS(model) / ΣCRPS(control)</code> over all 48 tasks, where the control is a statistical forecast frozen before any model ran (calibrated history-only forecast for P; independent shrinkage of the discovery data for R). Missing or malformed answers are scored as N(0, 1) and counted.</p>
-    <h3>How models are run</h3>
-    <p>Each task is a fresh, non-interactive command-line agent session on the organizer’s machine (Claude Code, Codex CLI, Antigravity CLI), with the same one-sentence instruction, access only to the task’s files, and the full step-by-step trace kept. Model name, effort setting, time and tokens are recorded by the tools.</p>
-    <h3>Limits</h3>
-    <p>One round per model; 24 tests give a bootstrap standard error of roughly 0.01–0.03 skill points, so differences of that size are noise. Command-line agents are not hard-sandboxed. The Upworthy archive is public, so models may have seen it. Test identities are anonymised and the 5%/95% split is constructed for this bench, but a model that had memorised a test’s totals could still approximate its result.</p>
-  </section>
   <div style="height:80px"></div>
 </main>
 <script>const sum=a=>a.reduce((s,x)=>s+x,0), mean=a=>sum(a)/a.length;
@@ -217,8 +237,6 @@ const pct=v=>(v>=0?"+":"")+(v*100).toFixed(1)+"%";
 const COL={Anthropic:"var(--s-anthropic)",OpenAI:"var(--s-openai)",Google:"#1a9e5f","Statistical baseline":"var(--s-oracle)"};
 const models=D.rows.filter(r=>r.kind==="model"), ctrl=D.rows.find(r=>r.id==="Strong statistical control"), naive=D.rows.find(r=>r.id==="Naive statistics");
 const best=[...models].sort((a,b)=>b.skill-a.skill)[0];
-document.getElementById("summary").innerHTML=`All ${models.length} models evaluated are <b>level with the strong statistical control</b>: ${models.map(m=>`${m.name} ${pct(m.skill)}`).join(", ")}, every 95% interval crossing zero. All are far better than reading the early data at face value (${pct(naive.skill)}).`;
-document.getElementById("kpis").innerHTML=[["Tests",D.n_items,"real Upworthy headline tests"],["Forecasting tasks",D.n_tasks,"P and R conditions"],["Models",models.length,(D.running||[]).length?`+${D.running.length} running`:"evaluated"],["Best skill",pct(best.skill),best.name]].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
 // leaderboard: diverging bars with whiskers
 (function(){const svg=document.getElementById("lb"),tip=document.getElementById("tip");
  const R=[...models,ctrl].sort((a,b)=>b.skill-a.skill).concat([naive]);
@@ -250,6 +268,62 @@ document.getElementById("kpis").innerHTML=[["Tests",D.n_items,"real Upworthy hea
  rows.forEach((r,k)=>{const y=mt+k*rh+rh/2;s+=`<text x="${ml-10}" y="${y+4}" text-anchor="end" style="font-size:10px">${r.i}-${r.a}</text>`;
   models.forEach((m,j)=>{const t=m.tasks.find(u=>u.i===r.i&&u.a===r.a),d=t.c-t.cc;s+=`<circle cx="${X(d)}" cy="${y+(j-(models.length-1)/2)*3}" r="4" fill="${(m.color||COL[m.org])}" opacity=".85" data-tip="${esc(`<div class=n>${m.name}</div><div class=k>${r.i} · ${r.a}</div><div>truth ${t.y.toFixed(3)} pp · forecast N(${t.mu.toFixed(3)}, ${t.sg.toFixed(3)})</div><div>CRPS ${t.c.toFixed(4)} vs control ${t.cc.toFixed(4)} → <b>${d>0?"+":""}${d.toFixed(4)}</b></div>`)}"/>`;});});
  svg.innerHTML=s;bindTips(svg,tip);})();
+// ---------- deeper analysis ----------
+(function(){
+const mc=m=>m.color||COL[m.org],avg=a=>a.reduce((s,v)=>s+v,0)/a.length,med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const T=(m,a)=>m.tasks.filter(t=>!a||t.a===a),pp=v=>v.toFixed(2)+" pp",nz=t=>Math.abs(t.mu)>1e-9,to=t=>Math.abs(t.sg-1)<1e-9&&!nz(t);
+const corr=(a,b)=>{const ma=avg(a),mb=avg(b);return a.reduce((s,x,i)=>s+(x-ma)*(b[i]-mb),0)/Math.sqrt(a.reduce((s,x)=>s+(x-ma)**2,0)*b.reduce((s,y)=>s+(y-mb)**2,0))};
+const BY=[...models].sort((a,b)=>b.skill-a.skill),nT=D.n_items,yAbs=avg(T(models[0],"R").map(t=>Math.abs(t.y)));
+const win=(m,a)=>T(m,a).filter(t=>t.c<t.cc-1e-9).length,mlg=lgItems(BY.map(m=>[mc(m),m.name]));
+const cov=(m,a,z)=>T(m,a).filter(t=>Math.abs((t.y-t.mu)/t.sg)<z).length,dirOK=m=>T(m,"R").filter(t=>nz(t)&&(t.mu>0)===(t.y>0)).length,dirN=m=>T(m,"R").filter(nz).length;
+const allZero=models.every(m=>T(m,"P").every(t=>!nz(t))),G=models.find(m=>m.invalid>0);
+const gSkill=G?(()=>{const V=G.tasks.filter(t=>!to(t));return 1-V.reduce((s,t)=>s+t.c,0)/V.reduce((s,t)=>s+t.cc,0)})():null;
+// TL;DR
+document.getElementById("tldr").innerHTML=`<details class="tl"><summary><span class="k">TL;DR</span><span class="say">Asked to forecast a real A/B test, today’s models are as good as a carefully built statistical method and no better. Without early data they all predict “no difference”. With it they move only a little, and name the right direction about half the time.</span><span class="tg"></span></summary><div class="bd">
+<h4>What the task is</h4>
+<dl class="cov"><dt>The tests</dt><dd>${nT} real headline tests from the Upworthy Research Archive. The target is the final click-rate difference between two headlines, in percentage points</dd><dt>History only</dt><dd>The model sees 1,000 earlier tests and this test’s design, and nothing from the test itself</dd><dt>With early data</dt><dd>The same, plus the clicks from the first 5% of the test’s traffic</dd><dt>The answer</dt><dd>A forecast with its uncertainty: a best guess and a spread, scored on how much probability it put near what actually happened</dd></dl>
+<h4>Skill against the statistical method</h4>
+<div class="sc">${BY.map(m=>`<div><div class="n"><i style="background:${mc(m)}"></i>${m.name}</div><div class="v">${pct(m.skill)}</div></div>`).join("")}</div>
+<div class="rf">0% = a strong statistical forecast, fixed before any model ran · above 0 beats it · taking the early data at face value scores ${pct(naive.skill)}</div>
+<h4>What we found</h4>
+<div class="fd">
+<p><b>Level with statistics, not ahead.</b>The four models land between ${pct(BY[0].skill)} and ${pct(BY[BY.length-1].skill)}, and every 95% interval includes zero, so none is distinguishable from the method or from the others.${G?` ${G.name}’s last place comes from ${G.invalid} tasks it did not finish in time; on the ${G.tasks.length-G.invalid} it finished it is at ${pct(gSkill)}.`:""}</p>
+<p><b>With history alone, every model says “no difference”.</b>${allZero?`All four give a best guess of exactly zero on all ${nT} tests.`:"Almost every best guess is zero."} They differ only in how wide they make the uncertainty, and none is better at that than the method.</p>
+<p><b>Early data moves them little, and not reliably the right way.</b>Outcomes average ${yAbs.toFixed(2)} points in size; with 5% of the traffic in hand the models move their guess by ${Math.min(...models.map(m=>avg(T(m,"R").map(t=>Math.abs(t.mu))))).toFixed(2)} to ${Math.max(...models.map(m=>avg(T(m,"R").map(t=>Math.abs(t.mu))))).toFixed(2)}. When they name a direction it is right in ${BY.map(m=>`${dirOK(m)} of ${dirN(m)}`).join(", ")} tests.</p>
+<p><b>Their error bars are honest, if a little wide.</b>A 90% interval should contain the outcome in about ${Math.round(nT*0.9)} of ${nT} tests; each model’s does in ${[...new Set(models.flatMap(m=>["P","R"].map(a=>cov(m,a,1.645))))].sort().join(" or ")}. Their 50% intervals contain it in ${Math.min(...models.flatMap(m=>["P","R"].map(a=>cov(m,a,0.6745))))} to ${Math.max(...models.flatMap(m=>["P","R"].map(a=>cov(m,a,0.6745))))}, where ${nT/2} is expected.</p>
+</div></div></details>`;
+// wins
+const WC={w:"#4f9a5c",t:"#cfc8b6",l:"#c2443a"};
+hbars("p-win","Task by task against the method",`Of the ${D.n_tasks} forecasting tasks, how many each model wins`,BY.map(m=>{const w=win(m),t=m.tasks.filter(x=>Math.abs(x.c-x.cc)<=1e-9).length;return {label:m.name,stack:[{v:w,c:WC.w,n:"Better than the method",f:v=>v},{v:t,c:WC.t,n:"Tie",f:v=>v},{v:m.tasks.length-w-t,c:WC.l,n:"Worse than the method",f:v=>v}]}}),v=>v,{max:D.n_tasks,legend:lgItems([[WC.w,"Better"],[WC.t,"Tie"],[WC.l,"Worse"]]),foot:"The model that wins the most tasks is not the one with the best overall skill: a few large misses outweigh many small wins."});
+// how far the guess moves
+hbars("p-move","How far the best guess moves","Average size of the forecast difference once early data is seen, against the size of what actually happened",[{label:"What happened",v:yAbs,color:"#5e5a4f"}].concat(BY.map(m=>({label:m.name,v:avg(T(m,"R").map(t=>Math.abs(t.mu))),color:mc(m)}))),pp,{metric:"Average size:",foot:"Percentage points of click rate. With history only, every model’s best guess is zero."});
+hbars("p-dir","When it names a direction, is it right?","Tests with early data where the model’s best guess is not zero",BY.map(m=>({label:m.name,v:dirOK(m)/dirN(m),color:mc(m),extra:`<div class=k>${dirOK(m)} of ${dirN(m)} tests</div>`})),v=>Math.round(v*100)+"%",{max:1,metric:"Right:",foot:"A coin would be right half the time. The first 5% of traffic says little about which headline wins."});
+// scatter: guess vs outcome
+(function(){const {svg,tip}=shell("p-sc","Best guess against what happened","Each dot is one test with early data. On the diagonal, the guess was exactly right",mlg,"The guesses stay in a narrow band around zero while outcomes range much wider: the models shrink the early reading hard.");
+  const W=1100,H=380,ml=64,mr=20,mt=14,mb=46,pw=W-ml-mr,ph=H-mt-mb,ys=T(models[0],"R").map(t=>t.y),xm=Math.ceil(Math.max(...ys.map(Math.abs))*10)/10,ym=Math.ceil(Math.max(...models.flatMap(m=>T(m,"R").map(t=>Math.abs(t.mu))))*10)/10+0.1,X=v=>ml+(v+xm)/(2*xm)*pw,Y=v=>mt+ph-(v+ym)/(2*ym)*ph;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);let s="";
+  for(const t of niceTicks(-xm,xm,8))s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${mt+ph}" stroke="${Math.abs(t)<1e-9?"var(--ref)":"var(--grid)"}"/><text x="${X(t)}" y="${mt+ph+16}" text-anchor="middle" style="font-size:10px">${t.toFixed(1)}</text>`;
+  for(const t of niceTicks(-ym,ym,6))s+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="${Math.abs(t)<1e-9?"var(--ref)":"var(--grid)"}"/><text x="${ml-8}" y="${Y(t)+3}" text-anchor="end" style="font-size:10px">${t.toFixed(1)}</text>`;
+  const d=Math.min(xm,ym);s+=`<line x1="${X(-d)}" y1="${Y(-d)}" x2="${X(d)}" y2="${Y(d)}" stroke="var(--ink3)" stroke-dasharray="4 3"/>`;
+  s+=`<text x="${ml+pw/2}" y="${H-8}" text-anchor="middle" style="font-size:10px;letter-spacing:.08em">WHAT HAPPENED (PERCENTAGE POINTS)</text><text transform="translate(14 ${mt+ph/2}) rotate(-90)" text-anchor="middle" style="font-size:10px;letter-spacing:.08em">BEST GUESS</text>`;
+  for(const m of BY)for(const t of T(m,"R"))s+=`<circle cx="${X(t.y)}" cy="${Y(t.mu)}" r="5" fill="${mc(m)}" fill-opacity=".85" stroke="#fff" stroke-width="1.2" data-tip="${esc(`<div class=n>${m.name}</div><div class=k>${t.i}</div><div>Guess <b>${t.mu.toFixed(2)}</b> ± ${t.sg.toFixed(2)}</div><div>Happened <b>${t.y.toFixed(2)}</b></div>`)}"/>`;
+  svg.innerHTML=s;bindTips(svg,tip);})();
+// spread and coverage
+const CG=[{label:"History only",k:"P"},{label:"With early data",k:"R"}];
+vgroups("p-sig","How wide the uncertainty is","Median spread of the forecast, in percentage points",CG,BY.map(m=>({name:m.name,color:mc(m),get:g=>med(T(m,g.k).map(t=>t.sg))})),v=>v.toFixed(2),{legend:mlg,foot:"Early data narrows every model’s uncertainty, by a little."});
+vgroups("p-cal","Do the intervals contain the outcome?",`Tests, of ${nT}, where the outcome falls inside the model’s own interval, both conditions pooled per interval`,[{label:"50% interval",z:0.6745,e:0.5},{label:"90% interval",z:1.645,e:0.9}],[{name:"Expected",color:"#cfc8b6",get:g=>g.e*nT}].concat(BY.map(m=>({name:m.name,color:mc(m),get:g=>(cov(m,"P",g.z)+cov(m,"R",g.z))/2}))),v=>(Math.round(v*10)/10).toString(),{legend:lgItems([["#cfc8b6","Expected"]].concat(BY.map(m=>[mc(m),m.name]))),foot:"Average of the two conditions. Above the expected bar means the intervals are wider than they need to be."});
+// by size of outcome
+(function(){const keys=T(models[0]).map(t=>t.i+"|"+t.a),ya={};T(models[0]).forEach(t=>ya[t.i+"|"+t.a]=Math.abs(t.y));const srt=[...keys].sort((a,b)=>ya[a]-ya[b]),h=srt.length/2,small=new Set(srt.slice(0,h));
+  const G2=[{label:"Smaller half of outcomes",s:1},{label:"Larger half of outcomes",s:0}],val=(m,g)=>avg(m.tasks.filter(t=>small.has(t.i+"|"+t.a)===!!g.s).map(t=>(t.c-t.cc)*100));
+  const {svg,tip}=shell("p-size","Small outcomes and large ones","Model loss minus the method’s loss, averaged. Below zero the model is better",mlg,"Loss is CRPS × 100. Tasks are split at the median size of the realised difference. The models lose a little where little happened and gain it back where a lot did.");
+  const W=540,H=300,ml=48,mr=12,mt=20,mb=44,pw=W-ml-mr,ph=H-mt-mb,vals=G2.flatMap(g=>BY.map(m=>val(m,g))),hi=Math.ceil(Math.max(...vals)*5)/5,lo=Math.floor(Math.min(...vals,0)*5)/5,Y=v=>mt+(hi-v)/(hi-lo)*ph;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);let s="";
+  for(const t of niceTicks(lo,hi,6))s+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="${Math.abs(t)<1e-9?"var(--ref)":"var(--grid)"}"/><text x="${ml-8}" y="${Y(t)+3}" text-anchor="end" style="font-size:10px">${(t>0?"+":"")+t.toFixed(1)}</text>`;
+  const gw=pw/2,bw=38;G2.forEach((g,i)=>{const cx=ml+gw*i+gw/2;BY.forEach((m,j)=>{const v=val(m,g),x=cx-BY.length*(bw+4)/2+j*(bw+4);s+=`<rect x="${x}" y="${Math.min(Y(0),Y(v))}" width="${bw}" height="${Math.max(1,Math.abs(Y(v)-Y(0)))}" fill="${mc(m)}" data-tip="${esc(`<div class=n>${m.name}</div><div class=k>${g.label}</div><div><b>${(v>=0?"+":"")+v.toFixed(2)}</b></div>`)}"/><text x="${x+bw/2}" y="${v>=0?Y(v)-5:Y(v)+12}" text-anchor="middle" style="font-size:10px;fill:var(--ink)">${(v>=0?"+":"")+v.toFixed(2)}</text>`;});s+=`<text class="pl" x="${cx}" y="${H-12}" text-anchor="middle" style="font-size:12px">${g.label}</text>`;});
+  svg.innerHTML=s;bindTips(svg,tip);})();
+// agreement
+(function(){const mu=m=>T(m,"R").map(t=>t.mu);document.getElementById("p-agree").innerHTML=`<div class="card-h"><div class="t">Do the models agree with each other?</div><div class="s">Correlation between two models’ best guesses across the ${nT} tests with early data</div></div><div style="padding:6px 20px 14px">${tbl([""].concat(BY.map(m=>m.name)),BY.map(a=>[`<b>${a.name}</b>`].concat(BY.map(b=>a===b?"—":corr(mu(a),mu(b)).toFixed(2)))))}</div><div class="foot">1.00 would mean identical guesses. The models are reading the same early data in nearly the same way.</div>`;})();
+hbars("p-time","Time for all tasks",`Wall-clock minutes for the ${D.n_tasks} tasks`,BY.map(m=>({label:m.name,v:m.seconds/60,color:mc(m),extra:`<div class=k>${Math.round(m.seconds/m.tasks.length)} s per task</div>`})),v=>Math.round(v)+" min",{metric:"Total:"});
+hbars("p-tok","Output tokens",`Total for the ${D.n_tasks} tasks`,BY.map(m=>({label:m.name,v:m.out_tokens,color:mc(m)})),v=>Math.round(v/1000)+"k",{metric:"Tokens:"});
+})();
 </script>
 </body>
 </html>
