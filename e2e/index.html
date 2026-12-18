@@ -276,7 +276,7 @@ const fscore=f=>avg(SC.filter(r=>r.family===f).map(r=>r.score));
 const ldTot=avg(NP.map(r=>r.ld)),laTot=avg(NP.map(r=>r.la)),noExp=R.filter(r=>!r.rounds.length);
 (function(){
   const H=R.filter(r=>r.family==="H"),worstP=[...PF].filter(r=>r.score!=null).sort((a,b)=>a.score-b.score)[0];
-  document.getElementById("tldr").innerHTML=`<details class="tl"><summary><span class="k">TL;DR</span><span class="say">Handed a whole study to run, ${E.model} reads its data almost perfectly and loses its points earlier, in choosing what evidence to buy. It is weakest when an effect fades with novelty and the length of the experiment is its own call.</span><span class="tg"></span></summary><div class="bd">
+  document.getElementById("tldr").innerHTML=`<details class="tl"><summary><span class="k">TL;DR</span><span class="say">${E.model} works like a data scientist who is strong at analysis and weak at planning experiments. Once the data is in hand it reads it right. The judgment that comes before, which experiment to buy and how long to run it, is where it loses its points.</span><span class="tg"></span></summary><div class="bd">
 <h4>What a study is</h4>
 <dl class="cov">${FAM.map(f=>`<dt>${E.families[f].replace(/^. · /,"").replace(/^./,c=>c.toUpperCase())}</dt><dd>${E.famdesc[f]}</dd>`).join("")}</dl>
 <h4>What we found</h4>
