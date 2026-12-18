@@ -188,7 +188,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
       <div class="soon"><span class="k">Scenarios</span><span class="w red">forthcoming</span><p>Will carry half of the index once it has results. Until then the index is analysis only.</p></div>
       <div class="soon"><span class="k">Behavior</span><span class="w">not scored</span><p>Reported separately: how a model acts, not how well it does.</p></div>
     </div>
-    <p class="sub ixn">Every board is on a 0–100 scale. A branch board counts toward its main board once every model in the index has run it: Causal is 87.5% its main board and 12.5% A/B Forecasting, where 50 means level with a statistical forecast. “±” is one standard error.</p>
+    <p class="sub ixn">Every board is on a 0–100 scale. “±” is one standard error.</p>
   </section>
 </main>
 <footer><div class="wrap">© 2026 Business Bench · December 15, 2026</div></footer>
@@ -266,9 +266,6 @@ const MODELS=[
 ];
 const pct=x=>(x*100).toFixed(2)+"%", pct1=x=>(x*100).toFixed(1)+"%", usd=x=>"$"+x.toFixed(2), kfmt=x=>x>=1000?(x/1000).toFixed(x>=1e5?0:1)+"k":Math.round(x)+"";
 const se=(p,n)=>Math.sqrt(p*(1-p)/n);
-const CZ={main:{"claude-opus-5-5":429,"gpt-6.3-astra":407,"gemini-4-neon":424},skill:{"claude-opus-5-5":0.00864,"gpt-6.3-astra":-0.01305,"gemini-4-neon":-0.02799},fc:{}};
-for(const k in CZ.skill)CZ.fc[k]=0.5+0.5*CZ.skill[k];
-CZ.score=k=>0.875*CZ.main[k]/450+0.125*CZ.fc[k];
 const FAM=["G2","M3","C4","T5","B2"], FAMN={G2:"Auction bids",M3:"Dynamic discounting",C4:"Insurance selection",T5:"Tax incidence",B2:"Labor market power"};
 for(const m of MODELS){
   const a=MACRO.filter(r=>r.m===m.name), u=MICRO.filter(r=>r.m===m.name), reps=a.flatMap(r=>r.reps);
@@ -277,7 +274,7 @@ for(const m of MODELS){
   m.macro=(main+v)/2; m.macroSE=0.5*Math.sqrt(se(main,a.length)**2+(vsd/Math.sqrt(reps.length))**2);
   m.fam={}; for(const f of FAM){const rr=u.filter(r=>r.f===f);m.fam[f]=mean(rr.map(r=>+(r.i===1&&r.wr<=3)));}
   m.micro=mean(FAM.map(f=>m.fam[f])); m.microSE=Math.sqrt(sum(FAM.map(f=>se(m.fam[f],10)**2)))/FAM.length;
-  m.causalMain=CZ.main[m.name]/450; m.fc=CZ.fc[m.name]; m.causal=CZ.score(m.name); m.causalSE=0.875*se(m.causalMain,450);
+  m.causal={"claude-opus-5-5":429,"gpt-6.3-astra":407}[m.name]/450; m.causalSE=se(m.causal,450);
   m.ops={"claude-opus-5-5":0.6936,"gpt-6.3-astra":0.8405}[m.name]; m.opsSE={"claude-opus-5-5":0.0467,"gpt-6.3-astra":0.0326}[m.name];
   m.index=(m.causal+m.macro+m.micro+m.ops)/4; m.indexSE=0.25*Math.sqrt(m.causalSE**2+m.macroSE**2+m.microSE**2+m.opsSE**2);
   const ut=u.filter(r=>!r.trunc&&r.s!=null);
@@ -319,7 +316,7 @@ function drawIndex(){
   }
   svg.innerHTML=s; bindTips(svg,tip);
   document.getElementById("ixnote").textContent= view==="score"?"":
-    view==="brk"?"ⓘ The index is the equal-weight average of these four boards. Causal includes its A/B Forecasting branch.":
+    view==="brk"?"ⓘ The index is the equal-weight average of these four boards.":
     view==="cost"?"ⓘ Macroeconomics and Microeconomics runs, at published API prices. Lower is better.":
     view==="lat"?"ⓘ Median wall-clock time of one agent session, Macroeconomics and Microeconomics runs. Lower is better.":
     "ⓘ Output tokens including reasoning, Macroeconomics and Microeconomics runs.";
@@ -368,14 +365,14 @@ function drawReport(R){
   const rk=(obj,key)=>{const v=obj[key];if(v==null)return null;const a=Object.values(obj).filter(x=>x!=null);return {r:a.filter(x=>x>v).length+1,n:a.length}};
   const of=f=>Object.fromEntries(MODELS.map(x=>[x.name,f(x)]));
   const mk=(n,obj,o={})=>{const v=obj[k]??null;return {n,v,rk:rk(obj,k),...o}};
-  const cz=EXT.causal,oz=EXT.ops,cp=Object.fromEntries(Object.keys(cz.s).map(a=>[a,CZ.score(a)])),cm=Object.fromEntries(Object.entries(cz.s).map(([a,b])=>[a,b/cz.n]));
-  const B={causal:mk("Causal Experiment Bench",cp,{icon:"◇",se:cm[k]!=null?0.875*se(cm[k],cz.n):null}),
+  const cz=EXT.causal,oz=EXT.ops,cp=Object.fromEntries(Object.entries(cz.s).map(([a,b])=>[a,b/cz.n]));
+  const B={causal:mk("Causal Experiment Bench",cp,{icon:"◇",note:cz.s[k]!=null?`${cz.s[k]}/${cz.n}`:null,se:cp[k]!=null?se(cp[k],cz.n):null}),
     macro:mk("Macroeconomics Bench",of(x=>x.macro),{icon:"▦",se:m?m.macroSE:null}),
     micro:mk("Microeconomics Bench",of(x=>x.micro),{icon:"▤",se:m?m.microSE:null}),
     ops:mk("Operations Bench",oz.score,{icon:"▥",note:oz.pass[k]!=null?`${oz.pass[k]}/${oz.n} passed`:null})};
   const rows=[
     mk("Business Intelligence Index",of(x=>x.index),{icon:"◆",se:m?m.indexSE:null}),
-    B.causal,mk("Main board",cm,{sub:1,note:cz.s[k]!=null?`${cz.s[k]}/${cz.n}`:null}),mk("A/B Forecasting branch",CZ.fc,{sub:1,note:"50 = level with statistics"}),...cz.sub.slice(0,2).map(([n,N,s])=>mk(n,Object.fromEntries(Object.entries(s).map(([a,b])=>[a,b/N])),{sub:1,note:s[k]!=null?`${s[k]}/${N}`:null})),
+    B.causal,...cz.sub.map(([n,N,s])=>mk(n,Object.fromEntries(Object.entries(s).map(([a,b])=>[a,b/N])),{sub:1,note:s[k]!=null?`${s[k]}/${N}`:null})),
     B.macro,mk("Main tasks passed",of(x=>x.macroMain),{sub:1,note:m?`${m.macroMainN}/${m.nMacro}`:null}),mk("Hidden-variant score",of(x=>x.macroVar),{sub:1,note:m?`${m.macroVarN}/${m.nRep}`:null}),
     B.micro,...FAM.map(f=>mk(FAMN[f],of(x=>x.fam[f]),{sub:1})),
     B.ops,...oz.sub.map(([n,s])=>mk(n,s,{sub:1}))
@@ -388,7 +385,7 @@ function drawReport(R){
   const bl=[];
   if(m){const o=MODELS.find(x=>x!==m),lvl=Math.abs(m.index-o.index)<Math.max(m.indexSE,o.indexSE);
     bl.push(`<li><b>${pct1(m.index)} on the Business Intelligence Index</b>, ${lvl?`level with ${o.label} (${pct1(o.index)})`:(m.index>o.index?`ahead of`:`behind`)+` ${o.label} (${pct1(o.index)})`}. The index is the equal-weight average of the four main boards.</li>`);}
-  if(B.causal.rk)bl.push(`<li><b>#${B.causal.rk.r} on the <a href="causal/">Causal Experiment Bench</a></b> (${pct1(cp[k])}): ${cz.s[k]} of ${cz.n} main-board tasks passed; ${(CZ.fc[k]*100).toFixed(1)} on A/B Forecasting, where 50 is level with a statistical forecast.</li>`);
+  if(B.causal.rk)bl.push(`<li><b>#${B.causal.rk.r} on the <a href="causal/">Causal Experiment Bench</a></b>: ${cz.s[k]} of ${cz.n} tasks passed. ${cz.sub[0][2][k]} of ${cz.sub[0][1]} programs still give the right answer when rerun on hidden data.</li>`);
   if(m){bl.push(`<li><b>#${B.macro.rk.r} on the <a href="macro/">Macroeconomics Bench</a></b> (${pct1(m.macro)}): ${m.macroMainN} of ${m.nMacro} main tasks passed and ${m.macroVarN} of ${m.nRep} hidden-variant points.</li>`);
     const bf=FAM.slice().sort((a,b)=>m.fam[b]-m.fam[a]),wf=bf[bf.length-1];
     bl.push(`<li><b>#${B.micro.rk.r} on the <a href="micro/">Microeconomics Bench</a></b> (${pct1(m.micro)}): strongest on ${FAMN[bf[0]].toLowerCase()} (${pct1(m.fam[bf[0]])}), weakest on ${FAMN[wf].toLowerCase()} (${pct1(m.fam[wf])}).</li>`);}
