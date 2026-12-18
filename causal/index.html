@@ -54,6 +54,10 @@ h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,64px);line-
 .tl .sc .n i{width:9px;height:9px;border-radius:2px;display:inline-block}
 .tl .sc .v{font-family:var(--serif);font-size:24px;color:var(--ink);margin-top:2px}
 .tl .sc .v small{font:13px var(--sans);color:var(--ink3)}
+.tl .sc .n i,.tl .fc i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.tl .fc{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:6px;font-size:13.5px}
+.tl .fc span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tl .fc b{margin-left:auto;color:var(--ink);font-weight:600}
 .tl .fd{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
 .tl .fd .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:4px}
 .tl .fd b{display:block}
@@ -333,8 +337,13 @@ const AF=ALL.filter(i=>MODELS.every(m=>C(m,i)[0]<1));
 document.getElementById("summary").innerHTML=`<details class="tl"><summary><span class="k">TL;DR</span><span class="say">Models know causal theory. They struggle to judge from real data whether an effect can be measured, and they sometimes solve the one dataset in front of them instead of the problem: the same analysis fails when it is rerun on fresh data.</span><span class="tg"></span></summary><div class="bd">
 <h4>What we test</h4>
 <dl class="cov"><dt>Identification</dt><dd>Causal graphs, confounding, instrumental variables, carrying a result to a new population</dd><dt>Estimation</dt><dd>Difference-in-differences, regression discontinuity, survival and censoring, mediation, effects that differ across users</dd><dt>Experiments</dt><dd>Design and diagnosis, spillover and network interference, two-sided markets, novelty and carry-over, broken logging, multiple testing, guardrail trade-offs, targeting</dd><dt>Decisions</dt><dd>Launch, pilot or redesign</dd><dt>Formats</dt><dd>Reasoning alone, working with the data in hand, or a program that is rerun on hidden copies of the data</dd><dt class="sep">Branch boards</dt><dd class="sep"></dd><dt><a href="../e2e/">End-to-end</a></dt><dd>The model runs a whole study in a simulated business: it decides what to measure, buys the experiment, reads the logs as they arrive and makes the launch call. Scored on the business outcome</dd><dt><a href="../forecasting/">A/B Forecasting</a></dt><dd>Forecast the final result of a real A/B test from its design and, in half the tasks, the first 5% of its traffic. Scored against a strong statistical method</dd><dt><a href="../code/">CODE</a></dt><dd>Write one program for an open problem presented at the CODE@MIT conference. The program is replayed on hidden worlds and scored against the best known solution</dd></dl>
-<h4>Tasks passed, of ${EST.length}</h4>
+<h4>Main board · tasks passed, of ${EST.length}</h4>
 <div class="sc">${BY.map(m=>`<div><div class="n"><i style="background:${m.color}"></i>${m.name}</div><div class="v">${fmtN(m.estN)} <small>/ ${EST.length}</small></div></div>`).join("")}</div>
+<h4>Branch boards</h4>
+<div class="sc">${(()=>{const Op=O.find(m=>m.k!=="g"),dot=c=>`<i style="background:${c}"></i>`;return `
+<div><div class="n">${dot(Op.color)}End-to-end · Claude Opus 5.5</div><div class="v">0.88 <small>mean score, 23 studies</small></div></div>
+<div><div class="n">A/B Forecasting · skill</div><div class="fc"><span>${dot(Op.color)}Opus 5.5 <b>+0.9%</b></span><span>${dot("var(--ink3)")}Sonnet 5.5 <b>−0.7%</b></span><span>${dot(X.color)}GPT-6.3 <b>−1.3%</b></span><span>${dot(Gm.color)}Gemini 4 <b>−2.8%</b></span></div></div>
+<div><div class="n">${dot(Op.color)}CODE · Claude Opus 5.5</div><div class="v">10 <small>/ 18 runs reach the reference</small></div></div>`})()}</div>
 <h4>What we found</h4>
 <div class="fd">
 <p><span class="hd"><b>Textbook identification is nearly solved.</b><span class="bt">Main board</span></span>On causal-graph questions the three models pass ${lst(BY.map(m=>fmtN(m.g.v9.s)))} of ${BY[0].g.v9.n}, and on launch decisions all are close to full marks.</p>
@@ -344,7 +353,7 @@ document.getElementById("summary").innerHTML=`<details class="tl"><summary><span
 
 <p><span class="hd"><b>Running a whole study, the weak spot is deciding how long to run.</b><span class="bt alt">End-to-end</span></span>Claude Opus 5.5, the one model run so far, averages 0.88 over 23 studies. It is close to the best possible outcome when choosing between a pilot and a launch, designing around interference and repairing faulty logs. It loses most when novelty wears off and the run length is its own choice (0.61 to 0.89), and scores 0.27 on one study where the metric rises but profit does not.</p>
 <p><span class="hd"><b>Models forecast experiments no better than good statistics.</b><span class="bt alt">A/B Forecasting</span></span>On 24 real headline tests all four models are level with a strong statistical method, between +0.9% and −2.8% skill with every interval crossing zero. All are far ahead of taking early data at face value.</p>
-<p><span class="hd"><b>On open problems, models match the experts about half the time.</b><span class="bt alt">CODE</span></span>On the six parent tasks 10 of 18 runs reach the reference solution and several beat the best known program; on harder variants 6 of 15 do. Scores swing widely between runs of the same task.</p>
+<p><span class="hd"><b>On open problems, Opus matches the experts about half the time.</b><span class="bt alt">CODE</span></span>Claude Opus 5.5 is the one model run so far. On the six parent tasks 10 of its 18 runs reach the reference solution and several beat the best known program; on harder variants 6 of 15 do. Scores swing widely between runs of the same task.</p>
 </div></div></details>`;}
 
 // ---------- main scatter ----------
