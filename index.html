@@ -147,7 +147,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
       <button class="tab" role="tab" data-k="lat">↔ Latency</button>
       <button class="tab" role="tab" data-k="tok">↔ Token usage</button>
       <button class="tab" role="tab" data-k="brk">≋ Benchmark breakdown</button>
-      <span class="brand">Business Intelligence Index · Dec 15, 2026</span>
+      <span class="brand">Business Intelligence Index · Dec 18, 2026</span>
     </div>
     <div style="position:relative"><svg id="ixc" role="img" aria-label="Business Intelligence Index by model"></svg><div class="tip" id="ixtip"></div></div>
     <div class="ixfoot"><span id="ixnote"></span><a href="#reports">View full results ↗</a></div>
@@ -174,9 +174,7 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 
   <section class="block" id="method">
     <h2>How the index is built</h2>
-    <p class="sub">Each model runs as an agent through its official command-line tool — Claude Code for Anthropic models, Codex CLI for OpenAI models — one fresh session per task, offline, with the model version recorded by the tool on every run. The <b>Business Intelligence Index</b> is the equal-weight average of the benchmark scores. The <b>Macroeconomics Bench</b> score is the average of the main-task pass rate and the hidden-variant score. The <b>Microeconomics Bench</b> score is the pass rate averaged over its five task families. Cost uses each provider’s published API prices. Latency is the median wall-clock time per task. “±” is one standard error from a single run per task.</p>
-    <p class="sub"><b>Entry rules.</b> A benchmark joins the index when (1) every model on its board has been run on the organizer’s own machine through the official command-line tools, (2) no scoring unit is left pending, and (3) its scores separate models: at least two models differ by more than two standard errors. Every benchmark enters on a 0–100 scale where 100 is full marks: pass-rate and decision-loss benchmarks use their own 0–1 total; forecasting benchmarks measured as skill against a statistical control enter as 100 × max(0, skill); record-anchored benchmarks, where a score can exceed 100 by beating the best known solution, are capped at 100 per task for the index. Entered benchmarks are weighted equally. These rules do not change any benchmark’s own leaderboard.</p>
-    <p class="sub">These are development results: one run per task, one grader. Rankings will firm up as tasks are repeated and more models are added.</p>
+    <p class="sub">The <b>Business Intelligence Index</b> is the equal-weight average of the main boards that have results, each on a 0–100 scale: Causal, Macroeconomics, Microeconomics and Operations. Scenario benchmarks will carry half of the index once they have results; until then the index covers analysis only. Behavior is reported separately and is not scored. “±” is one standard error.</p>
   </section>
 </main>
 <footer><div class="wrap">© 2026 Business Bench · December 15, 2026</div></footer>
@@ -262,7 +260,9 @@ for(const m of MODELS){
   m.macro=(main+v)/2; m.macroSE=0.5*Math.sqrt(se(main,a.length)**2+(vsd/Math.sqrt(reps.length))**2);
   m.fam={}; for(const f of FAM){const rr=u.filter(r=>r.f===f);m.fam[f]=mean(rr.map(r=>+(r.i===1&&r.wr<=3)));}
   m.micro=mean(FAM.map(f=>m.fam[f])); m.microSE=Math.sqrt(sum(FAM.map(f=>se(m.fam[f],10)**2)))/FAM.length;
-  m.index=(m.macro+m.micro)/2; m.indexSE=0.5*Math.sqrt(m.macroSE**2+m.microSE**2);
+  m.causal={"claude-opus-5-5":429,"gpt-6.3-astra":407}[m.name]/450; m.causalSE=se(m.causal,450);
+  m.ops={"claude-opus-5-5":0.6936,"gpt-6.3-astra":0.8405}[m.name]; m.opsSE={"claude-opus-5-5":0.0467,"gpt-6.3-astra":0.0326}[m.name];
+  m.index=(m.causal+m.macro+m.micro+m.ops)/4; m.indexSE=0.25*Math.sqrt(m.causalSE**2+m.macroSE**2+m.microSE**2+m.opsSE**2);
   const ut=u.filter(r=>!r.trunc&&r.s!=null);
   m.costMacro=sum(a.map(r=>r.c)); m.costMicro=sum(u.map(r=>r.c)); m.cost=m.costMacro+m.costMicro; m.nTasks=a.length+u.length; m.nCost=a.length+u.filter(r=>r.c!=null).length;
   m.out=sum(a.map(r=>r.to))+sum(ut.map(r=>r.to)); m.lat=med(a.map(r=>r.s).concat(ut.map(r=>r.s)));
@@ -273,9 +273,9 @@ const rankOf=(k,m)=>[...MODELS].sort((a,b)=>b[k]-a[k]).indexOf(m)+1;
 // ---------- index chart ----------
 const VIEWS={
   score:{v:m=>m.index,f:pct,lab:"Business Intelligence Index",sort:-1},
-  cost:{v:m=>m.cost,f:usd,lab:"Total cost, all tasks (USD)",sort:1},
+  cost:{v:m=>m.cost,f:usd,lab:"Total cost (USD)",sort:1},
   lat:{v:m=>m.lat,f:v=>Math.round(v)+" s",lab:"Median time per task",sort:1},
-  tok:{v:m=>m.out,f:v=>kfmt(v),lab:"Output tokens, all tasks",sort:1}
+  tok:{v:m=>m.out,f:v=>kfmt(v),lab:"Output tokens",sort:1}
 };
 let view="score";
 function drawIndex(){
@@ -284,28 +284,28 @@ function drawIndex(){
   let s=`<defs><pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--dot)"/></pattern><pattern id="dd" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#00000018"/></pattern></defs><rect x="0" y="0" width="${W}" height="${H}" fill="url(#d)"/>`;
   const tip=document.getElementById("ixtip");
   if(view==="brk"){
-    const series=[{k:"macro",n:"Macroeconomics Bench",se:"macroSE"},{k:"micro",n:"Microeconomics Bench",se:"microSE"}];
-    const gw=W/BY.length, bw=Math.min(130,(gw-80)/2);
+    const series=[{k:"causal",n:"Causal Experiment Bench",se:"causalSE",t:"CAUSAL"},{k:"macro",n:"Macroeconomics Bench",se:"macroSE",t:"MACRO"},{k:"micro",n:"Microeconomics Bench",se:"microSE",t:"MICRO"},{k:"ops",n:"Operations Bench",se:"opsSE",t:"OPS"}];
+    const gw=W/BY.length, bw=Math.min(130,(gw-104)/4);
     BY.forEach((m,i)=>{const x0=i*gw+40;
       series.forEach((sr,j)=>{const v=m[sr.k],h=v*(ph-60),x=x0+j*(bw+8),y=H-h;
-        s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${m.color}" ${j===1?'opacity=".55"':''} stroke="#00000033"/><rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="url(#dd)"/>`;
-        s+=`<text x="${x+10}" y="${y+24}" style="font-size:15px;fill:${m.ink}">${pct(v)}</text><text x="${x+10}" y="${H-34}" style="font-size:12px;fill:${m.ink};letter-spacing:.06em">${j===0?"MACRO":"MICRO"}</text>`;
+        s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${m.color}" opacity="${[1,.82,.64,.48][j]}" stroke="#00000033"/><rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="url(#dd)"/>`;
+        s+=`<text x="${x+10}" y="${y+24}" style="font-size:15px;fill:${m.ink}">${pct(v)}</text><text x="${x+10}" y="${H-34}" style="font-size:12px;fill:${m.ink};letter-spacing:.06em">${sr.t}</text>`;
         s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="transparent" data-tip="${esc(`<div class=n>${m.label}</div><div class=k>${sr.n}</div><div><b>${pct(v)}</b> ± ${(m[sr.se]*100).toFixed(2)}</div>`)}"/>`;});
-      s+=`<text x="${x0}" y="${H-Math.max(m.macro,m.micro)*(ph-60)-14}" style="font-size:13px;fill:var(--ink);letter-spacing:.06em">${m.label.toUpperCase()} · INDEX ${pct(m.index)}</text>`;});
+      s+=`<text x="${x0}" y="${H-Math.max(m.causal,m.macro,m.micro,m.ops)*(ph-60)-14}" style="font-size:13px;fill:var(--ink);letter-spacing:.06em">${m.label.toUpperCase()} · INDEX ${pct(m.index)}</text>`;});
   }else{
     const V=VIEWS[view], arr=[...MODELS].sort((a,b)=>V.sort*(V.v(a)-V.v(b))), max=view==="score"?1:Math.max(...arr.map(V.v))*1.25;
     arr.forEach((m,i)=>{const v=V.v(m),h=v/max*ph,x=i*colW,y=H-h;
       s+=`<rect x="${x}" y="${y}" width="${colW}" height="${h}" fill="${m.color}" stroke="#00000033"/><rect x="${x}" y="${y}" width="${colW}" height="${h}" fill="url(#dd)"/>`;
       s+=`<text x="${x+12}" y="${y+28}" style="font-size:17px;fill:${m.ink}">${V.f(v)}</text>`;
       s+=`<text x="${x+12}" y="${H-38}" style="font-size:13px;fill:${m.ink};letter-spacing:.06em">${m.label.split(" ").slice(0,2).join(" ").toUpperCase()}</text><text x="${x+12}" y="${H-20}" style="font-size:13px;fill:${m.ink};letter-spacing:.06em">${m.label.split(" ").slice(2).join(" ").toUpperCase()}</text>`;
-      s+=`<rect x="${x}" y="${y}" width="${colW}" height="${h}" fill="transparent" data-tip="${esc(`<div class=n>${m.label}</div><div class=k>${m.lab} · ${m.setting}</div><div>${V.lab}: <b>${V.f(v)}</b>${view==="score"?` ± ${(m.indexSE*100).toFixed(2)}`:""}</div><div class=k>Macro ${pct1(m.macro)} · Micro ${pct1(m.micro)} · ${m.nTasks} tasks</div>`)}"/>`;});
+      s+=`<rect x="${x}" y="${y}" width="${colW}" height="${h}" fill="transparent" data-tip="${esc(`<div class=n>${m.label}</div><div class=k>${m.lab} · ${m.setting}</div><div>${V.lab}: <b>${V.f(v)}</b>${view==="score"?` ± ${(m.indexSE*100).toFixed(2)}`:""}</div><div class=k>Causal ${pct1(m.causal)} · Macro ${pct1(m.macro)} · Micro ${pct1(m.micro)} · Operations ${pct1(m.ops)}</div>`)}"/>`;});
   }
   svg.innerHTML=s; bindTips(svg,tip);
   document.getElementById("ixnote").textContent= view==="score"?"":
-    view==="brk"?"ⓘ Macroeconomics: average of main-task pass rate and hidden-variant score. Microeconomics: pass rate over five task families.":
-    view==="cost"?"ⓘ The 58 tasks with recorded usage (18 macro + 40 micro), at published API prices. Lower is better.":
-    view==="lat"?"ⓘ Median wall-clock time of one agent session. Two micro runs with truncated logs are left out. Lower is better.":
-    "ⓘ Output tokens across all tasks, including reasoning. Two micro runs with truncated logs are left out.";
+    view==="brk"?"ⓘ The index is the equal-weight average of these four boards.":
+    view==="cost"?"ⓘ Macroeconomics and Microeconomics runs, at published API prices. Lower is better.":
+    view==="lat"?"ⓘ Median wall-clock time of one agent session, Macroeconomics and Microeconomics runs. Lower is better.":
+    "ⓘ Output tokens including reasoning, Macroeconomics and Microeconomics runs.";
 }
 document.querySelectorAll("#ixTabs .tab").forEach(b=>b.onclick=()=>{document.querySelectorAll("#ixTabs .tab").forEach(x=>x.setAttribute("aria-selected","false"));b.setAttribute("aria-selected","true");view=b.dataset.k;drawIndex();});
 drawIndex();
@@ -370,7 +370,7 @@ function drawReport(R){
   const head=firsts.length?`${R.lab}’s ${R.label} leads on ${jn(firsts)}`:`${R.lab}’s ${R.label} is #${B[ran[0]].rk.r} on the ${B[ran[0]].n}`;
   const bl=[];
   if(m){const o=MODELS.find(x=>x!==m),lvl=Math.abs(m.index-o.index)<Math.max(m.indexSE,o.indexSE);
-    bl.push(`<li><b>${pct1(m.index)} on the Business Intelligence Index</b>, ${lvl?`level with ${o.label} (${pct1(o.index)})`:(m.index>o.index?`ahead of`:`behind`)+` ${o.label} (${pct1(o.index)})`}. The index averages Macroeconomics and Microeconomics.</li>`);}
+    bl.push(`<li><b>${pct1(m.index)} on the Business Intelligence Index</b>, ${lvl?`level with ${o.label} (${pct1(o.index)})`:(m.index>o.index?`ahead of`:`behind`)+` ${o.label} (${pct1(o.index)})`}. The index is the equal-weight average of the four main boards.</li>`);}
   if(B.causal.rk)bl.push(`<li><b>#${B.causal.rk.r} on the <a href="causal/">Causal Experiment Bench</a></b>: ${cz.s[k]} of ${cz.n} tasks passed. ${cz.sub[0][2][k]} of ${cz.sub[0][1]} programs still give the right answer when rerun on hidden data.</li>`);
   if(m){bl.push(`<li><b>#${B.macro.rk.r} on the <a href="macro/">Macroeconomics Bench</a></b> (${pct1(m.macro)}): ${m.macroMainN} of ${m.nMacro} main tasks passed and ${m.macroVarN} of ${m.nRep} hidden-variant points.</li>`);
     const bf=FAM.slice().sort((a,b)=>m.fam[b]-m.fam[a]),wf=bf[bf.length-1];
