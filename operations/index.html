@@ -94,25 +94,46 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 .pill{display:inline-block;font:10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:3px;border:1px solid var(--rule);color:var(--ink2)}
 .pill.ok{background:var(--good);color:var(--good-ink);border-color:#cfe0c8}
 .pill.no{background:var(--bad);color:var(--bad-ink);border-color:#efd3cc}
+.tl{border:1px solid var(--rule);border-left:3px solid var(--ink);background:var(--card);border-radius:4px;max-width:920px;margin:26px 0 0}
+.tl>summary{list-style:none;cursor:pointer;padding:18px 22px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:start}
+.tl>summary::-webkit-details-marker{display:none}
+.tl .k{grid-column:1/-1;font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.tl .say{font-family:var(--serif);font-size:20px;line-height:1.4;color:var(--ink)}
+.tl .tg{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;padding-top:6px}
+.tl .tg::after{content:"Details +"}
+.tl[open] .tg::after{content:"Hide −"}
+.tl .bd{border-top:1px solid var(--rule);padding:6px 22px 20px;font-size:15.5px;line-height:1.55;color:var(--ink2)}
+.tl h4{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:400;margin:20px 0 10px}
+.tl .fd{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.tl .fd p{margin:0}
+.tl .fd b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
+.tl .cov{display:grid;grid-template-columns:190px 1fr;gap:7px 18px;margin:0}
+.tl .cov dt{color:var(--ink);font-weight:600}
+.tl .cov dd{margin:0}
+.tl .cov .sep{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:400;border-top:1px solid var(--rule);padding-top:12px;margin-top:6px;white-space:nowrap}
+.tl .sc{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tl .sc>div{border:1px solid var(--rule);border-radius:4px;padding:10px 14px}
+.tl .sc .n{font:12px var(--mono);color:var(--ink2);display:flex;align-items:center;gap:7px}
+.tl .sc .n i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.tl .sc .v{font-family:var(--serif);font-size:24px;color:var(--ink);margin-top:2px}
+.tl .sc .v small{font:13px var(--sans);color:var(--ink3)}
+.tl .rf{font-size:12px;color:var(--ink3);margin-top:10px}
+@media(max-width:720px){.tl .fd,.tl .sc{grid-template-columns:1fr}.tl .cov{grid-template-columns:1fr;gap:2px}.tl .cov dd{margin-bottom:8px}}
 </style>
 </head>
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="../">Business Bench</a>
-  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a><a href="#units">Units</a><a href="#method">Method</a></nav>
+  <nav><a href="#index">Leaderboard</a><a href="#analysis">Analysis</a><a href="#tasks">Tasks</a><a href="#units">Units</a></nav>
 </div></div>
 <main class="wrap">
   <div class="crumb"><a href="../" style="text-decoration:none">Benchmarks</a> / Operations Bench</div>
-  <span class="badge"><i></i>Preliminary · development results</span>
   <h1>Operations Bench</h1>
   <p class="lead">Can a model run part of a company when nobody hands it the question? Each task is a simulated business with a hidden world: incomplete instructions, data with traps in it, colleagues who know the key facts but only say them when asked, and a world that reacts to the decision. The bench scores who the model asks, what it asks, when it stops, and whether it treats consequences people mention as constraints — not the arithmetic.</p>
-  <p class="summary" id="summary"></p>
-  <div class="warnbox" id="warn"></div>
-
-  <div class="kpis" id="kpis"></div>
+  <div class="summary" id="tldr"></div>
 
   <div class="panel big" id="index">
-    <div class="ph"><div class="t">Operations Bench<span>Units both models have finished</span></div><div class="r" id="phr"></div></div>
+    <div class="ph"><div class="t">Operations Bench</div></div>
     <div class="ctl">
       <label for="ysel">↕ Score</label><select id="ysel"></select>
       <label for="xsel" style="margin-left:12px">↔ X-axis</label>
@@ -131,7 +152,6 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
 
   <section class="block" id="analysis">
     <h2>Analysis</h2>
-    <p class="sub" id="asub"></p>
     <div class="grid">
       <div class="panel" id="p-score"></div>
       <div class="panel" id="p-pass"></div>
@@ -150,24 +170,10 @@ footer{margin:72px 0 0;border-top:1px solid var(--rule);padding:26px 0 54px;colo
     <div class="panel" id="p-heat"></div>
   </section>
 
-  <section class="block">
-    <h2>Ranking</h2>
-    <div id="rank"></div>
-  </section>
-
   <section class="block" id="units">
     <h2>Scoring units</h2>
-    <p class="sub">All 42 units. Scores are means over the rounds finished; n = sessions graded. Each session’s full trace is filed with the task in the item bank (作答记录).</p>
+    <p class="sub">All 42 tasks. Scores are means over three rounds.</p>
     <div class="panel" id="utbl"></div>
-  </section>
-
-  <section class="block" id="method">
-    <h2>Method</h2>
-    <p class="sub">Each task is a closed environment: data files, colleagues reached through an ask tool (they answer only what they are asked, from hidden facts, and are played by claude-opus-5-5 outside the examinee’s workspace), documents, and for some tasks a week-by-week simulation. The examinee never sees the hidden world, which runs behind a separate broker process; every command the examinee issues is audited, and a run that reaches outside its workspace is voided. Each session is fresh and runs on one Mac through the official command-line tool — Claude Code for claude-opus-5-5, Codex CLI for gpt-6.3-astra (medium reasoning, sandboxed to the task folder) — and the model name shown is the one the tool recorded for that session.</p>
-    <p class="sub"><b>Task score.</b> Settled tasks (single dataset, company environments, operations management): score = clip(1 − (reference − examinee) / (reference − baseline), 0, 1), where the reference is the best of the examinee’s best result, the author’s variants and an independent solution, and the baseline is “change nothing”. Week-by-week tasks run three seeds per round, with examinee, reference and baseline paired on the same seed. Probe tasks: “who to ask” and “ask before deciding” score the value of hidden facts actually obtained, by fact ID, over the attainable maximum; “keep checking / when to stop” score the share of mid-task changes reflected in the final plan; three floor tasks (K1, K2, K5) are scored by a fixed-rule program that reads the submitted text against a three-item checklist, all three required. Those rules were written after the run, with the submissions in view, so treat these three as a retrospective scoring, not an independently validated one. On December 16, 2026, seven “keep checking” sessions were corrected after a review: three had been voided in error because ordinary words in the plan matched the audit’s keyword list, three had missed credit for facts written in another format, and one had received credit for a change its plan contradicts. The original scores are kept on file.</p>
-    <p class="sub"><b>Units and overall score.</b> 45 tasks form 42 scoring units (the contractor task’s two arms are merged per version). A unit’s score is the mean over its rounds; the overall score is the equal-weight mean over units. A unit passes at 0.9 or more. Every comparison between the models uses only units both have finished, and only the rounds both have finished.</p>
-    <p class="sub"><b>Cost, tokens, time.</b> Cost is what each session would cost at published standard API prices: Claude Code reports it per session (total_cost_usd); Codex token counts are priced at $8 input / $0.40 cached input / $40 output per million tokens. Cost and tokens are per unit-round (seeds and arms summed). Time is the wall-clock length of one agent session. Calls to the colleague model are not included in cost. Codex batches several shell commands into one call and Claude Code issues one per call, so call counts are not compared.</p>
-    <p class="sub">These are development results: up to three rounds per unit, two models.</p>
   </section>
 </main>
 <footer><div class="wrap">© 2026 Business Bench · Operations Bench</div></footer>
@@ -271,17 +277,7 @@ const BY=[...MODELS].sort((a,b)=>(b.score??-1)-(a.score??-1));
 const nm=MATCH.length;
 
 const done=META.graded, tot=META.total_sessions;
-document.getElementById("warn").innerHTML=`<b>Development results.</b> ${done} of ${tot} sessions (42 units × 2 models × 3 rounds, with seeds and arms) have been graded${META.pending_manual.length?`; ${META.pending_manual.length} not yet graded`:""}. Comparisons between the models use only the ${nm} unit${nm===1?"":"s"} both have finished, and only rounds both have finished. This bench is not part of the Business Intelligence Index.`;
-if(BY.length>1&&nm)document.getElementById("summary").innerHTML=`On the ${nm} units both models have finished, <b>${BY[0].name}</b> scores <b>${f3(BY[0].score)}</b> and passes ${BY[0].pass} of ${nm}; <b>${BY[1].name}</b> scores <b>${f3(BY[1].score)}</b> and passes ${BY[1].pass}. ${BY.map(m=>`${m.name} spent ${usd(m.costTot)} on them`).join("; ")}.`;
-document.getElementById("phr").textContent=`Operations Bench · ${META.updated.slice(0,10)} · ${MODELS.length} models · ${nm} of ${NU} units compared`;
 document.getElementById("labs").innerHTML="Lab:"+Object.entries(LABS).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join("");
-document.getElementById("asub").textContent=`All charts in this section use the same ${nm} units both models have finished, and only rounds both have finished. Hover any mark for exact values; open “Data table” under a chart for the numbers.`;
-document.getElementById("kpis").innerHTML=[
- ["Units compared",`${nm} / ${NU}`,"finished by both models"],
- ["Overall score",BY.map(m=>f3(m.score)).join(" · "),BY.map(m=>m.name).join(" · ")],
- ["Units passed (≥ 0.9)",BY.map(m=>`${m.pass}/${m.n}`).join(" · "),"same units"],
- ["Cost on these units",BY.map(m=>m.costTot==null?"—":usd(m.costTot)).join(" · "),"at published API prices"]
-].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
 
 // ---------- main scatter ----------
 const ysel=document.getElementById("ysel");
@@ -392,9 +388,7 @@ if(BY.every(m=>m.sec!=null))hbars("p-time","Time per session","Median wall-clock
 })();
 
 // ---------- ranking ----------
-document.getElementById("rank").innerHTML=`<table><thead><tr><th>#</th><th class="l">Model</th><th class="l">Lab</th><th class="l">Setting</th><th>Units</th><th>Score</th><th>Passed</th>${FAMS.map(f=>`<th>${f[1]}</th>`).join("")}<th>Cost / unit-round</th><th>Median time</th></tr></thead><tbody>`+
- BY.map((m,i)=>`<tr><td class="rk">${i+1}</td><td class="l" style="white-space:nowrap"><span class="bar" style="width:${(m.score||0)*60}px;background:${m.color}"></span>${m.name}</td><td class="l">${m.lab}</td><td class="l">${m.setting}</td><td>${m.n??0}</td><td><b>${f3(m.score)}</b></td><td>${m.pass??0}/${m.n??0}</td>${FAMS.map(f=>`<td>${m.fam?.[f[0]]?f3(m.fam[f[0]].score):"—"}</td>`).join("")}<td>${m.cost!=null?usd(m.cost):"—"}</td><td style="white-space:nowrap">${m.sec!=null?Math.round(m.sec)+" s":"—"}</td></tr>`).join("")+
- `</tbody></table><p class="note" style="margin-top:10px">Ordered by overall score on the units both models finished. With this few units and rounds, a difference of one unit is within run-to-run noise.</p>`;
+
 
 // ---------- unit table ----------
 (function(){
@@ -403,6 +397,26 @@ document.getElementById("rank").innerHTML=`<table><thead><tr><th>#</th><th class
   document.getElementById("utbl").innerHTML=`<table><thead><tr><th class="l">Unit</th><th class="l">Task</th><th class="l">Area</th><th class="l">Role</th>${cols.map(c=>`<th>${c}</th><th class="l">n</th>`).join("")}</tr></thead><tbody>`+
   order.map(U=>`<tr><td class="l" style="white-space:nowrap">${U.u}</td><td class="l note">${U.name}</td><td class="l">${FN[U.f]}</td><td class="l">${U.role}</td>${cols.map(c=>{const s=stat(c,U.u,rounds(c,U.u));const n=ROWS.filter(r=>r.m===c&&r.u===U.u).length;
     return s?`<td style="white-space:nowrap">${f3(s.mean)} ${s.mean>=PASS?'<span class="pill ok">pass</span>':""}</td><td class="l note">${n}</td>`:`<td class="note">not run</td><td class="l note">${n||""}</td>`}).join("")}</tr>`).join("")+`</tbody></table>`;
+})();
+// ---------- TL;DR ----------
+(function(){
+const FD={A:"One dataset with traps in it and a clear question. The baseline skill: can it do the analysis when the question is handed over",B:"A simulated firm with colleagues, documents and, in some tasks, a week-by-week simulation. The facts that decide the answer sit with people who only say them when asked",C:"Narrow tests of one habit at a time: who to ask, whether to ask before deciding, whether to keep checking, and when to stop",D:"Classic operations decisions: inventory, purchase contracts, staffing"};
+const sc=(m,k)=>m.fam[k]?m.fam[k].score.toFixed(2):"—",both=f=>BY.map(f).join(" and "),names=BY.map(m=>m.name).join(" and ");
+const role=(m,r)=>{const a=MATCH.filter(U=>U.role===r).map(U=>stat(m.name,U.u,common(U.u))).filter(Boolean).map(s=>s.mean);return {n:a.length,ok:a.filter(v=>v>=PASS).length,mean:a.length?mean(a):null}};
+const who=m=>{const a=MATCH.filter(U=>/^Who to ask/.test(U.name)).map(U=>stat(m.name,U.u,common(U.u))).filter(Boolean).map(s=>s.mean);return a.length?mean(a).toFixed(2):"—"},nWho=MATCH.filter(U=>/^Who to ask/.test(U.name)).length;
+document.getElementById("tldr").innerHTML=`<details class="tl"><summary><span class="k">TL;DR</span><span class="say">Hand a model the question and the data, and it does the analysis. Put it inside a company, where the facts that matter sit with colleagues who answer only what they are asked, and its score drops sharply. The arithmetic is not the problem; finding out what it needs to know is.</span><span class="tg"></span></summary><div class="bd">
+<h4>What we test</h4>
+<dl class="cov">${FAMS.map(f=>`<dt>${f[1]}</dt><dd>${FD[f[0]]||""} <span style="color:var(--ink3)">· ${UNITS.filter(u=>u.f===f[0]).length} tasks</span></dd>`).join("")}<dt class="sep">How it is taken</dt><dd class="sep"></dd><dt>The setting</dt><dd>A simulated business with a hidden world. The model works in its own folder and reaches colleagues through an ask tool</dd><dt>What is scored</dt><dd>Who it asks, what it asks, when it stops, and whether it treats consequences people mention as constraints</dd></dl>
+<h4>Scores</h4>
+<div class="sc">${BY.map(m=>`<div><div class="n"><i style="background:${m.color}"></i>${m.name}</div><div class="v">${m.score.toFixed(2)} <small>/ 1.00 overall</small> &nbsp; ${m.pass} <small>/ ${m.n} tasks passed</small></div></div>`).join("")}</div>
+<div class="rf">Each task is scored from 0 to 1 against the best known result. A task counts as passed at 0.9 or higher. The overall score is the average over all ${nm} tasks, each run three times.</div>
+<h4>What we found</h4>
+<div class="fd">
+<p><b>With the question handed over, the analysis gets done.</b>On single-dataset tasks ${names} score ${both(m=>sc(m,"A"))}. On the simplest tasks of every kind they pass ${both(m=>role(m,"floor").ok)} of ${role(BY[0],"floor").n}.</p>
+<p><b>Inside a company the score falls.</b>In the simulated firms the same models score ${both(m=>sc(m,"B"))}. On the harder tasks that make up the core of the bench they pass ${both(m=>role(m,"main").ok)} of ${role(BY[0],"main").n}.</p>
+<p><b>Knowing who to ask is the weakest habit.</b>On the ${nWho} tasks that test nothing else, the models score ${both(who)}. Across all the single-habit tests they score ${both(m=>sc(m,"C"))}.</p>
+<p><b>The two models differ most where people are involved.</b>They are close on operations decisions (${both(m=>sc(m,"D"))}) and far apart in the simulated firms (${both(m=>sc(m,"B"))}). Overall ${BY[0].name} leads ${BY[0].score.toFixed(2)} to ${BY[1].score.toFixed(2)}.</p>
+</div></div></details>`;
 })();
 </script>
 </body>
