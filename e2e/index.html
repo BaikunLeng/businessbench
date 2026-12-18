@@ -281,12 +281,10 @@ const ldTot=avg(NP.map(r=>r.ld)),laTot=avg(NP.map(r=>r.la)),noExp=R.filter(r=>!r
 <dl class="cov">${FAM.map(f=>`<dt>${E.families[f].replace(/^. · /,"").replace(/^./,c=>c.toUpperCase())}</dt><dd>${E.famdesc[f]}</dd>`).join("")}</dl>
 <h4>What we found</h4>
 <div class="fd">
-<p><b>It averages ${avg(SC.map(r=>r.score)).toFixed(2)} out of 1.</b>${SC.filter(r=>r.score>=0.9).length} of ${SC.length} scored studies are at 0.9 or higher. By family: ${FAM.map(f=>`${f} ${fscore(f).toFixed(2)}`).join(", ")}.</p>
 <p><b>The loss is in the design, not the analysis.</b>In the ${NP.length} studies where the two can be separated, ${Math.round(ldTot/(ldTot+laTot)*100)}% of the lost score comes from the experiments it chose to buy and ${Math.round(laTot/(ldTot+laTot)*100)}% from what it concluded from them. Its decision is the best one its own data supported in ${E.agg.same} of ${E.agg.nonp}.</p>
 <p><b>Novelty and run length are the weak spot.</b>The five studies where an early lift can fade average ${fscore("H").toFixed(2)}. In ${H.filter(r=>r.nd<0).length} of them the evidence it paid for was worth less than buying none.</p>
 <p><b>It knows when not to experiment.</b>In ${noExp.length} studies it bought nothing and decided from what it already had; those score ${Math.min(...noExp.map(r=>r.score)).toFixed(2)} or higher. On average it spends ${Math.round(avg(R.map(r=>r.spent/r.budget))*100)}% of the budget it is given.</p>
 <p><b>It optimises profit, not the metric it was handed.</b>In all ${PF.length} studies where the headline metric and profit pull apart, it redefined the goal as profit. Its launch rule still falls short of the expert’s, most on ${worstP.ep} (${worstP.score.toFixed(2)}).</p>
-<p><b>One model, one run.</b>Only ${E.model} has been run, once per study, so nothing here compares models or measures run-to-run spread.</p>
 </div></div></details>`;
 })();
 (function(){
